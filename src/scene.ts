@@ -1,3 +1,4 @@
+import { SceneAnimation, atlasFrame, parseSceneAtlas, type AtlasClip, type RenderPose, type SceneAtlas } from './scene-animation';
 import { AISLE_HALF_WIDTH, CAR_LENGTH, CAR_WIDTH, DOORS, type Passenger, type Seat, type Tool, type Vec, type World } from './sim';
 
 type ScreenPoint = { x: number; y: number };
@@ -8,7 +9,7 @@ type SceneOptions = {
 };
 type Hit = { point: Vec; passengerId?: string };
 type DrawItem = { depth: number; draw: () => void };
-type VisualPosition = Vec & { targetX: number; targetZ: number; moved: boolean };
+type VisualPosition = Vec & { targetX: number; targetZ: number; moved: boolean; lastMovedAt: number };
 
 const UNIT_X = 30;
 const UNIT_Y = 13;
@@ -17,6 +18,10 @@ const INK = '#263641';
 const HALF_WIDTH = CAR_WIDTH / 2;
 const AISLE_EDGE = AISLE_HALF_WIDTH;
 const FLOOR = '#bbbca9';
+// All seated geometry shares this visual-only cushion height; model positions remain untouched.
+const SEAT_TOP = .48;
+const SEAT_HALF_DEPTH = .29;
+const BACK_TOP = SEAT_TOP + .54;
 const clamp = (value: number, low: number, high: number) => Math.max(low, Math.min(high, value));
 
 /** A low-resolution, depth-sorted view of the continuous simulation coordinates. */
@@ -29,6 +34,12 @@ export class TrainScene {
   private tool: Tool | null = null;
   private positions = new Map<string, VisualPosition>();
   private visibleReactions = new Set<string>();
+  private readonly animations = new SceneAnimation();
+  private atlas: SceneAtlas | null = null;
+  private atlasImage: HTMLImageElement | null = null;
+  private atlasGeneration = 0;
+  private atlasReason = '原本素材未設定のため既存描画を使用';
+  private readonly missingClips = new Set<string>();
   private width = 960;
   private height = 600;
   private baseScale = 1;
@@ -87,6 +98,7 @@ export class TrainScene {
   }
 
   render(world: World, selectedId: string | null = null, tool: Tool | null = null): void {
+    if (this.world && this.world !== world) { this.positions.clear(); this.animations.clear(); }
     this.world = world;
     this.selectedId = selectedId;
     this.tool = tool;
@@ -112,6 +124,35 @@ export class TrainScene {
     this.visibleReactions = new Set(reactions.map(person => person.id));
     if (selectedId) this.visibleReactions.add(selectedId);
     this.draw(world);
+  }
+
+  /** Explicit opt-in only. An absent/invalid pack leaves the existing drawing in place. */
+  async loadAtlas(metadataUrl: string): Promise<boolean> {
+    const generation = ++this.atlasGeneration;
+    try {
+      const metadata = new URL(metadataUrl, document.baseURI);
+      if (metadata.origin !== location.origin) throw new Error('素材は同一配信元で指定してください');
+      const response = await fetch(metadata);
+      if (!response.ok) throw new Error('素材情報を取得できません');
+      const atlas = parseSceneAtlas(await response.json());
+      if (!atlas) throw new Error('素材情報の矩形・アンカー・フレーム定義が不正です');
+      const imageUrl = new URL(atlas.image, metadata);
+      if (imageUrl.origin !== metadata.origin) throw new Error('素材画像の配信元が一致しません');
+      const image = new Image();
+      image.src = imageUrl.href;
+      await image.decode();
+      if (image.naturalWidth !== atlas.width || image.naturalHeight !== atlas.height) throw new Error('素材画像の寸法が一致しません');
+      if (generation !== this.atlasGeneration) return false;
+      this.atlas = atlas; this.atlasImage = image; this.missingClips.clear(); this.atlasReason = '';
+      return true;
+    } catch (error) {
+      if (generation === this.atlasGeneration) this.atlasReason = error instanceof Error ? error.message : '素材を読み込めません';
+      return false;
+    }
+  }
+
+  getAtlasStatus(): { ready: boolean; reason: string; missingClips: string[] } {
+    return { ready: !!this.atlas, reason: this.atlasReason, missingClips: [...this.missingClips] };
   }
 
   /** Factor based zoom, e.g. 1.2 to zoom in, 1 / 1.2 to zoom out. */
@@ -141,7 +182,7 @@ export class TrainScene {
       const visual = this.positions.get(person.id) ?? person;
       const foot = this.toScreen(visual.x, visual.z);
       const scale = this.scale;
-      const top = person.state === 'seated' ? 34 : 42;
+      const top = 42 - 6 * (this.animations.get(person.id)?.seated ?? Number(person.state === 'seated'));
       if (Math.abs(screen.x - foot.x) <= 12 * scale && screen.y >= foot.y - top * scale && screen.y <= foot.y + 5 * scale) {
         return { point: { x: person.x, z: person.z }, passengerId: person.id };
       }
@@ -151,6 +192,8 @@ export class TrainScene {
   }
 
   destroy(): void {
+    this.atlasGeneration++; this.atlas = null; this.atlasImage = null;
+    this.animations.clear(); this.positions.clear(); this.missingClips.clear();
     this.resizeObserver.disconnect();
     this.canvas.removeEventListener('pointerdown', this.pointerDown);
     this.canvas.removeEventListener('pointermove', this.pointerMove);
@@ -193,17 +236,21 @@ export class TrainScene {
       ids.add(person.id);
       let position = this.positions.get(person.id);
       if (!position || Math.hypot(position.x - person.x, position.z - person.z) > 2) {
-        position = { x: person.x, z: person.z, targetX: person.x, targetZ: person.z, moved: false };
+        position = { x: person.x, z: person.z, targetX: person.x, targetZ: person.z, moved: false, lastMovedAt: -Infinity };
         this.positions.set(person.id, position);
       }
+      if (Math.hypot(position.targetX - person.x, position.targetZ - person.z) > .001) position.lastMovedAt = this.animationTime;
       position.targetX = person.x;
       position.targetZ = person.z;
-      position.moved = Math.hypot(position.x - person.x, position.z - person.z) > 0.015;
+      // Bridge the model's 100ms substeps; interpolation settling must not restart walking every few render frames.
+      position.moved = this.animationTime - position.lastMovedAt < .24;
       const follow = world.paused ? 1 : 1 - Math.exp(-elapsed * 23);
       position.x += (position.targetX - position.x) * follow;
       position.z += (position.targetZ - position.z) * follow;
+      this.animations.update(person, ['walking', 'boarding', 'exiting'].includes(person.state) && position.moved, elapsed, world.paused || world.phase === 'finished', this.reducedMotion);
     }
     for (const id of this.positions.keys()) if (!ids.has(id)) this.positions.delete(id);
+    this.animations.retain(ids);
   }
 
   private polygon(points: ScreenPoint[], fill: string, outline?: string): void {
@@ -390,21 +437,22 @@ export class TrainScene {
     const colors: [string, string, string] = seat.priority ? ['#c59b56', '#936f3d', '#755a36'] : ['#547f95', '#35566e', '#30485d'];
     const x0 = seat.x - 0.36;
     const x1 = seat.x + 0.36;
-    const z0 = north ? AISLE_EDGE : -HALF_WIDTH + 0.05;
-    const z1 = north ? HALF_WIDTH - 0.05 : -AISLE_EDGE;
+    const z0 = seat.z - SEAT_HALF_DEPTH;
+    const z1 = seat.z + SEAT_HALF_DEPTH;
+    if (this.drawAtlasSeat(seat, part)) return;
     if (part === 'base') {
-      this.block(x0 + 0.07, z0 + 0.06, x1 - 0.06, z1 - 0.06, 0, 0.5, ['#728b8c', '#627777', '#485e64']);
-      this.block(x0, z0, x1, z1, 0.5, 0.72, colors);
-      this.line([this.project(x0 + 0.05, north ? z0 + 0.05 : z1 - 0.05, 0.73), this.project(x1 - 0.05, north ? z0 + 0.05 : z1 - 0.05, 0.73)], seat.priority ? '#e6c47b' : '#7aa3b3');
+      this.block(x0 + 0.07, z0 + 0.06, x1 - 0.06, z1 - 0.06, 0, SEAT_TOP - .12, ['#728b8c', '#627777', '#485e64']);
+      this.block(x0, z0, x1, z1, SEAT_TOP - .12, SEAT_TOP, colors);
+      this.line([this.project(x0 + 0.05, north ? z0 + 0.05 : z1 - 0.05, SEAT_TOP + .01), this.project(x1 - 0.05, north ? z0 + 0.05 : z1 - 0.05, SEAT_TOP + .01)], seat.priority ? '#e6c47b' : '#7aa3b3');
       return;
     }
     const back = Math.sign(seat.z) * (HALF_WIDTH - 0.12);
     // The near bench's opaque rear shell occludes a seated body below its head.
-    this.block(x0, back - 0.07, x1, back + 0.07, 0, north ? 1.22 : 1.1, colors);
-    this.line([this.project(x0 + 0.05, back, north ? 1.23 : 1.11), this.project(x1 - 0.05, back, north ? 1.23 : 1.11)], seat.priority ? '#e6c47b' : '#7aa3b3');
+    this.block(x0, back - 0.07, x1, back + 0.07, 0, BACK_TOP, colors);
+    this.line([this.project(x0 + 0.05, back, BACK_TOP + .01), this.project(x1 - 0.05, back, BACK_TOP + .01)], seat.priority ? '#e6c47b' : '#7aa3b3');
     if (seat.end) {
       const x = seat.x + (seat.x > 0 ? 0.42 : -0.42);
-      this.line([this.project(x, z0, 0.72), this.project(x, z0, 1.75), this.project(x, z1, 1.75), this.project(x, z1, 0.72)], '#c4cdc5', 2);
+      this.line([this.project(x, z0, SEAT_TOP), this.project(x, z0, 1.75), this.project(x, z1, 1.75), this.project(x, z1, SEAT_TOP)], '#c4cdc5', 2);
     }
   }
 
@@ -440,10 +488,11 @@ export class TrainScene {
     const ctx = this.ctx;
     const point = this.project(position.x, position.z);
     const hash = this.hash(person.id);
-    const walking = ['walking', 'boarding', 'exiting'].includes(person.state) && (this.positions.get(person.id)?.moved ?? false);
-    const clock = this.animationTime;
-    const stride = walking ? Math.sin(clock * 11 + hash) : 0;
-    const seated = person.state === 'seated';
+    const pose = this.animations.get(person.id)!;
+    const walking = pose.motion === 'walk';
+    const clock = pose.seconds;
+    const stride = walking ? Math.sin(clock * 11 + pose.phase * Math.PI * 2) : 0;
+    const seated = pose.seated;
     const bob = walking && !this.reducedMotion ? Math.round(Math.abs(stride) * 1.5) : 0;
     const sway = !walking && person.activity !== 'sleep' && !this.reducedMotion ? Math.sin(clock * 1.8 + hash) * 0.6 : 0;
     ctx.save();
@@ -460,26 +509,27 @@ export class TrainScene {
     const bottom = person.appearance.bottom;
     const dark = INK;
     // Simulation facing uses atan2(dx, dz); seated passengers always face the aisle.
-    const directionX = seated ? 0 : Math.sin(person.facing);
-    const directionZ = seated ? -Math.sign(position.z) : Math.cos(person.facing);
-    const facingDepth = directionX - directionZ;
-    const front = facingDepth > 0;
-    const profile = Math.abs(facingDepth) < 0.65;
-    const facingRight = directionX + directionZ > 0;
+    const front = pose.direction === 'north' || pose.direction === 'east';
+    const profile = pose.direction === 'east' || pose.direction === 'west';
+    const facingRight = pose.direction === 'east' || pose.direction === 'south';
     const headX = person.activity === 'sleep' ? 2 : Math.round(sway);
-    const headY = seated ? -33 : -40;
-    const shoulderY = seated ? -23 : -29;
-    const hips = seated ? -12 : -14;
+    const headY = -40 + seated * 6;
+    const shoulderY = -29 + seated * 5;
+    const hips = -14 + seated * (14 - SEAT_TOP * UNIT_H);
     const leg = walking ? Math.round(stride * 3) : 0;
-    // Shoes, trouser volume, torso outline, and a one-pixel lit side create 32-bit sprite depth.
-    if (seated) {
-      sprite(-5, -13, 5, 9, dark); sprite(1, -13, 5, 9, dark);
-      sprite(-4, -12, 4, 7, bottom); sprite(1, -12, 4, 7, bottom);
-      sprite(-5, -5, 6, 3, '#1c2c36'); sprite(2, -5, 6, 3, '#1c2c36');
-    } else {
-      sprite(-5, hips, 5, 12 + leg, dark); sprite(1, hips, 5, 12 - leg, dark);
-      sprite(-4, hips, 3, 10 + leg, bottom); sprite(2, hips, 3, 10 - leg, bottom);
-      sprite(-6, -3 + leg, 6, 3, '#1c2c36'); sprite(1, -3 - leg, 7, 3, '#1c2c36');
+    const atlasBody = this.drawAtlasPerson(person, pose, 'body');
+    if (!atlasBody) {
+    // Existing legs are articulated around the cushion/hip anchor, with feet on the aisle-side floor.
+    const aisle = position.z > 0 ? -1 : 1;
+    for (const side of [-1, 1]) {
+      const hipX = side * 3;
+      const kneeX = hipX + seated * aisle * .3 * UNIT_X;
+      const kneeY = hips + (1 - seated) * 5 + seated * (-aisle * .3 * UNIT_Y);
+      const footX = hipX + seated * aisle * .3 * UNIT_X;
+      const footY = seated * (-aisle * .3 * UNIT_Y) + (1 - seated) * side * leg;
+      this.line([{ x: hipX, y: hips }, { x: kneeX, y: kneeY }, { x: footX, y: footY - 2 }], dark, 5);
+      this.line([{ x: hipX, y: hips + 1 }, { x: kneeX, y: kneeY }, { x: footX, y: footY - 3 }], bottom, 3);
+      sprite(footX - 3, footY - 2, 6, 3, '#1c2c36');
     }
     sprite(-7, shoulderY + 2, 14, hips - shoulderY, dark);
     sprite(-5, shoulderY, 10, hips - shoulderY + 1, top);
@@ -523,7 +573,7 @@ export class TrainScene {
       sprite(-5, shoulderY, 3, 4, '#dddcc9'); sprite(2, shoulderY + 1, 3, 4, '#dddcc9');
       sprite(-1, shoulderY + 3, 2, 2, skin);
     }
-    if (!front) sprite(headX - 4, headY + 3, 8, 6, hair);
+    if (!front && !profile) sprite(headX - 4, headY + 3, 8, 6, hair);
     else if (person.activity === 'sleep') {
       sprite(headX - 3, headY + 6, 2, 1, dark); sprite(headX + 1, headY + 6, 2, 1, dark);
     } else if (profile) {
@@ -565,7 +615,9 @@ export class TrainScene {
       sprite(-8, shoulderY + 3 - leg, 3, 11, top); sprite(-8, shoulderY + 13 - leg, 3, 3, skin);
       sprite(6, shoulderY + 3 + leg, 3, 11, this.lighten(top, -18)); sprite(6, shoulderY + 13 + leg, 3, 3, skin);
     }
-    if (person.luggage && person.bagMode !== 'none' && (front || person.bagMode !== 'front')) {
+    }
+    const atlasEquipment = this.drawAtlasPerson(person, pose, 'equipment');
+    if (!atlasEquipment && person.luggage && person.bagMode !== 'none' && (front || person.bagMode !== 'front')) {
       const bx = person.bagMode === 'feet' ? 6 : person.bagMode === 'front' ? -2 : front ? 5 : -6;
       const by = person.bagMode === 'feet' ? -8 : shoulderY + 7;
       sprite(bx - 1, by - 2, 8, 13, '#33434a'); sprite(bx, by, 6, 9, '#8f7961'); sprite(bx + 1, by + 2, 4, 1, '#c0a47e');
@@ -582,6 +634,49 @@ export class TrainScene {
     if (showReaction && (person.reaction.includes('!') || person.stress > 70)) marker = 'alert';
     if (showReaction || person.id === this.selectedId) this.drawIntentMarker(0, headY - 11, marker);
     ctx.restore();
+  }
+
+  private drawAtlasClip(clip: AtlasClip, seconds: number, phase = 0): boolean {
+    if (!this.atlas || !this.atlasImage) return false;
+    const frame = atlasFrame(this.atlas, clip, seconds, this.reducedMotion ? 0 : phase);
+    this.ctx.drawImage(this.atlasImage, frame.x, frame.y, frame.width, frame.height, -frame.pivotX, -frame.pivotY, frame.width, frame.height);
+    return true;
+  }
+
+  private missing(key: string): false {
+    if (this.atlas && this.missingClips.size < 256) this.missingClips.add(key);
+    return false;
+  }
+
+  private drawAtlasPerson(person: Passenger, pose: RenderPose, layer: 'body' | 'equipment'): boolean {
+    if (!this.atlas) return false;
+    if (layer === 'equipment' && !person.luggage) return false;
+    const variant = layer === 'body' ? String(person.appearance.style) : person.bagMode;
+    const matches = this.atlas.animations.filter(clip => (clip.kind === person.kind || clip.kind === 'generic') && clip.layer === layer
+      && clip.direction === pose.direction && clip.motion === pose.motion && (layer === 'body' ? clip.variant === undefined || clip.variant === variant : clip.variant === variant)
+      && (clip.posture ?? (clip.motion === 'sit' ? 'seated' : 'standing')) === pose.posture
+      && (layer === 'body' ? clip.subjects === 1 && clip.includesSeat === false && clip.includesLuggage === false
+        : clip.subjects === 0 && clip.includesSeat === false && clip.includesLuggage === true && person.luggage));
+    matches.sort((a, b) => Number(b.kind === person.kind) - Number(a.kind === person.kind) || Number(b.variant === variant) - Number(a.variant === variant));
+    const clip = matches[0];
+    if (!clip) return this.missing(`${person.kind}/${variant}/${pose.posture}/${pose.direction}/${pose.motion}/${layer}`);
+    // A restored seated actor starts at the settled pose, never at the beginning of a sit-down clip.
+    const seconds = pose.motion === 'sit' && !pose.transitioning && !clip.loop ? Number.MAX_SAFE_INTEGER : pose.seconds;
+    return this.drawAtlasClip(clip, seconds, pose.phase);
+  }
+
+  private drawAtlasSeat(seat: Seat, part: 'base' | 'back'): boolean {
+    if (!this.atlas) return false;
+    const direction = seat.z > 0 ? 'north' : 'south';
+    const clip = this.atlas.animations.find(animation => animation.kind === 'seat' && animation.motion === part && animation.direction === direction
+      && animation.variant === (seat.priority ? 'priority' : 'standard')
+      && animation.layer === 'equipment' && animation.subjects === 0 && animation.includesSeat === true && animation.includesLuggage === false);
+    if (!clip) return this.missing(`seat/${seat.priority ? 'priority' : 'standard'}/${direction}/${part}`);
+    const point = this.project(seat.x, seat.z);
+    this.ctx.save(); this.ctx.translate(point.x, point.y);
+    const result = this.drawAtlasClip(clip, 0);
+    this.ctx.restore();
+    return result;
   }
 
   private drawIntentMarker(x: number, y: number, type: 'alert' | 'thought' | 'exit' | 'seat' | 'sleep'): void {
@@ -601,7 +696,7 @@ export class TrainScene {
       const p = this.project(position.x, position.z, 0.07);
       this.line([{ x: p.x - 10, y: p.y }, { x: p.x, y: p.y - 5 }, { x: p.x + 10, y: p.y }, { x: p.x, y: p.y + 5 }, { x: p.x - 10, y: p.y }], '#e8df9b', 1);
       // Minimal corner brackets retain the full clothing silhouette.
-      const height = selected.state === 'seated' ? 35 : 43;
+      const height = 43 - 6 * (this.animations.get(selected.id)?.seated ?? Number(selected.state === 'seated'));
       this.line([{ x: p.x - 10, y: p.y - height + 5 }, { x: p.x - 10, y: p.y - height }, { x: p.x - 5, y: p.y - height }], '#e8df9b');
       this.line([{ x: p.x + 5, y: p.y - height }, { x: p.x + 10, y: p.y - height }, { x: p.x + 10, y: p.y - height + 5 }], '#e8df9b');
     }
