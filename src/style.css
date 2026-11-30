@@ -6,7 +6,7 @@ button { min-height: 44px; border: 1px solid var(--line); border-radius: 5px; ba
 button:hover:not(:disabled) { border-color: var(--cyan); }
 button[aria-pressed="true"], .primary { border-color: var(--cyan); background: linear-gradient(#315e70, #234251); }
 button:disabled { opacity: .48; cursor: default; }
-button:focus-visible, input:focus-visible, select:focus-visible, canvas:focus-visible { outline: 3px solid var(--amber); outline-offset: 2px; }
+button:focus-visible, input:focus-visible, select:focus-visible, canvas:focus-visible, .journey-record li:focus { outline: 3px solid var(--amber); outline-offset: 2px; }
 [hidden] { display: none !important; }
 p, h1, h2, h3 { margin: 0; }
 .sim-app { height: 100dvh; min-height: 0; display: flex; flex-direction: column; max-width: 1920px; margin: 0 auto; background: #17232e; }
@@ -14,6 +14,7 @@ p, h1, h2, h3 { margin: 0; }
 h1 { display: flex; align-items: center; gap: 9px; font-size: 20px; white-space: nowrap; text-shadow: 0 2px #06101b; }
 h1 > span { display: grid; place-items: center; width: 35px; height: 35px; border: 1px solid #acd6df; background: linear-gradient(#6a9caa, #245467); color: #f1fbff; }
 .toolbar { display: flex; align-items: center; gap: 9px; }
+#speed-select { min-height: 44px; width: 66px; padding: 5px; border: 1px solid var(--line); border-radius: 5px; background: #21313f; cursor: pointer; }
 .run-clock { white-space: nowrap; font-variant-numeric: tabular-nums; }
 .run-clock b { font-size: 20px; }
 .run-clock small { color: var(--muted); font-size: 12px; }
@@ -27,10 +28,11 @@ h1 > span { display: grid; place-items: center; width: 35px; height: 35px; borde
 .view-controls { position: absolute; top: 10px; right: 12px; display: flex; gap: 5px; }
 .view-controls button { min-width: 44px; padding: 6px 10px; background: #263947e8; }
 .incident-feed { position: absolute; right: 12px; bottom: 12px; width: min(310px, 40%); margin: 0; padding: 0; list-style: none; pointer-events: none; }
-.incident-feed li { margin-top: 5px; padding: 7px 10px; border-left: 2px solid #c5a36a; background: #152431e8; font-size: 12px; box-shadow: 0 2px 8px #07111c55; }
+.incident-feed li { display: flex; align-items: center; gap: 6px; margin-top: 5px; padding: 7px 10px; border-left: 2px solid #c5a36a; background: #152431e8; font-size: 12px; box-shadow: 0 2px 8px #07111c55; }
 .incident-feed time { color: #c0d1dd; margin-right: 7px; font-variant-numeric: tabular-nums; }
 .incident-feed strong { font-size: 12px; }
-.incident-feed span { display: block; color: #c0d1dd; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.incident-feed li > div { flex: 1; min-width: 0; overflow-wrap: anywhere; }
+.incident-feed button { flex-shrink: 0; min-width: 44px; padding: 5px; font-size: 12px; pointer-events: auto; }
 .passenger-card { position: absolute; left: 12px; bottom: 12px; width: min(320px, calc(100% - 24px)); padding: 6px 12px 10px; border: 1px solid #7798a9; border-radius: 6px; background: #182b38f5; box-shadow: 0 5px 20px #06121b88; font-size: 12px; }
 .passenger-heading { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .passenger-heading strong { font-size: 15px; }
@@ -48,7 +50,7 @@ h1 > span { display: grid; place-items: center; width: 35px; height: 35px; borde
 .tools small { font-size: 12px; color: #c0d2de; }
 dialog { width: min(620px, calc(100% - 24px)); max-height: calc(100dvh - 28px); overflow: auto; padding: 20px; border: 1px solid #7b94a8; border-radius: 8px; color: #e5edf5; background: #1b2b39; box-shadow: 0 20px 90px #0009; font-size: 14px; }
 dialog::backdrop { background: #050e19b3; backdrop-filter: blur(3px); }
-.dialog-header { display: flex; justify-content: space-between; align-items: center; gap: 10px; }
+.dialog-header { position: sticky; top: -20px; z-index: 1; background: #1b2b39; box-shadow: 0 6px #1b2b39; display: flex; justify-content: space-between; align-items: center; gap: 10px; }
 .dialog-header h2 { font-size: 20px; }
 .dialog-header button { font-size: 23px; min-width: 44px; }
 .menu-tabs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; margin: 14px 0 18px; }
@@ -73,7 +75,7 @@ dialog section > p { margin: 12px 0; line-height: 1.8; }
 .outcome-grid dt { font-size: 12px; color: #b7cad7; }
 .outcome-grid dd { margin: 4px 0 0; font-size: 20px; font-variant-numeric: tabular-nums; }
 .journey-record { list-style: none; padding: 0; margin: 12px 0 0; }
-.journey-record li { border-top: 1px solid var(--line); padding: 10px 0; }
+.journey-record li { overflow-wrap: anywhere; scroll-margin: 12px; border-top: 1px solid var(--line); padding: 10px 0; }
 .journey-record time { font-size: 12px; color: var(--muted); margin-right: 10px; }
 .journey-record strong { font-size: 14px; }
 .journey-record p { font-size: 13px; color: #c4d3de; margin-top: 5px; }
@@ -84,6 +86,7 @@ dialog section > p { margin: 12px 0; line-height: 1.8; }
   h1 > span { width: 27px; height: 29px; }
   .toolbar { gap: 4px; }
   .toolbar button { font-size: 12px; padding: 5px 8px; }
+  #speed-select { width: 55px; font-size: 12px; padding: 4px; }
   .run-clock b { font-size: 15px; }
   .run-clock small { display: none; }
   .journey { padding: 6px 10px; gap: 3px 10px; font-size: 12px; }
@@ -92,7 +95,7 @@ dialog section > p { margin: 12px 0; line-height: 1.8; }
   .view-controls { right: 8px; top: 8px; gap: 4px; }
   .view-controls button { padding: 5px 8px; font-size: 12px; }
   .incident-feed { width: min(245px, 64%); right: 8px; bottom: 8px; }
-  .incident-feed li { padding: 5px 8px; }
+  .incident-feed li { padding: 2px 6px; }
   .carriage:has(.passenger-card:not([hidden])) .incident-feed { bottom: 177px; }
   .passenger-card { left: 8px; bottom: 8px; width: calc(100% - 16px); padding: 4px 10px 8px; }
   .passenger-card > button { margin-top: 5px; min-height: 44px; }
@@ -104,6 +107,7 @@ dialog section > p { margin: 12px 0; line-height: 1.8; }
   .tools b { font-size: 14px; }
   .tools small { font-size: 12px; }
   dialog { padding: 15px; }
+  .dialog-header { top: -15px; }
   .resume-banner { justify-content: flex-start; gap: 7px; }
 }
 @media (max-width: 360px) {

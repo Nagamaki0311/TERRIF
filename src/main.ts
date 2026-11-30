@@ -7,6 +7,9 @@ import { TrainScene } from './scene.ts';
 
 // ===== SECTION: Session and stable interface =====
 const SAVE_KEY = 'manin-densha.sim.v1';
+const SPEED_KEY = 'manin-densha.speed';
+let speed = 1;
+try { const storedSpeed = Number(localStorage.getItem(SPEED_KEY)); if ([1, 2, 3, 4].includes(storedSpeed)) speed = storedSpeed; } catch { /* Speed remains available without storage. */ }
 const audio = new GameAudio();
 const app = document.querySelector<HTMLDivElement>('#app')!;
 const randomSeed = (): string => `TRAIN-${crypto.getRandomValues(new Uint32Array(1))[0].toString(36).toUpperCase()}`;
@@ -24,7 +27,8 @@ let accumulator = 0;
 let lastFrame = performance.now();
 let lastHud = 0;
 let lastSave = performance.now();
-let lastEventSound = -20;
+let lastEventSound = -8000;
+let lastDoorSound = -1000;
 let observedIncidentId = world.incidents.at(-1)?.id ?? '';
 let observedPhase = world.phase;
 let noticeUntil = 0;
@@ -35,7 +39,7 @@ const toolHints: Record<Tool, string> = { guide: '人を向かわせたい場所
 const escape = (value: string | number): string => String(value).replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]!));
 const clock = (time: number): string => `${String(Math.floor(time / 60)).padStart(2, '0')}:${String(Math.floor(time % 60)).padStart(2, '0')}`;
 app.innerHTML = `<main class="sim-app">
-  <header class="topbar"><h1><span aria-hidden="true">満</span>満員電車</h1><div class="toolbar"><span class="run-clock"><b id="clock">00:00</b><small> / 35:00</small></span><button id="pause-toggle" aria-label="一時停止">停止</button><button id="menu-open" aria-label="メニューを開く">メニュー</button></div></header>
+  <header class="topbar"><h1><span aria-hidden="true">満</span>満員電車</h1><div class="toolbar"><span class="run-clock"><b id="clock">00:00</b><small> / 35:00</small></span><select id="speed-select" aria-label="運行速度">${[1, 2, 3, 4].map(rate => `<option value="${rate}" ${rate === speed ? 'selected' : ''}>${rate}倍</option>`).join('')}</select><button id="pause-toggle" aria-label="一時停止">停止</button><button id="menu-open" aria-label="メニューを開く">メニュー</button></div></header>
   <section class="journey" aria-label="運行状況"><strong id="route"></strong><span id="phase"></span><span id="condition"></span></section>
   <div id="resume-banner" class="resume-banner" ${restored ? '' : 'hidden'}><span>中断した運行があります</span><button id="resume-run">再開</button><button id="fresh-run">新規</button></div>
   <section class="carriage" aria-label="リアルタイムの車内"><canvas id="train-scene" tabindex="0" aria-label="車内。ドラッグで移動、乗客をタップして選択。キーボード操作はメニューの乗客一覧から利用できます。">車内の乗客を観察します。メニューから乗客一覧を開けます。</canvas>
@@ -49,7 +53,7 @@ app.innerHTML = `<main class="sim-app">
 <dialog id="menu-dialog" aria-labelledby="menu-title"><header class="dialog-header"><h2 id="menu-title">メニュー</h2><button id="menu-close" aria-label="メニューを閉じる">×</button></header><nav class="menu-tabs" aria-label="メニュー項目"><button data-panel="help">使い方</button><button data-panel="people">乗客</button><button data-panel="settings">設定</button><button data-panel="record">記録</button></nav>
   <section data-content="help"><p>乗客は自分で歩き、座席を探し、周囲に反応します。介入する場所を変えると、人の流れや会話も変わります。</p><dl class="help-tools"><div><dt>誘導</dt><dd>その場所を移動先の候補として目立たせます。降車や着席を優先する人は向かわないこともあります。</dd></div><div><dt>話題</dt><dd>近くの乗客の注意を引き、会話のきっかけを作ります。同じ人への繰り返しは慣れで効きにくくなります。</dd></div><div><dt>空調</dt><dd>局所的に不快な風を当てます。気づいた人は姿勢や荷物を直し、別の場所へ移ろうとします。</dd></div></dl><p>介入を選んだら床か乗客をタップ。キーボードでは「乗客」一覧で対象を選び、車内へ戻って介入を選択し「選択した乗客に実行」を押します。</p><p>一時停止中は介入できません。画面を離れると自動停止し、中断内容を保存します。定時35分、遅れを含め最大40分で運行終了です。</p></section>
   <section data-content="people" hidden><label for="passenger-list">乗客を選択</label><select id="passenger-list" size="7"></select><p id="list-detail"></p><button id="show-passenger" class="primary">車内で見る</button></section>
-  <section data-content="settings" hidden><p class="muted">定時35分、混雑による遅れを含め最大40分。実時間で進みます。</p><div class="settings-grid"><label>音を有効にする<input id="sound-enabled" type="checkbox" ${audio.muted ? '' : 'checked'}></label><label>BGM<input id="music-enabled" type="checkbox" ${audio.musicEnabled ? 'checked' : ''}></label><label>音量<input id="volume" type="range" min="0" max="1" step="0.01" value="${audio.volume}"></label></div><form id="new-run-form"><label class="seed-label" for="seed-input">新しい運行のシード</label><input id="seed-input" maxlength="80" value="${escape(world.seed)}"><button id="new-run" class="primary" type="submit">新しい運行を始める</button></form><p class="muted">同じシードで乗客や初期条件を再現できます。再開中の運行は置き換わります。</p></section>
+  <section data-content="settings" hidden><p class="muted">定時35分、混雑による遅れを含め最大40分。運行速度は画面上部の1〜4倍から選べます。</p><div class="settings-grid"><label>音を有効にする<input id="sound-enabled" type="checkbox" ${audio.muted ? '' : 'checked'}></label><label>BGM<input id="music-enabled" type="checkbox" ${audio.musicEnabled ? 'checked' : ''}></label><label>音量<input id="volume" type="range" min="0" max="1" step="0.01" value="${audio.volume}"></label></div><form id="new-run-form"><label class="seed-label" for="seed-input">新しい運行のシード</label><input id="seed-input" maxlength="80" value="${escape(world.seed)}"><button id="new-run" class="primary" type="submit">新しい運行を始める</button></form><p class="muted">同じシードで乗客や初期条件を再現できます。再開中の運行は置き換わります。</p></section>
   <section data-content="record" hidden><div id="outcome"></div><ol id="journey-record" class="journey-record"></ol></section>
 </dialog>`;
 const element = <T extends HTMLElement = HTMLElement>(id: string): T => document.getElementById(id) as T;
@@ -60,6 +64,7 @@ const scene = new TrainScene(canvas, {
   onPoint(point, id) { applyTool(point, id); },
   onViewChange() { followId = null; },
 });
+void scene.loadAtlas('art/passengers/atlas.json');
 function unlock(): void { void audio.unlock().catch(() => notify('音を読み込めませんでした。設定から再度お試しください。')); }
 function operation(kind: AudioOperation): void { unlock(); audio.playOperation(kind); }
 function notify(message: string): void { element('notice').textContent = message; element('notice').hidden = false; noticeUntil = performance.now() + 3500; }
@@ -100,7 +105,7 @@ function closeMenu(): void {
 function newRun(seed: string): void {
   world = createWorld(seed.trim().slice(0, 80) || randomSeed());
   selectedId = null; followId = null; tool = null; resultShown = false;
-  observedIncidentId = ''; observedPhase = world.phase; lastEventSound = -20;
+  observedIncidentId = ''; observedPhase = world.phase; lastEventSound = -8000; lastDoorSound = -1000;
   accumulator = 0; lastFrame = performance.now();
   resumeAfterMenu = false;
   if (dialog.open) dialog.close();
@@ -125,7 +130,7 @@ function updateRecord(): void {
   element('outcome').innerHTML = `<h3>${escape(outcome?.label ?? '運行中の記録')}</h3><p>${escape(outcome?.summary ?? '人の動きと車内の変化を記録しています。')}</p><dl class="outcome-grid"><div><dt>足止め時間（延べ）</dt><dd>${clock(outcome?.blockedSeconds ?? world.metrics.blockedSeconds)}</dd></div><div><dt>影響を受けた乗客</dt><dd>${outcome?.affected ?? world.metrics.affected}人</dd></div><div><dt>起きた出来事</dt><dd>${outcome?.totalIncidents ?? world.metrics.incidents}件</dd></div><div><dt>出来事の種類</dt><dd>${outcome?.distinctTypes ?? world.incidentTypes.length}種</dd></div></dl><p class="muted">最近の出来事 ${world.incidents.length}件の分布</p><dl class="incident-distribution">${distribution.map((count, index) => `<div><dt>${['左寄り', '中央', '右寄り'][index]}</dt><dd>${count}件</dd></div>`).join('')}</dl>`;
   element('journey-record').innerHTML = world.incidents.map(event => {
     const parent = event.parentId ? world.incidents.find(source => source.id === event.parentId) : undefined;
-    return `<li><time>${clock(event.time)}</time><strong>${escape(event.title)}</strong><p>${escape(event.detail)}</p>${parent ? `<small>きっかけ · ${escape(parent.title)}</small>` : ''}</li>`;
+    return `<li data-record-id="${escape(event.id)}" tabindex="-1"><time>${clock(event.time)}</time><strong>${escape(event.title)}</strong><p>${escape(event.detail)}</p>${parent ? `<small>きっかけ · ${escape(parent.title)}</small>` : ''}</li>`;
   }).join('') || '<li>まだ出来事はありません。</li>';
 }
 function updateHud(): void {
@@ -152,20 +157,33 @@ function updateHud(): void {
   element('cancel-tool').hidden = !tool;
   element('apply-selected').hidden = !tool || !passenger;
   element<HTMLButtonElement>('apply-selected').disabled = world.paused || cooldown > 0;
-  const feed = world.incidents.slice(-3).reverse().map(event => `<li data-incident="${escape(event.id)}"><time>${clock(event.time)}</time><strong>${escape(event.title)}</strong><span>${escape(event.detail)}</span></li>`).join('');
+  const feed = world.incidents.slice(-3).reverse().map(event => `<li data-incident="${escape(event.id)}"><div><time>${clock(event.time)}</time><strong>${escape(event.title)}</strong></div><button data-event-detail="${escape(event.id)}" aria-label="${escape(event.title)}の詳細">詳細</button></li>`).join('');
   if (element('incident-feed').innerHTML !== feed) element('incident-feed').innerHTML = feed;
   const latest = world.incidents.at(-1);
   if (latest && latest.id !== observedIncidentId) {
     const previousIndex = world.incidents.findIndex(event => event.id === observedIncidentId);
     const fresh = world.incidents.slice(previousIndex + 1);
     const audible = fresh.find(event => event.parentId || ['complaint', 'blocked', 'apart'].includes(event.type));
-    if (audible && world.time - lastEventSound >= 8 && !world.paused && !document.hidden) { audio.playEvent(false, world.incidents.length % 3); lastEventSound = world.time; }
+    if (audible && performance.now() - lastEventSound >= 8000 && !world.paused && !document.hidden) { audio.playEvent(false, world.incidents.length % 3); lastEventSound = performance.now(); }
     observedIncidentId = latest.id;
   }
   if (noticeUntil && performance.now() > noticeUntil) { element('notice').hidden = true; noticeUntil = 0; }
 }
 
-// ===== SECTION: User actions, persistence and fixed realtime ticks =====
+// ===== SECTION: User actions, persistence and fixed simulation ticks =====
+element('speed-select').addEventListener('change', () => {
+  speed = Number(element<HTMLSelectElement>('speed-select').value);
+  try { localStorage.setItem(SPEED_KEY, String(speed)); } catch { /* The selected speed still applies for this session. */ }
+  operation('navigate');
+});
+element('incident-feed').addEventListener('click', event => {
+  const button = (event.target as HTMLElement).closest<HTMLButtonElement>('[data-event-detail]');
+  if (!button) return;
+  operation('navigate');
+  openMenu('record');
+  const record = Array.from(element('journey-record').children).find(entry => (entry as HTMLElement).dataset.recordId === button.dataset.eventDetail) as HTMLElement | undefined;
+  if (record) { record.focus({ preventScroll: true }); record.scrollIntoView({ block: 'center' }); }
+});
 element('pause-toggle').addEventListener('click', () => { operation(world.paused ? 'confirm' : 'cancel'); pause(!world.paused); save(); });
 element('menu-open').addEventListener('click', () => { operation('navigate'); openMenu(); });
 element('menu-close').addEventListener('click', () => { operation('cancel'); closeMenu(); });
@@ -195,20 +213,20 @@ function frame(now: number): void {
   const delta = Math.min(0.25, Math.max(0, (now - lastFrame) / 1000));
   lastFrame = now;
   if (!world.paused && !document.hidden && !world.outcome) {
-    accumulator += delta;
+    accumulator += delta * speed;
     while (accumulator >= 0.1) {
       tick(world, 0.1);
       if (world.phase !== observedPhase) {
         const doorsChanged = (world.phase === 'boarding' && (observedPhase === 'arriving' || observedPhase === 'running'))
           || (observedPhase === 'boarding' && world.phase === 'running');
         observedPhase = world.phase;
-        if (doorsChanged && !world.paused && !document.hidden) audio.playPlacement();
+        if (doorsChanged && !world.paused && !document.hidden && now - lastDoorSound >= 1000) { audio.playPlacement(); lastDoorSound = now; }
       }
       accumulator -= 0.1;
     }
   } else accumulator = 0;
   if (followId) { const passenger = world.passengers.find(entry => entry.id === followId); if (passenger) scene.focus({ x: passenger.x, z: passenger.z }); else followId = null; }
-  scene.render(world, selectedId, tool);
+  scene.render(world, selectedId, tool, speed);
   if (now - lastHud >= 200) { updateHud(); lastHud = now; }
   if (now - lastSave >= 10000) { save(); lastSave = now; }
   if (world.outcome && !resultShown && element('resume-banner').hidden) { resultShown = true; save(); openMenu('record'); }

@@ -1,0 +1,16 @@
+{
+  "appearances": 20,
+  "clips": 168,
+  "frames": 413,
+  "motionOwner": {
+    "kind": "働人",
+    "variant": "0"
+  },
+  "missing": [
+    "matching motion sets for other 19 appearances",
+    "unobscured rear chair base",
+    "priority rear chair shell",
+    "unoccluded seated rear lower body"
+  ],
+  "provenance": "Source RGB unchanged; source alpha multiplied by explicit masks; source files preserved byte-exact"
+}

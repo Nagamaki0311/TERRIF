@@ -15,6 +15,7 @@ export interface Passenger extends Vec {
   speed: number; personalSpace: number; patience: number; sociability: number;
   nextDecision: number; activityUntil: number; goalUntil: number; blockedFor: number;
   boardedAt: number; walked: number; avoidPoint: Vec | null; avoidUntil: number;
+  helpedPassengerIds: string[]; seatSeekingAfter: number;
   lastStimulus: number; lastIncident: number; lastSparkAt: number; sparkExposure: number;
 }
 export interface Seat extends Vec {
@@ -38,7 +39,7 @@ export interface Outcome {
   affected: number; delay: number; blockedSeconds: number;
 }
 export interface World {
-  version: 1; seed: string; time: number; duration: number; delay: number; stationIndex: number;
+  version: 1; routeRevision: 2; seed: string; time: number; duration: number; delay: number; stationIndex: number;
   phase: 'boarding' | 'running' | 'arriving' | 'finished'; paused: boolean;
   passengers: Passenger[]; seats: Seat[]; fields: Field[]; incidents: Incident[];
   metrics: Metrics; outcome: Outcome | null;
@@ -55,9 +56,13 @@ export const BODY_RADIUS = .24;
 const INTERIOR_Z = 1.59;
 const MIN_Z = -2.31;
 const EXIT_Z = -2.22;
-export const STATIONS = ['河内長野', '千代田', '金剛', '北野田', '堺東', '天下茶屋', '新今宮', '難波'] as const;
+// Northbound Koya-line express pattern; fictional names, with a game-length timetable.
+export const STATIONS = ['河内長閑', '金剛石', '北の田', '堺ひがし', '天下茶菓', '新今みや', 'なんばな'] as const;
+const TERMINAL = STATIONS.length - 1;
 export const DOORS: readonly Vec[] = [-9, -3, 3, 9].map(x => ({ x, z: -CAR_WIDTH / 2 }));
-const STOP_TIMES = [0, 210, 510, 810, 1230, 1620, 1870, 2100];
+const STOP_TIMES = [0, 510, 810, 1230, 1620, 1870, 2100];
+const LEGACY_STOP_TIMES = [0, 210, 510, 810, 1230, 1620, 1870, 2100];
+const BOARDINGS = [8, 10, 12, 12, 5, 2, 0];
 const STEP = 0.1;
 
 // ===== SECTION: Deterministic generation and local perception =====
@@ -96,8 +101,8 @@ function makePassenger(w: World, x: number, z: number, boarding: boolean): Passe
   const age = ages[Math.floor(random(w, 'spawn') * ages.length)];
   const luggage = random(w, 'spawn') < (kind === '客人' ? .55 : .23);
   const id = `p${w.nextId++}`;
-  const destination = random(w, 'spawn') < .77 ? 7
-    : Math.min(7, w.stationIndex + 1 + Math.floor(random(w, 'spawn') * (7 - w.stationIndex)));
+  const destination = random(w, 'spawn') < .87 ? TERMINAL
+    : Math.min(TERMINAL, w.stationIndex + 1 + Math.floor(random(w, 'spawn') * (TERMINAL - w.stationIndex)));
   const colors = ['#4b83ab', '#b85d4e', '#d7ad47', '#6b9b87', '#8b70ae', '#c58d72'];
   return {
     id, kind, age, x, z, appearance: { skin: ['#e3b58d', '#c58f70', '#efc9a8'][Math.floor(random(w, 'spawn') * 3)],
@@ -112,18 +117,18 @@ function makePassenger(w: World, x: number, z: number, boarding: boolean): Passe
     sociability: random(w, 'spawn'), nextDecision: w.time + .4 + random(w, 'spawn') * 1.5,
     activityUntil: w.time + 8 + random(w, 'spawn') * 18, goalUntil: 0, blockedFor: 0,
     boardedAt: w.stationIndex, walked: 0, avoidPoint: null, avoidUntil: 0,
-    lastStimulus: -100, lastIncident: -100, lastSparkAt: -100, sparkExposure: 0,
+    helpedPassengerIds: [], seatSeekingAfter: 0, lastStimulus: -100, lastIncident: -100, lastSparkAt: -100, sparkExposure: 0,
   };
 }
 export function createWorld(seed: string): World {
   const cleanSeed = String(seed).slice(0, 80) || 'train';
   const w: World = {
-    version: 1, seed: cleanSeed, time: 0, duration: 2100, delay: 0, stationIndex: 0, phase: 'boarding', paused: false,
+    version: 1, routeRevision: 2, seed: cleanSeed, time: 0, duration: 2100, delay: 0, stationIndex: 0, phase: 'boarding', paused: false,
     passengers: [], seats: makeSeats(), fields: [], incidents: [],
     metrics: { stress: 0, crowding: 0, noise: 0, flow: 100, incidents: 0, affected: 0, blockedSeconds: 0, boarded: 0, alighted: 0, missed: 0 },
     outcome: null, step: 0, accumulator: 0, rng: { spawn: hash(cleanSeed + ':spawn'), behavior: hash(cleanSeed + ':behavior') },
     nextId: 0, nextIncidentId: 0, nextFieldId: 0, nextInterventionAt: 0,
-    stopStartedAt: 0, boardingRemaining: 5, nextBoardingAt: 2,
+    stopStartedAt: 0, boardingRemaining: BOARDINGS[0], nextBoardingAt: 2,
     affectedIds: [], incidentTypes: [], checks: 0,
   };
   const count = 35 + Math.floor(random(w, 'spawn') * 11);
@@ -235,11 +240,10 @@ function standGoal(w: World, p: Passenger, grid: Grid, away?: Vec): Vec {
 
 // ===== SECTION: Decisions, movement and stimuli =====
 function seekSeat(w: World, p: Passenger, grid: Grid): boolean {
-  if (p.fatigue <= 28 || p.destination - w.stationIndex <= 1 || p.avoidUntil > w.time) return false;
-  const visible = w.seats.filter(seat => !seat.occupantId && distance(seat, p) < 6.5);
+  if (p.seatSeekingAfter > w.time || p.fatigue <= 28 || p.destination - w.stationIndex <= 1 || p.avoidUntil > w.time) return false;
+  const visible = w.seats.filter(seat => !seat.occupantId && (!seat.reservedBy || seat.reservedBy === p.id) && distance(seat, p) < 6.5);
   const ranked = visible.map(seat => ({ seat, value: (seat.end ? .7 : 0) + (seat.priority && p.age >= 65 ? .6 : 0)
-    - distance(seat, p) * .9 - near(w, grid, seat, 1, p.id).length * .45
-    - (seat.reservedBy && seat.reservedBy !== p.id ? 2 : 0) }));
+    - distance(seat, p) * .9 - near(w, grid, seat, 1, p.id).length * .45 }));
   ranked.sort((a, b) => b.value - a.value || a.seat.id.localeCompare(b.seat.id));
   if (!ranked.length) return false;
   const target = ranked[0].seat;
@@ -289,10 +293,19 @@ function decide(w: World, p: Passenger, grid: Grid): void {
   if (p.goal && p.goalUntil > w.time && p.blockedFor < 3) return;
   if (p.goal && p.goalUntil <= w.time) { p.goal = null; p.path = []; p.targetSeatId = null; p.state = 'standing'; react(w, p, 'いったん待とう'); }
   if (p.state === 'seated') {
-    const needy = locals.find(other => other.age >= 70 && other.state !== 'seated' && other.fatigue > p.fatigue + 15);
+    const needy = locals.find(other => other.age >= 70 && other.state !== 'seated' && other.intent !== 'exit'
+      && !(other.targetSeatId && w.seats.find(seat => seat.id === other.targetSeatId)?.reservedBy === other.id)
+      && other.destination > w.stationIndex + 1 && !p.helpedPassengerIds.includes(other.id) && other.fatigue > p.fatigue + 15);
     if (needy && p.age < 65 && p.patience > .5) {
+      const offeredSeat = w.seats.find(seat => seat.id === p.seatId)!;
       releaseSeat(w, p); p.targetSeatId = null; p.activity = 'yield';
-      plan(w, p, standGoal(w, p, grid), 'stand'); react(w, p, 'どうぞ');
+      p.helpedPassengerIds.push(needy.id); p.seatSeekingAfter = w.time + 30;
+      // The offer is a handoff: the recipient commits, while the giver makes room.
+      releaseSeat(w, needy);
+      offeredSeat.reservedBy = needy.id; offeredSeat.reservedUntil = w.time + 24;
+      needy.targetSeatId = offeredSeat.id; plan(w, needy, offeredSeat, 'seat');
+      needy.nextDecision = w.time + 1; react(w, needy, 'ありがとう');
+      plan(w, p, standGoal(w, p, grid, offeredSeat), 'stand'); react(w, p, 'どうぞ');
       incident(w, 'offer', '席を譲る', '立っている乗客の様子を見て、席を空けた。', p, [needy], ['T140']);
       return;
     }
@@ -324,8 +337,10 @@ function chooseActivity(w: World, p: Passenger, locals: Passenger[]): void {
   p.activityUntil = w.time + 12 + random(w) * 22;
   const friend = locals.find(other => p.friendGroup && other.friendGroup === p.friendGroup);
   if (p.state === 'seated' && p.fatigue > 55 && p.stress < 45) {
-    p.activity = 'sleep'; react(w, p, 'うとうと');
-    incident(w, 'sleep', '席でうとうと', '座って一息つくうちに、まぶたが重くなった。', p, [], ['T169']);
+    if (p.activity !== 'sleep') {
+      p.activity = 'sleep'; react(w, p, 'うとうと');
+      incident(w, 'sleep', '席でうとうと', '座って一息つくうちに、まぶたが重くなった。', p, [], ['T169']);
+    }
   } else if (friend && p.sociability > .45) {
     p.activity = 'chat'; react(w, p, 'そういえば');
     if (distance(friend, p) > 1.6) incident(w, 'chat', '通路越しの会話', '離れた同行者に届くよう、声が少し大きくなる。', p, [friend], ['T189', 'T192']);
@@ -458,15 +473,15 @@ function route(w: World, grid: Grid): void {
     if (w.time >= arrival - 36) w.phase = 'arriving';
     if (w.time >= arrival) {
       w.stationIndex++; w.phase = 'boarding'; w.stopStartedAt = w.time;
-      w.boardingRemaining = [5, 5, 7, 9, 11, 7, 4, 0][w.stationIndex]; w.nextBoardingAt = w.time + 3;
+      w.boardingRemaining = BOARDINGS[w.stationIndex]; w.nextBoardingAt = w.time + 3;
       for (const p of w.passengers) {
         p.nextDecision = Math.min(p.nextDecision, w.time + random(w) * 2);
-        if (w.stationIndex === 7) p.destination = 7;
+        if (w.stationIndex === TERMINAL) p.destination = TERMINAL;
       }
     }
     return;
   }
-  if (w.stationIndex === 7) {
+  if (w.stationIndex === TERMINAL) {
     if (!w.passengers.length || w.time - w.stopStartedAt > 80) finish(w);
     return;
   }
@@ -479,15 +494,17 @@ function route(w: World, grid: Grid): void {
       w.passengers.push(p); w.metrics.boarded++; w.boardingRemaining--; w.nextBoardingAt = w.time + 1.7;
     } else w.nextBoardingAt = w.time + 1.3;
   }
-  const dwell = w.stationIndex === 0 ? 90 : 18;
-  const maximumDwell = w.stationIndex === 0 ? 110 : 25;
+  // A migrated Chiyoda dwell has index zero but still retains its intermediate timing.
+  const originDwell = w.stationIndex === 0 && w.stopStartedAt === 0;
+  const dwell = originDwell ? 90 : 18;
+  const maximumDwell = originDwell ? 110 : 25;
   const elapsedTicks = w.step - Math.round(w.stopStartedAt * 10);
   if (elapsedTicks >= dwell * 10) {
     const waitingExits = w.passengers.some(p => p.destination <= w.stationIndex);
     if ((waitingExits || w.boardingRemaining) && elapsedTicks < maximumDwell * 10) { w.delay = Math.round((w.delay + STEP) * 10) / 10; return; }
     w.metrics.missed += w.boardingRemaining; w.boardingRemaining = 0;
     for (const p of w.passengers.filter(p => p.destination <= w.stationIndex)) {
-      p.destination = Math.min(7, w.stationIndex + 1); p.goal = null; p.path = []; p.intent = 'stand';
+      p.destination = Math.min(TERMINAL, w.stationIndex + 1); p.goal = null; p.path = []; p.intent = 'stand';
       p.state = 'standing'; w.metrics.missed++; react(w, p, '次で降りよう');
     }
     w.phase = 'running';
@@ -557,18 +574,21 @@ export function intervene(w: World, tool: Tool, point: Vec, targetId?: string): 
 
 // ===== SECTION: Versioned, validated interruption saves =====
 export function serializeWorld(world: World): string { return JSON.stringify(world); }
-function decodeWorld(raw: string, legacy = false): World | null {
+function decodeWorld(raw: string, legacy = false, oldRoute = false): World | null {
   if (typeof raw !== 'string' || raw.length > 2_000_000) return null;
   try {
     const w = JSON.parse(raw) as World;
+    const terminal = oldRoute ? 7 : TERMINAL;
+    const times = oldRoute ? LEGACY_STOP_TIMES : STOP_TIMES;
     const finite = (v: unknown, min: number, max: number) => typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max;
     const integer = (v: unknown, min: number, max: number) => finite(v, min, max) && Number.isInteger(v);
     const text = (v: unknown, max = 120) => typeof v === 'string' && v.length <= max;
     const point = (v: unknown): v is Vec => !!v && typeof v === 'object' && finite((v as Vec).x, -11.7, 11.7) && finite((v as Vec).z, legacy ? -3.85 : MIN_Z, legacy ? 2.65 : INTERIOR_Z);
     const nullablePoint = (v: unknown) => v === null || point(v);
     if (!w || typeof w !== 'object' || w.version !== 1 || !text(w.seed, 80) || !w.seed
+      || (oldRoute ? w.routeRevision !== undefined : w.routeRevision !== 2)
       || !integer(w.step, 0, 24000) || w.time !== w.step / 10 || w.duration !== 2100
-      || !finite(w.delay, 0, 300) || !integer(w.stationIndex, 0, 7)
+      || !finite(w.delay, 0, 300) || !integer(w.stationIndex, 0, terminal)
       || !['boarding', 'running', 'arriving', 'finished'].includes(w.phase) || typeof w.paused !== 'boolean'
       || !finite(w.accumulator, 0, .10000001) || !w.rng || !integer(w.rng.spawn, 1, 4294967295) || !integer(w.rng.behavior, 1, 4294967295)
       || !integer(w.nextId, 0, 10000) || !integer(w.nextIncidentId, 0, 100000) || !integer(w.nextFieldId, 0, 10000)
@@ -599,13 +619,14 @@ function decodeWorld(raw: string, legacy = false): World | null {
         || !['seat', 'stand', 'exit', 'friend', 'avoid'].includes(p.intent)
         || !(p.seatId === null || seatIds.has(p.seatId)) || !(p.targetSeatId === null || seatIds.has(p.targetSeatId))
         || typeof p.luggage !== 'boolean' || !['none', 'back', 'front', 'feet'].includes(p.bagMode) || p.luggage === (p.bagMode === 'none')
-        || !integer(p.destination, 1, 7) || !(p.friendGroup === null || text(p.friendGroup, 40))
+        || !integer(p.destination, 1, terminal) || !(p.friendGroup === null || text(p.friendGroup, 40))
         || !nullablePoint(p.goal) || !Array.isArray(p.path) || p.path.length > 8 || !p.path.every(point)
         || !finite(p.facing, -Math.PI, Math.PI) || !text(p.reaction, 80) || !finite(p.reactionUntil, 0, 2500)
         || !finite(p.speed, .3, 1.5) || !finite(p.personalSpace, .4, 1.2) || !finite(p.patience, 0, 1) || !finite(p.sociability, 0, 1)
         || !finite(p.nextDecision, 0, 2500) || !finite(p.activityUntil, 0, 2500) || !finite(p.goalUntil, 0, 2500)
-        || !finite(p.blockedFor, 0, 2500) || !integer(p.boardedAt, 0, 7) || !finite(p.walked, 0, 10000)
+        || !finite(p.blockedFor, 0, 2500) || !integer(p.boardedAt, 0, terminal) || !finite(p.walked, 0, 10000)
         || !nullablePoint(p.avoidPoint) || !finite(p.avoidUntil, 0, 2500) || !finite(p.lastStimulus, -100, 2500)
+        || !oldRoute && (!Array.isArray(p.helpedPassengerIds) || p.helpedPassengerIds.length > 180 || !p.helpedPassengerIds.every(id => /^p\d+$/.test(id) && Number(id.slice(1)) < w.nextId) || new Set(p.helpedPassengerIds).size !== p.helpedPassengerIds.length || !finite(p.seatSeekingAfter, 0, 2500))
         || !finite(p.lastIncident, -100, 2500) || !finite(p.lastSparkAt, -100, 2500) || !integer(p.sparkExposure, 0, 10000)) return null;
       ids.add(p.id);
       if (p.seatId && (p.state !== 'seated' || w.seats.find(seat => seat.id === p.seatId)!.occupantId !== p.id
@@ -629,28 +650,52 @@ function decodeWorld(raw: string, legacy = false): World | null {
       || !['stress', 'crowding', 'noise', 'flow', 'incidents', 'affected', 'blockedSeconds', 'boarded', 'alighted', 'missed'].every(key => key in w.metrics)
       || w.metrics.stress > 100 || w.metrics.noise > 100 || w.metrics.flow > 100 || w.metrics.incidents !== w.nextIncidentId) return null;
     if (w.phase === 'finished') {
-      if (w.time < 2100 || w.time < 2400 && (w.stationIndex !== 7 || w.time < 2100 + w.delay)) return null;
+      if (w.time < 2100 || w.time < 2400 && (w.stationIndex !== terminal || w.time < 2100 + w.delay)) return null;
       if (!w.outcome || !text(w.outcome.label, 80) || !text(w.outcome.summary, 200)
         || ![w.outcome.totalIncidents, w.outcome.distinctTypes, w.outcome.affected, w.outcome.delay, w.outcome.blockedSeconds].every(value => finite(value, 0, 10_000_000))
         || w.outcome.totalIncidents !== w.metrics.incidents || w.outcome.distinctTypes !== w.incidentTypes.length
         || w.outcome.affected !== w.metrics.affected || w.outcome.delay !== w.delay || w.outcome.blockedSeconds !== w.metrics.blockedSeconds) return null;
-    } else if (w.outcome !== null || w.stationIndex === 7 && w.phase !== 'boarding' || w.time < STOP_TIMES[w.stationIndex]) return null;
+    } else if (w.outcome !== null || w.stationIndex === terminal && w.phase !== 'boarding' || w.time < times[w.stationIndex]) return null;
     return w;
   } catch { return null; }
 }
 
-/** v1 keeps seat IDs. Old six-unit-wide cars are validated before any scaling. */
+/** Validate historical saves before migrating their route and car coordinates. */
 export function restoreWorld(raw: string): World | null {
-  const current = decodeWorld(raw);
-  if (current) return current;
-  const legacy = decodeWorld(raw, true);
-  if (!legacy) return null;
-  const scale = (point: Vec | null) => { if (point) point.z *= .6; };
-  for (const p of legacy.passengers) {
-    scale(p); scale(p.goal); scale(p.avoidPoint); p.path.forEach(scale);
-    if (p.seatId) p.facing = p.z < 0 ? 0 : Math.PI;
+  for (const oldRoute of [false, true]) for (const wide of [false, true]) {
+    const world = decodeWorld(raw, wide, oldRoute);
+    if (!world) continue;
+    if (!wide && !oldRoute) return world;
+    if (wide) {
+      const scale = (point: Vec | null) => { if (point) point.z *= .6; };
+      for (const p of world.passengers) {
+        scale(p); scale(p.goal); scale(p.avoidPoint); p.path.forEach(scale);
+        if (p.seatId) p.facing = p.z < 0 ? 0 : Math.PI;
+      }
+      world.seats.forEach(scale); world.fields.forEach(scale);
+      world.incidents.forEach(event => scale(event.point));
+    }
+    if (oldRoute) {
+      world.routeRevision = 2;
+      // Chiyoda was an extra stop: preserve progress and move its destinations
+      // to the next express stop, without deleting riders or a pending queue.
+      world.stationIndex = Math.max(0, world.stationIndex - 1);
+      if (world.stationIndex === 0 && world.phase === 'arriving' && world.time < STOP_TIMES[1] + world.delay - 36) world.phase = 'running';
+      for (const p of world.passengers) {
+        p.destination = Math.max(1, p.destination - 1);
+        p.boardedAt = Math.max(0, p.boardedAt - 1);
+        if (p.intent === 'exit' && p.destination > world.stationIndex && (world.phase === 'boarding' || world.phase === 'running')) {
+          // A rider headed out at removed Chiyoda now travels to Kongo.
+          // Replace the outward path before the first movement/removal pass,
+          // including riders already across the interior door threshold.
+          plan(world, p, { x: p.x, z: -.6 }, 'stand');
+        }
+        p.helpedPassengerIds = [...new Set(world.incidents.filter(event => event.type === 'offer' && event.participants[0] === p.id)
+          .flatMap(event => event.participants.slice(1)))];
+        p.seatSeekingAfter = 0;
+      }
+    }
+    return decodeWorld(JSON.stringify(world));
   }
-  legacy.seats.forEach(scale); legacy.fields.forEach(scale);
-  legacy.incidents.forEach(event => scale(event.point));
-  return decodeWorld(JSON.stringify(legacy));
+  return null;
 }

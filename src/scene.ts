@@ -97,7 +97,7 @@ export class TrainScene {
     }
   }
 
-  render(world: World, selectedId: string | null = null, tool: Tool | null = null): void {
+  render(world: World, selectedId: string | null = null, tool: Tool | null = null, playbackRate = 1): void {
     if (this.world && this.world !== world) { this.positions.clear(); this.animations.clear(); }
     this.world = world;
     this.selectedId = selectedId;
@@ -105,12 +105,13 @@ export class TrainScene {
     const now = performance.now();
     const elapsed = this.previousFrame ? Math.min((now - this.previousFrame) / 1000, 0.1) : 0;
     this.previousFrame = now;
-    if (!world.paused && world.phase !== 'finished') this.animationTime += elapsed;
+    const visualElapsed = elapsed * clamp(Number.isFinite(playbackRate) ? playbackRate : 1, 1, 4);
+    if (!world.paused && world.phase !== 'finished') this.animationTime += visualElapsed;
     const easing = this.reducedMotion ? 1 : 1 - Math.exp(-elapsed * 14);
     this.zoom += (this.targetZoom - this.zoom) * easing;
     this.centre.x += (this.targetCentre.x - this.centre.x) * easing;
     this.centre.z += (this.targetCentre.z - this.centre.z) * easing;
-    this.updatePositions(world, elapsed);
+    this.updatePositions(world, elapsed, visualElapsed);
     const reactions = world.passengers
       .filter(person => person.reactionUntil > world.time && person.reaction && person.id !== selectedId)
       .map(person => {
@@ -182,8 +183,9 @@ export class TrainScene {
       const visual = this.positions.get(person.id) ?? person;
       const foot = this.toScreen(visual.x, visual.z);
       const scale = this.scale;
-      const top = 42 - 6 * (this.animations.get(person.id)?.seated ?? Number(person.state === 'seated'));
-      if (Math.abs(screen.x - foot.x) <= 12 * scale && screen.y >= foot.y - top * scale && screen.y <= foot.y + 5 * scale) {
+      const bounds = this.personBounds(person);
+      const top = bounds.height;
+      if (Math.abs(screen.x - foot.x) <= bounds.halfWidth * scale && screen.y >= foot.y - top * scale && screen.y <= foot.y + 5 * scale) {
         return { point: { x: person.x, z: person.z }, passengerId: person.id };
       }
     }
@@ -230,7 +232,7 @@ export class TrainScene {
     return { x: (clientX - rect.left) * this.width / rect.width, y: (clientY - rect.top) * this.height / rect.height };
   }
 
-  private updatePositions(world: World, elapsed: number): void {
+  private updatePositions(world: World, elapsed: number, visualElapsed: number): void {
     const ids = new Set<string>();
     for (const person of world.passengers) {
       ids.add(person.id);
@@ -247,7 +249,7 @@ export class TrainScene {
       const follow = world.paused ? 1 : 1 - Math.exp(-elapsed * 23);
       position.x += (position.targetX - position.x) * follow;
       position.z += (position.targetZ - position.z) * follow;
-      this.animations.update(person, ['walking', 'boarding', 'exiting'].includes(person.state) && position.moved, elapsed, world.paused || world.phase === 'finished', this.reducedMotion);
+      this.animations.update(person, ['walking', 'boarding', 'exiting'].includes(person.state) && position.moved, visualElapsed, world.paused || world.phase === 'finished', this.reducedMotion);
     }
     for (const id of this.positions.keys()) if (!ids.has(id)) this.positions.delete(id);
     this.animations.retain(ids);
@@ -329,6 +331,7 @@ export class TrainScene {
     this.block(-12.25, -HALF_WIDTH - 0.22, 12.25, HALF_WIDTH + 0.22, -0.5, -0.15, ['#4b626a', '#34454f', '#25353f']);
     this.block(-12.12, -HALF_WIDTH - 0.1, 12.12, HALF_WIDTH + 0.1, -0.15, 0, ['#d5d6c6', '#818d8c', '#657579']);
     this.plane(-12, -HALF_WIDTH, 12, HALF_WIDTH, 0.01, FLOOR);
+    this.drawAtlasFloor();
     // Long linoleum strips, subtle wear, and seat shadows are spatial materials, not cells.
     for (let x = -12; x < 12; x += 2) this.plane(x, -HALF_WIDTH, x + 0.035, HALF_WIDTH, 0.015, '#acb09f');
     this.plane(-12, -AISLE_EDGE, 12, AISLE_EDGE, 0.02, '#c4c3ae');
@@ -349,6 +352,10 @@ export class TrainScene {
     for (let bay = 0; bay < 5; bay++) {
       const centre = [-11.3, -6, 0, 6, 11.3][bay];
       const halfWidth = bay === 0 || bay === 4 ? 0.5 : 1.9;
+      if (this.equipmentClip('window')) {
+        this.drawAtlasEquipment('window', centre, HALF_WIDTH - .11, .1, world.phase === 'running' ? 'travel' : 'idle');
+        continue;
+      }
       const x0 = centre - halfWidth;
       const x1 = centre + halfWidth;
       const pane = [this.project(x0, HALF_WIDTH - 0.1, 1.18), this.project(x1, HALF_WIDTH - 0.1, 1.18), this.project(x1, HALF_WIDTH - 0.1, 2.58), this.project(x0, HALF_WIDTH - 0.1, 2.58)];
@@ -386,6 +393,7 @@ export class TrainScene {
       this.line([this.project(x0, HALF_WIDTH - 0.12, 1.13), this.project(x1, HALF_WIDTH - 0.12, 1.13)], '#d9d7c4', 2);
     }
     for (const door of DOORS) {
+      if (this.drawAtlasEquipment('door', door.x, HALF_WIDTH - .12)) continue;
       const x0 = door.x - 0.82;
       const x1 = door.x + 0.82;
       this.polygon([this.project(x0, HALF_WIDTH - 0.13, 0.05), this.project(x1, HALF_WIDTH - 0.13, 0.05), this.project(x1, HALF_WIDTH - 0.13, 2.58), this.project(x0, HALF_WIDTH - 0.13, 2.58)], '#b6c4c2', '#718991');
@@ -457,11 +465,18 @@ export class TrainScene {
   }
 
   private drawPole(x: number, z: number): void {
+    const pole = this.drawAtlasEquipment('pole', x, z);
+    const sourceStrap = this.drawAtlasEquipment('strap', x + .5, z, 1.8, this.world?.phase === 'running' ? 'sway' : 'idle');
+    if (sourceStrap) this.line([this.project(x, z, 2.7), this.project(x + .5, z, 2.7)], '#849d9e');
+    if (pole && sourceStrap) return;
     const floor = this.project(x, z, 0.08);
     const top = this.project(x, z, 2.7);
-    this.ctx.fillStyle = '#82999b'; this.ctx.fillRect(floor.x - 2, floor.y - 1, 5, 2);
-    this.line([floor, top], '#3d5c68', 3);
-    this.line([{ x: floor.x, y: floor.y - 1 }, { x: top.x, y: top.y }], '#d2d9cd', 1);
+    if (!pole) {
+      this.ctx.fillStyle = '#82999b'; this.ctx.fillRect(floor.x - 2, floor.y - 1, 5, 2);
+      this.line([floor, top], '#3d5c68', 3);
+      this.line([{ x: floor.x, y: floor.y - 1 }, { x: top.x, y: top.y }], '#d2d9cd', 1);
+    }
+    if (sourceStrap) return;
     const strap = this.project(x + 0.5, z, 2.38);
     this.line([top, { x: strap.x, y: top.y + 6 }, strap], '#849d9e');
     this.line([{ x: strap.x - 3, y: strap.y }, { x: strap.x + 3, y: strap.y }, { x: strap.x + 3, y: strap.y + 5 }, { x: strap.x - 3, y: strap.y + 5 }, { x: strap.x - 3, y: strap.y }], '#dddcc9');
@@ -472,7 +487,7 @@ export class TrainScene {
   }
 
   private drawDoorEdges(world: World): void {
-    const opening = world.phase === 'boarding' || world.phase === 'arriving';
+    const opening = world.phase === 'boarding';
     for (const door of DOORS) {
       const left = this.project(door.x - 0.85, -HALF_WIDTH, 0.04);
       const right = this.project(door.x + 0.85, -HALF_WIDTH, 0.04);
@@ -517,7 +532,10 @@ export class TrainScene {
     const shoulderY = -29 + seated * 5;
     const hips = -14 + seated * (14 - SEAT_TOP * UNIT_H);
     const leg = walking ? Math.round(stride * 3) : 0;
+    ctx.save();
+    ctx.translate(0, -bob);
     const atlasBody = this.drawAtlasPerson(person, pose, 'body');
+    ctx.restore();
     if (!atlasBody) {
     // Existing legs are articulated around the cushion/hip anchor, with feet on the aisle-side floor.
     const aisle = position.z > 0 ? -1 : 1;
@@ -616,8 +634,9 @@ export class TrainScene {
       sprite(6, shoulderY + 3 + leg, 3, 11, this.lighten(top, -18)); sprite(6, shoulderY + 13 + leg, 3, 3, skin);
     }
     }
-    const atlasEquipment = this.drawAtlasPerson(person, pose, 'equipment');
-    if (!atlasEquipment && person.luggage && person.bagMode !== 'none' && (front || person.bagMode !== 'front')) {
+    const builtInLuggage = this.personClip(person, pose, 'body')?.includesLuggage === true;
+    const atlasEquipment = !builtInLuggage && this.drawAtlasPerson(person, pose, 'equipment');
+    if (!builtInLuggage && !atlasEquipment && person.luggage && person.bagMode !== 'none' && (front || person.bagMode !== 'front')) {
       const bx = person.bagMode === 'feet' ? 6 : person.bagMode === 'front' ? -2 : front ? 5 : -6;
       const by = person.bagMode === 'feet' ? -8 : shoulderY + 7;
       sprite(bx - 1, by - 2, 8, 13, '#33434a'); sprite(bx, by, 6, 9, '#8f7961'); sprite(bx + 1, by + 2, 4, 1, '#c0a47e');
@@ -632,14 +651,17 @@ export class TrainScene {
     if (person.activity === 'sleep') marker = 'sleep';
     const showReaction = person.reactionUntil > world.time && person.reaction && this.visibleReactions.has(person.id);
     if (showReaction && (person.reaction.includes('!') || person.stress > 70)) marker = 'alert';
-    if (showReaction || person.id === this.selectedId) this.drawIntentMarker(0, headY - 11, marker);
+    if (showReaction || person.id === this.selectedId) this.drawIntentMarker(0, -this.personBounds(person).height - 9, marker);
     ctx.restore();
   }
 
-  private drawAtlasClip(clip: AtlasClip, seconds: number, phase = 0): boolean {
+  private drawAtlasClip(clip: AtlasClip, seconds: number, phase = 0, scaleOverride?: number): boolean {
     if (!this.atlas || !this.atlasImage) return false;
     const frame = atlasFrame(this.atlas, clip, seconds, this.reducedMotion ? 0 : phase);
-    this.ctx.drawImage(this.atlasImage, frame.x, frame.y, frame.width, frame.height, -frame.pivotX, -frame.pivotY, frame.width, frame.height);
+    const scale = scaleOverride ?? clip.renderScale ?? 1;
+    this.ctx.drawImage(this.atlasImage, frame.x, frame.y, frame.width, frame.height,
+      Math.round(-frame.pivotX * scale + (clip.offsetX ?? 0)), Math.round(-frame.pivotY * scale + (clip.offsetY ?? 0)),
+      frame.width * scale, frame.height * scale);
     return true;
   }
 
@@ -648,21 +670,71 @@ export class TrainScene {
     return false;
   }
 
-  private drawAtlasPerson(person: Passenger, pose: RenderPose, layer: 'body' | 'equipment'): boolean {
-    if (!this.atlas) return false;
-    if (layer === 'equipment' && !person.luggage) return false;
+  private personClip(person: Passenger, pose: RenderPose, layer: 'body' | 'equipment'): AtlasClip | undefined {
+    if (!this.atlas || layer === 'equipment' && !person.luggage) return undefined;
     const variant = layer === 'body' ? String(person.appearance.style) : person.bagMode;
+    const motion = pose.motion === 'sit' && !pose.transitioning ? 'seated-idle' : pose.motion;
     const matches = this.atlas.animations.filter(clip => (clip.kind === person.kind || clip.kind === 'generic') && clip.layer === layer
-      && clip.direction === pose.direction && clip.motion === pose.motion && (layer === 'body' ? clip.variant === undefined || clip.variant === variant : clip.variant === variant)
+      && clip.direction === pose.direction && (clip.motion === motion || clip.motion === pose.motion || pose.posture === 'standing' && clip.motion === 'idle' || pose.posture === 'seated' && clip.motion === 'seated-idle') && (layer === 'body' || clip.variant === variant)
       && (clip.posture ?? (clip.motion === 'sit' ? 'seated' : 'standing')) === pose.posture
-      && (layer === 'body' ? clip.subjects === 1 && clip.includesSeat === false && clip.includesLuggage === false
+      && (layer === 'body' ? clip.subjects === 1 && clip.includesSeat === false && (clip.includesLuggage === false || clip.includesLuggage === true && person.luggage && person.bagMode !== 'none')
         : clip.subjects === 0 && clip.includesSeat === false && clip.includesLuggage === true && person.luggage));
-    matches.sort((a, b) => Number(b.kind === person.kind) - Number(a.kind === person.kind) || Number(b.variant === variant) - Number(a.variant === variant));
-    const clip = matches[0];
+    matches.sort((a, b) => Number(b.kind === person.kind) - Number(a.kind === person.kind)
+      || Number(b.variant === variant) - Number(a.variant === variant) || Number(b.motion === motion) - Number(a.motion === motion)
+      || Number(a.includesLuggage) - Number(b.includesLuggage));
+    return matches[0];
+  }
+
+  private personBounds(person: Passenger): { height: number; halfWidth: number } {
+    const pose = this.animations.get(person.id);
+    const clip = pose && this.personClip(person, pose, 'body');
+    if (clip && this.atlas) {
+      const frame = atlasFrame(this.atlas, clip, pose!.seconds);
+      const scale = clip.renderScale ?? 1;
+      return { height: frame.pivotY * scale - (clip.offsetY ?? 0), halfWidth: Math.max(12, frame.width * scale / 2) };
+    }
+    return { height: 42 - 6 * (pose?.seated ?? Number(person.state === 'seated')), halfWidth: 12 };
+  }
+
+  private drawAtlasPerson(person: Passenger, pose: RenderPose, layer: 'body' | 'equipment'): boolean {
+    const clip = this.personClip(person, pose, layer);
+    const variant = layer === 'body' ? String(person.appearance.style) : person.bagMode;
     if (!clip) return this.missing(`${person.kind}/${variant}/${pose.posture}/${pose.direction}/${pose.motion}/${layer}`);
+    // ponytail: unavailable source actions retain the same authored standing appearance with only render bob.
+    // True motion clips can replace this without altering simulation state or recoloring source pixels.
+    if (clip.motion !== pose.motion && !(pose.motion === 'sit' && clip.motion === 'seated-idle')) this.missing(`${person.kind}/${variant}/${pose.direction}/${pose.motion}:using-idle`);
+    if (clip.variant !== undefined && clip.variant !== variant) this.missing(`${person.kind}/${variant}/${pose.direction}:using-variant-${clip.variant}`);
+    if (layer === 'body' && clip.includesLuggage) this.missing(`${person.kind}/${variant}:source-luggage-fixed-position`);
     // A restored seated actor starts at the settled pose, never at the beginning of a sit-down clip.
-    const seconds = pose.motion === 'sit' && !pose.transitioning && !clip.loop ? Number.MAX_SAFE_INTEGER : pose.seconds;
+    const seconds = clip.motion === 'sit' && !pose.transitioning && !clip.loop ? Number.MAX_SAFE_INTEGER : pose.seconds;
     return this.drawAtlasClip(clip, seconds, pose.phase);
+  }
+
+  private equipmentClip(kind: string, motion = 'idle'): AtlasClip | undefined {
+    const clips = this.atlas?.animations.filter(clip => clip.kind === kind && clip.layer === 'equipment' && clip.subjects === 0 && clip.includesSeat === false && clip.includesLuggage === false) ?? [];
+    return clips.find(clip => clip.motion === motion) ?? clips.find(clip => clip.motion === 'idle');
+  }
+
+  private drawAtlasEquipment(kind: string, x: number, z: number, height = 0, motion = 'idle'): boolean {
+    const clip = this.equipmentClip(kind, motion);
+    if (!clip) return false;
+    const point = this.project(x, z, height);
+    this.ctx.save(); this.ctx.translate(point.x, point.y);
+    const drawn = this.drawAtlasClip(clip, this.animationTime);
+    this.ctx.restore();
+    return drawn;
+  }
+
+  private drawAtlasFloor(): void {
+    if (!this.equipmentClip('floor')) return;
+    const ctx = this.ctx;
+    ctx.save(); ctx.beginPath();
+    [this.project(-12, -HALF_WIDTH), this.project(12, -HALF_WIDTH), this.project(12, HALF_WIDTH), this.project(-12, HALF_WIDTH)]
+      .forEach((point, index) => index ? ctx.lineTo(point.x, point.y) : ctx.moveTo(point.x, point.y));
+    ctx.closePath(); ctx.clip();
+    // Source diamonds retain their native pixels; clipping keeps the fixed car footprint intact.
+    for (let x = -13; x <= 13; x += .9) for (let z = -3; z <= 3; z += .9) this.drawAtlasEquipment('floor', x, z);
+    ctx.restore();
   }
 
   private drawAtlasSeat(seat: Seat, part: 'base' | 'back'): boolean {
@@ -674,7 +746,11 @@ export class TrainScene {
     if (!clip) return this.missing(`seat/${seat.priority ? 'priority' : 'standard'}/${direction}/${part}`);
     const point = this.project(seat.x, seat.z);
     this.ctx.save(); this.ctx.translate(point.x, point.y);
-    const result = this.drawAtlasClip(clip, 0);
+    // The supplied full chair is taller than this car's bench. Fit only the far back shell
+    // to the existing back height; its lower edge remains behind the unchanged cushion/base.
+    const backPivot = part === 'back' && direction === 'north' ? atlasFrame(this.atlas, clip, 0).pivotY : 0;
+    const backScale = backPivot > 0 ? BACK_TOP * UNIT_H / backPivot : undefined;
+    const result = this.drawAtlasClip(clip, 0, 0, backScale);
     this.ctx.restore();
     return result;
   }
@@ -696,9 +772,9 @@ export class TrainScene {
       const p = this.project(position.x, position.z, 0.07);
       this.line([{ x: p.x - 10, y: p.y }, { x: p.x, y: p.y - 5 }, { x: p.x + 10, y: p.y }, { x: p.x, y: p.y + 5 }, { x: p.x - 10, y: p.y }], '#e8df9b', 1);
       // Minimal corner brackets retain the full clothing silhouette.
-      const height = 43 - 6 * (this.animations.get(selected.id)?.seated ?? Number(selected.state === 'seated'));
-      this.line([{ x: p.x - 10, y: p.y - height + 5 }, { x: p.x - 10, y: p.y - height }, { x: p.x - 5, y: p.y - height }], '#e8df9b');
-      this.line([{ x: p.x + 5, y: p.y - height }, { x: p.x + 10, y: p.y - height }, { x: p.x + 10, y: p.y - height + 5 }], '#e8df9b');
+      const { height, halfWidth } = this.personBounds(selected);
+      this.line([{ x: p.x - halfWidth, y: p.y - height + 5 }, { x: p.x - halfWidth, y: p.y - height }, { x: p.x - halfWidth + 5, y: p.y - height }], '#e8df9b');
+      this.line([{ x: p.x + halfWidth - 5, y: p.y - height }, { x: p.x + halfWidth, y: p.y - height }, { x: p.x + halfWidth, y: p.y - height + 5 }], '#e8df9b');
     }
     if (this.hover && this.tool) {
       const p = this.project(this.hover.x, this.hover.z, 0.07);

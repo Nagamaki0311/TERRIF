@@ -76,3 +76,41 @@ test('atlas validation enforces aligned frames and samples authored durations wi
   assert.equal(parseSceneAtlas(missing), null);
   assert.equal(parseSceneAtlas(null), null);
 });
+
+test('atlas accepts explicit source pixel scale and anchors, rejects nonfinite or excessive transforms', () => {
+  const source = metadata();
+  Object.assign(source.animations[0], { renderScale: .65, offsetX: -3, offsetY: 2 });
+  assert.ok(parseSceneAtlas(source));
+  for (const transform of [{ renderScale: 0 }, { renderScale: Infinity }, { renderScale: 5 }, { offsetX: NaN }, { offsetY: 1025 }]) {
+    const invalid = metadata(); Object.assign(invalid.animations[0], transform);
+    assert.equal(parseSceneAtlas(invalid), null);
+  }
+});
+
+test('authored real source pack validates and preserves one-person clips with explicit native scale', async () => {
+  const { readFile } = await import('node:fs/promises');
+  const atlas = parseSceneAtlas(JSON.parse(await readFile(new URL('../public/art/passengers/atlas.json', import.meta.url), 'utf8')));
+  assert.ok(atlas);
+  for (const direction of ['north', 'east', 'south', 'west']) {
+    assert.ok(atlas.animations.some(clip => clip.kind === '働人' && clip.direction === direction && clip.motion === 'idle' && clip.layer === 'body'));
+  }
+  assert.ok(atlas.animations.some(clip => clip.kind === 'seat'));
+  for (const clip of atlas.animations.filter(clip => clip.layer === 'body')) {
+    assert.equal(clip.subjects, 1); assert.equal(clip.includesSeat, false);
+    assert.ok(clip.renderScale! > 0 && clip.renderScale! <= 2);
+  }
+});
+
+test('visual playback rate advances authored motion time without consuming world state', () => {
+  const world = createWorld('visual-speed');
+  const person = world.passengers.find(p => p.state !== 'seated')!;
+  const saved = serializeWorld(world);
+  const normal = new SceneAnimation(), fast = new SceneAnimation();
+  normal.update(person, true, 0, false, false); fast.update(person, true, 0, false, false);
+  for (let i = 0; i < 10; i++) {
+    normal.update(person, true, .05, false, false);
+    fast.update(person, true, .2, false, false);
+  }
+  assert.ok(Math.abs(fast.get(person.id)!.seconds - normal.get(person.id)!.seconds * 4) < 1e-8);
+  assert.equal(serializeWorld(world), saved);
+});

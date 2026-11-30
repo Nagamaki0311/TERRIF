@@ -12,6 +12,7 @@ from copy import deepcopy
 from hashlib import sha256
 from io import BytesIO
 import json
+import math
 from pathlib import Path
 import re
 import shutil
@@ -151,6 +152,9 @@ def build(recipe_path, output_directory):
         for flag in ("includesSeat", "includesLuggage"):
             if flag in animation and type(animation[flag]) is not bool:
                 raise ValueError(f"animation.{flag} must be boolean")
+        for field in ("renderScale", "offsetX", "offsetY"):
+            if field in animation and (type(animation[field]) not in (int, float) or not math.isfinite(animation[field]) or abs(animation[field]) > 100 or field == "renderScale" and animation[field] <= 0):
+                raise ValueError(f"animation.{field} must be a finite render transform")
         selector = (kind, direction, motion, layer, variant, posture)
         if selector in selectors:
             raise ValueError("duplicate kind/direction/motion/layer/variant selector")
@@ -236,6 +240,9 @@ def build(recipe_path, output_directory):
         for flag in ("subjects", "includesSeat", "includesLuggage"):
             if flag in animation:
                 clip[flag] = animation[flag]
+        for field in ("renderScale", "offsetX", "offsetY"):
+            if field in animation:
+                clip[field] = animation[field]
         animation_metadata.append(clip)
 
     x, y, row_height, used_width = 0, 0, 0, 0

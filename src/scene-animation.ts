@@ -19,7 +19,7 @@ export class SceneAnimation {
         pose: { direction: this.direction(person), motion: seated ? 'sit' : 'idle', posture: seated ? 'seated' : 'standing', seconds: 0, phase: hash % 997 / 997, seated: Number(seated), transitioning: false } };
       this.actors.set(person.id, actor);
     } else if (paused) return actor.pose;
-    const delta = paused ? 0 : Math.max(0, Math.min(.1, elapsed));
+    const delta = paused ? 0 : Math.max(0, Math.min(.4, elapsed));
     if (seated !== actor.desiredSeat) {
       actor.fromSeat = actor.pose.seated;
       actor.desiredSeat = seated;
@@ -51,7 +51,8 @@ export class SceneAnimation {
 
 export type AtlasFrame = { id: string; x: number; y: number; width: number; height: number; pivotX: number; pivotY: number; duration: number };
 export type AtlasClip = { id: string; kind: string; direction: Direction; motion: string; frames: string[]; loop: boolean; layer: string;
-  variant?: string; posture?: 'standing' | 'seated'; subjects?: number; includesSeat?: boolean; includesLuggage?: boolean };
+  variant?: string; posture?: 'standing' | 'seated'; subjects?: number; includesSeat?: boolean; includesLuggage?: boolean;
+  renderScale?: number; offsetX?: number; offsetY?: number };
 export type SceneAtlas = { version: 1; image: string; width: number; height: number; frames: AtlasFrame[]; animations: AtlasClip[] };
 
 /** Missing or malformed packs never replace the existing renderer. No assets are fetched until explicitly configured. */
@@ -59,6 +60,7 @@ export function parseSceneAtlas(value: unknown): SceneAtlas | null {
   if (!value || typeof value !== 'object') return null;
   const atlas = value as SceneAtlas;
   const integer = (n: unknown, lo: number, hi: number): n is number => typeof n === 'number' && Number.isInteger(n) && n >= lo && n <= hi;
+  const finite = (n: unknown, lo: number, hi: number): n is number => typeof n === 'number' && Number.isFinite(n) && n >= lo && n <= hi;
   const text = (s: unknown): s is string => typeof s === 'string' && s.length > 0 && s.length <= 160;
   if (atlas.version !== 1 || !text(atlas.image) || !integer(atlas.width, 1, 8192) || !integer(atlas.height, 1, 8192)
     || !Array.isArray(atlas.frames) || atlas.frames.length > 4096 || !Array.isArray(atlas.animations) || atlas.animations.length > 2048) return null;
@@ -77,6 +79,8 @@ export function parseSceneAtlas(value: unknown): SceneAtlas | null {
       || !Array.isArray(clip.frames) || !clip.frames.length || clip.frames.length > 512 || !clip.frames.every(id => ids.has(id))
       || clip.variant !== undefined && !text(clip.variant) || clip.posture !== undefined && !['standing', 'seated'].includes(clip.posture)
       || clip.subjects !== undefined && !integer(clip.subjects, 0, 10)
+      || clip.renderScale !== undefined && !finite(clip.renderScale, .05, 4)
+      || clip.offsetX !== undefined && !finite(clip.offsetX, -1024, 1024) || clip.offsetY !== undefined && !finite(clip.offsetY, -1024, 1024)
       || clip.includesSeat !== undefined && typeof clip.includesSeat !== 'boolean' || clip.includesLuggage !== undefined && typeof clip.includesLuggage !== 'boolean') return null;
     const frames = clip.frames.map(id => frameById.get(id)!);
     if (frames.some(frame => frame.width !== frames[0].width || frame.height !== frames[0].height || frame.pivotX !== frames[0].pivotX || frame.pivotY !== frames[0].pivotY)) return null;
