@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
-import { createWorld, tick, intervene, serializeWorld, restoreWorld, STATIONS, DOORS, CAR_LENGTH, CAR_WIDTH } from '../src/sim.ts';
+import { createWorld, tick, intervene, serializeWorld, restoreWorld, STATIONS, DOORS, CAR_LENGTH, CAR_WIDTH, AISLE_HALF_WIDTH, SEAT_ROW_Z, BODY_RADIUS } from '../src/sim.ts';
 import type { World, Passenger } from '../src/sim.ts';
 
 function advance(w: World, seconds: number): void { for (let i = 0; i < Math.round(seconds * 10); i++) tick(w, .1); }
@@ -14,6 +14,8 @@ function legal(w: World): void {
     const p = w.passengers.find(p => p.id === seat.occupantId)!;
     assert.ok(p); assert.equal(p.seatId, seat.id); assert.equal(p.state, 'seated');
     assert.equal(p.x, seat.x); assert.equal(p.z, seat.z);
+    assert.equal(Math.abs(seat.z), SEAT_ROW_Z);
+    assert.equal(p.facing, seat.z < 0 ? 0 : Math.PI, 'seated riders face the aisle');
   }
   for (const p of w.passengers) {
     assert.ok(Number.isFinite(p.x) && Number.isFinite(p.z));
@@ -146,6 +148,91 @@ test('short seat claims expire and do not become permanent route-wide reservatio
   assert.equal(seat.reservedBy, null); assert.equal(seat.reservedUntil, 0);
 });
 
+test('origin gives seat seekers ninety seconds and intermediate stops never exceed twenty-five seconds', () => {
+  for (const seed of ['runtime-journey-1', 'seating-1', 'seating-2']) {
+    const w = createWorld(seed);
+    advance(w, 89.9); assert.equal(w.phase, 'boarding');
+    advance(w, .1); assert.equal(w.phase, 'running'); assert.equal(w.time, 90);
+    const seated = w.passengers.filter(p => p.seatId).length;
+    const demand = seated + w.passengers.filter(p => !p.seatId && p.fatigue > 28 && p.destination > 1).length;
+    assert.ok(seated >= .85 * Math.min(w.seats.length, demand), `${seed}: ${seated} seated for ${demand} seat seekers`);
+    legal(w);
+  }
+  const { w } = isolated();
+  Object.assign(w, { stationIndex: 1, time: 210, step: 2100, phase: 'boarding', stopStartedAt: 210,
+    boardingRemaining: 3, nextBoardingAt: 310 });
+  w.passengers = [];
+  advance(w, 18); assert.equal(w.phase, 'boarding', 'unfinished boarding uses the allowed extension');
+  advance(w, 6.9); assert.equal(w.phase, 'boarding');
+  advance(w, .1); assert.equal(w.phase, 'running');
+  assert.equal(w.time - w.stopStartedAt, 25); assert.equal(w.delay, 7);
+  assert.equal(w.boardingRemaining, 0); assert.equal(w.metrics.missed, 3);
+  const middle = createWorld('middle-seat-seekers');
+  Object.assign(middle, { stationIndex: 1, time: 210, step: 2100, phase: 'boarding', stopStartedAt: 210, boardingRemaining: 0 });
+  middle.seats.forEach(seat => { seat.occupantId = null; seat.reservedBy = null; seat.reservedUntil = 0; });
+  middle.passengers = middle.passengers.slice(0, 6);
+  middle.passengers.forEach((p, index) => Object.assign(p, { x: -10 + index * 4, z: 0, seatId: null, targetSeatId: null,
+    state: 'standing', intent: 'stand', activity: 'idle', nextDecision: 210, activityUntil: 240,
+    fatigue: 60, destination: 7, luggage: false, bagMode: 'none', friendGroup: null, goal: null, path: [] }));
+  advance(middle, 17.9);
+  assert.equal(middle.phase, 'boarding');
+  assert.ok(middle.passengers.filter(p => p.seatId).length >= 5, 'most nearby seat seekers sit before an intermediate departure');
+  advance(middle, .1); assert.equal(middle.phase, 'running'); legal(middle);
+});
+
+test('a seat taken while walking is replaced quickly with a nearby visible seat', () => {
+  const { w, p } = isolated(); p.fatigue = 50;
+  const seat = w.seats.find(seat => Math.abs(seat.x) < .1 && seat.z < 0)!;
+  const other = structuredClone(p); other.id = `p${w.nextId++}`;
+  Object.assign(other, { x: seat.x, z: seat.z, state: 'seated', seatId: seat.id, intent: 'seat', goal: null, path: [], facing: 0 });
+  seat.occupantId = other.id; w.passengers.push(other);
+  Object.assign(p, { state: 'walking', intent: 'seat', targetSeatId: seat.id,
+    goal: { x: seat.x, z: seat.z }, path: [{ x: seat.x, z: seat.z }], nextDecision: 100 });
+  tick(w, .1); assert.equal(p.targetSeatId, null);
+  advance(w, .3);
+  assert.ok(p.targetSeatId && p.targetSeatId !== seat.id);
+  const alternative = w.seats.find(seat => seat.id === p.targetSeatId)!;
+  assert.ok(Math.hypot(alternative.x - p.x, alternative.z - p.z) < 3);
+  assert.ok(w.incidents.some(event => event.sourceRefs.includes('T030')));
+});
+
+test('the narrowed corridor fits three ordinary bodies but does not allow a fourth to occupy the same cross-section', () => {
+  assert.equal(CAR_WIDTH, 3.6);
+  assert.equal(Math.floor(AISLE_HALF_WIDTH * 2 / (BODY_RADIUS * 2)) + 1, 3);
+  const { w, p } = isolated();
+  Object.assign(p, { x: 0, z: 0, luggage: false, bagMode: 'none', nextDecision: 100 });
+  const top = structuredClone(p); top.id = `p${w.nextId++}`; top.z = BODY_RADIUS * 2;
+  const bottom = structuredClone(p); bottom.id = `p${w.nextId++}`; bottom.z = -BODY_RADIUS * 2;
+  const fourth = structuredClone(p); fourth.id = `p${w.nextId++}`;
+  Object.assign(fourth, { x: 1.5, goal: { x: 0, z: .23 }, path: [{ x: 0, z: .23 }], state: 'walking', goalUntil: 100 });
+  w.passengers.push(top, bottom, fourth);
+  advance(w, 5);
+  assert.ok(Math.abs(fourth.x) > .25, 'the occupied three-person cross-section blocks a fourth body');
+  for (const actor of w.passengers) assert.ok(Math.abs(actor.z) <= AISLE_HALF_WIDTH + .02);
+});
+
+test('wide-car v1 saves are validated before coordinate migration and retain their journey state', () => {
+  const current = createWorld('legacy-width'); advance(current, 12);
+  intervene(current, 'draft', { x: 0, z: .5 });
+  const old = JSON.parse(serializeWorld(current)) as World;
+  const expand = (point: { z: number } | null) => { if (point) point.z /= .6; };
+  for (const p of old.passengers) { expand(p); expand(p.goal); expand(p.avoidPoint); p.path.forEach(expand); }
+  old.seats.forEach(expand); old.fields.forEach(expand); old.incidents.forEach(event => expand(event.point));
+  // The historical seat rows are exactly +/-2.4, without division-rounding noise.
+  old.seats.forEach(seat => { seat.z = Math.sign(seat.z) * 2.4; });
+  for (const p of old.passengers) if (p.seatId) p.z = old.seats.find(seat => seat.id === p.seatId)!.z;
+  const restored = restoreWorld(JSON.stringify(old));
+  assert.ok(restored); assert.equal(restored.time, current.time); assert.deepEqual(restored.rng, current.rng);
+  assert.equal(restored.metrics.incidents, current.metrics.incidents);
+  assert.deepEqual(restored.passengers.map(p => [p.id, p.intent, p.seatId, p.destination]), current.passengers.map(p => [p.id, p.intent, p.seatId, p.destination]));
+  assert.ok(restored.passengers.every(p => Math.abs(p.z) <= CAR_WIDTH / 2));
+  assert.ok(restoreWorld(serializeWorld(restored))); legal(restored);
+  const malformed = structuredClone(old); malformed.seats[0].z = -3;
+  assert.equal(restoreWorld(JSON.stringify(malformed)), null);
+  const badCounter = structuredClone(old); badCounter.nextIncidentId = 0;
+  assert.equal(restoreWorld(JSON.stringify(badCounter)), null);
+});
+
 test('changing from a seat intention to guidance discards the old target when someone else sits', () => {
   const { w, p } = isolated();
   const seat = w.seats.find(seat => Math.abs(seat.x) < .1)!;
@@ -230,7 +317,7 @@ test('malformed saves, duplicate people, illegal seats, paths and unbounded data
   for (const raw of ['null', '{}', '[1]', '{', 'x'.repeat(2_000_001)]) assert.equal(restoreWorld(raw), null);
 });
 
-test('a complete unattended route boards and alights automatically and ends in 35–40 minutes with bounded local work', () => {
+test('a complete unattended route boards and alights automatically and ends in 35–40 minutes with bounded local work', context => {
   const w = createWorld('runtime-journey-1'), refs = new Set([...readFileSync(new URL('../docs/references/train-aruaru-source.md', import.meta.url), 'utf8').matchAll(/T\d{3}/g)].map(match => match[0]));
   let maximumChecks = 0;
   const started = performance.now();
@@ -247,4 +334,6 @@ test('a complete unattended route boards and alights automatically and ends in 3
   assert.ok(performance.now() - started < 60000, 'an accelerated full run must complete within the verification budget');
   const ended = serializeWorld(w); tick(w, 1); assert.equal(serializeWorld(w), ended);
   assert.equal(intervene(w, 'spark', { x: 0, z: 0 }).applied, false);
+  context.diagnostic(JSON.stringify({ time: w.time, station: w.stationIndex, remaining: w.passengers.length,
+    boarded: w.metrics.boarded, alighted: w.metrics.alighted, missed: w.metrics.missed, maximumChecks }));
 });

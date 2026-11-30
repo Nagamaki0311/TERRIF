@@ -1,4 +1,4 @@
-import { CAR_LENGTH, CAR_WIDTH, DOORS, type Passenger, type Seat, type Tool, type Vec, type World } from './sim';
+import { AISLE_HALF_WIDTH, CAR_LENGTH, CAR_WIDTH, DOORS, type Passenger, type Seat, type Tool, type Vec, type World } from './sim';
 
 type ScreenPoint = { x: number; y: number };
 type SceneOptions = {
@@ -14,6 +14,8 @@ const UNIT_X = 30;
 const UNIT_Y = 13;
 const UNIT_H = 27;
 const INK = '#263641';
+const HALF_WIDTH = CAR_WIDTH / 2;
+const AISLE_EDGE = AISLE_HALF_WIDTH;
 const FLOOR = '#bbbca9';
 const clamp = (value: number, low: number, high: number) => Math.max(low, Math.min(high, value));
 
@@ -119,7 +121,7 @@ export class TrainScene {
   }
 
   focus(point: Vec): void {
-    this.targetCentre = { x: clamp(point.x, -12, 12), z: clamp(point.z, -3, 3) };
+    this.targetCentre = { x: clamp(point.x, -12, 12), z: clamp(point.z, -HALF_WIDTH, HALF_WIDTH) };
   }
 
   resetView(overview = false): void {
@@ -254,16 +256,20 @@ export class TrainScene {
     this.drawFarWall(world);
     this.drawEnvironment(world);
     const items: DrawItem[] = [];
-    for (const seat of world.seats) items.push({ depth: seat.x - seat.z - 0.05, draw: () => this.drawSeat(seat) });
+    for (const seat of world.seats) {
+      items.push({ depth: seat.x - seat.z - 0.05, draw: () => this.drawSeat(seat, 'base') });
+      const backZ = Math.sign(seat.z) * (HALF_WIDTH - 0.12);
+      items.push({ depth: seat.x - backZ, draw: () => this.drawSeat(seat, 'back') });
+    }
     for (const person of world.passengers) {
       const position = this.positions.get(person.id) ?? person;
       items.push({ depth: position.x - position.z, draw: () => this.drawPerson(person, position, world) });
     }
     for (const x of [-10.45, -7.55, -4.45, -1.55, 1.55, 4.45, 7.55, 10.45]) {
-      items.push({ depth: x + 1.4, draw: () => this.drawPole(x, -1.4) });
-      items.push({ depth: x - 1.4, draw: () => this.drawPole(x, 1.4) });
+      items.push({ depth: x + AISLE_EDGE, draw: () => this.drawPole(x, -AISLE_EDGE) });
+      items.push({ depth: x - AISLE_EDGE, draw: () => this.drawPole(x, AISLE_EDGE) });
     }
-    for (const x of [-11.5, -6, 0, 6, 11.5]) items.push({ depth: x + 3.1, draw: () => this.drawCutRail(x) });
+    for (const x of [-11.5, -6, 0, 6, 11.5]) items.push({ depth: x + HALF_WIDTH + 0.1, draw: () => this.drawCutRail(x) });
     items.sort((a, b) => a.depth - b.depth);
     items.forEach(item => item.draw());
     this.drawDoorEdges(world);
@@ -273,32 +279,32 @@ export class TrainScene {
 
   private drawCarFoundation(world: World): void {
     // Visible skirt and end faces give the cutaway physical thickness.
-    this.block(-12.25, -3.22, 12.25, 3.22, -0.5, -0.15, ['#4b626a', '#34454f', '#25353f']);
-    this.block(-12.12, -3.1, 12.12, 3.1, -0.15, 0, ['#d5d6c6', '#818d8c', '#657579']);
-    this.plane(-12, -3, 12, 3, 0.01, FLOOR);
+    this.block(-12.25, -HALF_WIDTH - 0.22, 12.25, HALF_WIDTH + 0.22, -0.5, -0.15, ['#4b626a', '#34454f', '#25353f']);
+    this.block(-12.12, -HALF_WIDTH - 0.1, 12.12, HALF_WIDTH + 0.1, -0.15, 0, ['#d5d6c6', '#818d8c', '#657579']);
+    this.plane(-12, -HALF_WIDTH, 12, HALF_WIDTH, 0.01, FLOOR);
     // Long linoleum strips, subtle wear, and seat shadows are spatial materials, not cells.
-    for (let x = -12; x < 12; x += 2) this.plane(x, -3, x + 0.035, 3, 0.015, '#acb09f');
-    this.plane(-12, -1.32, 12, 1.32, 0.02, '#c4c3ae');
-    this.plane(-12, -1.32, 12, -1.24, 0.025, '#b1b29e');
-    this.plane(-12, 1.24, 12, 1.32, 0.025, '#d2d0b9');
+    for (let x = -12; x < 12; x += 2) this.plane(x, -HALF_WIDTH, x + 0.035, HALF_WIDTH, 0.015, '#acb09f');
+    this.plane(-12, -AISLE_EDGE, 12, AISLE_EDGE, 0.02, '#c4c3ae');
+    this.plane(-12, -AISLE_EDGE, 12, -AISLE_EDGE + 0.08, 0.025, '#b1b29e');
+    this.plane(-12, AISLE_EDGE - 0.08, 12, AISLE_EDGE, 0.025, '#d2d0b9');
     for (const seat of world.seats) this.plane(seat.x - 0.38, seat.z - 0.34, seat.x + 0.45, seat.z + 0.4, 0.03, '#9caa9e');
     for (const door of DOORS) {
-      this.plane(door.x - 0.8, -3, door.x + 0.8, -2.5, 0.04, '#e0cf91');
-      for (let offset = -0.7; offset < 0.8; offset += 0.2) this.plane(door.x + offset, -2.91, door.x + offset + 0.08, -2.72, 0.045, '#a59260');
-      if (world.phase === 'boarding') this.plane(door.x - 0.8, -4.4, door.x + 0.8, -3.2, -0.07, '#5f6b6d');
+      this.plane(door.x - 0.8, -HALF_WIDTH, door.x + 0.8, -HALF_WIDTH + 0.5, 0.04, '#e0cf91');
+      for (let offset = -0.7; offset < 0.8; offset += 0.2) this.plane(door.x + offset, -HALF_WIDTH + 0.09, door.x + offset + 0.08, -HALF_WIDTH + 0.28, 0.045, '#a59260');
+      if (world.phase === 'boarding') this.plane(door.x - 0.8, -HALF_WIDTH - 1.4, door.x + 0.8, -HALF_WIDTH - 0.2, -0.07, '#5f6b6d');
     }
-    this.line([this.project(-12, -3), this.project(12, -3)], '#e7e0bf', 2);
+    this.line([this.project(-12, -HALF_WIDTH), this.project(12, -HALF_WIDTH)], '#e7e0bf', 2);
   }
 
   private drawFarWall(world: World): void {
     const ctx = this.ctx;
-    this.block(-12.15, 2.93, 12.15, 3.1, 0, 2.85, ['#e1e0ca', '#9baeb1', '#81979f']);
+    this.block(-12.15, HALF_WIDTH - 0.07, 12.15, HALF_WIDTH + 0.1, 0, 2.85, ['#e1e0ca', '#9baeb1', '#81979f']);
     for (let bay = 0; bay < 5; bay++) {
       const centre = [-11.3, -6, 0, 6, 11.3][bay];
       const halfWidth = bay === 0 || bay === 4 ? 0.5 : 1.9;
       const x0 = centre - halfWidth;
       const x1 = centre + halfWidth;
-      const pane = [this.project(x0, 2.9, 1.18), this.project(x1, 2.9, 1.18), this.project(x1, 2.9, 2.58), this.project(x0, 2.9, 2.58)];
+      const pane = [this.project(x0, HALF_WIDTH - 0.1, 1.18), this.project(x1, HALF_WIDTH - 0.1, 1.18), this.project(x1, HALF_WIDTH - 0.1, 2.58), this.project(x0, HALF_WIDTH - 0.1, 2.58)];
       this.polygon(pane, '#87b3c4', '#5c7d88');
       ctx.save();
       ctx.beginPath();
@@ -307,8 +313,8 @@ export class TrainScene {
       // The outside scene lives on the wall plane, preserving its slanted baseline.
       const wallRect = (left: number, right: number, bottom: number, top: number, color: string) => {
         this.polygon([
-          this.project(left, 2.9, bottom), this.project(right, 2.9, bottom),
-          this.project(right, 2.9, top), this.project(left, 2.9, top),
+          this.project(left, HALF_WIDTH - 0.1, bottom), this.project(right, HALF_WIDTH - 0.1, bottom),
+          this.project(right, HALF_WIDTH - 0.1, top), this.project(left, HALF_WIDTH - 0.1, top),
         ], color);
       };
       wallRect(x0, x1, 1.18, 1.46, '#728f95');
@@ -330,31 +336,31 @@ export class TrainScene {
       ctx.globalAlpha = 1;
       ctx.restore();
       this.line([...pane, pane[0]], '#547783', 1);
-      this.line([this.project(x0, 2.88, 1.13), this.project(x1, 2.88, 1.13)], '#d9d7c4', 2);
+      this.line([this.project(x0, HALF_WIDTH - 0.12, 1.13), this.project(x1, HALF_WIDTH - 0.12, 1.13)], '#d9d7c4', 2);
     }
     for (const door of DOORS) {
       const x0 = door.x - 0.82;
       const x1 = door.x + 0.82;
-      this.polygon([this.project(x0, 2.87, 0.05), this.project(x1, 2.87, 0.05), this.project(x1, 2.87, 2.58), this.project(x0, 2.87, 2.58)], '#b6c4c2', '#718991');
-      this.line([this.project(door.x, 2.84, 0.1), this.project(door.x, 2.84, 2.55)], '#718891');
+      this.polygon([this.project(x0, HALF_WIDTH - 0.13, 0.05), this.project(x1, HALF_WIDTH - 0.13, 0.05), this.project(x1, HALF_WIDTH - 0.13, 2.58), this.project(x0, HALF_WIDTH - 0.13, 2.58)], '#b6c4c2', '#718991');
+      this.line([this.project(door.x, HALF_WIDTH - 0.16, 0.1), this.project(door.x, HALF_WIDTH - 0.16, 2.55)], '#718891');
       for (const side of [-1, 1]) {
         const a = door.x + side * 0.09;
         const b = door.x + side * 0.59;
-        this.polygon([this.project(a, 2.82, 1.3), this.project(b, 2.82, 1.3), this.project(b, 2.82, 2.2), this.project(a, 2.82, 2.2)], '#46616e', '#899d9e');
+        this.polygon([this.project(a, HALF_WIDTH - 0.18, 1.3), this.project(b, HALF_WIDTH - 0.18, 1.3), this.project(b, HALF_WIDTH - 0.18, 2.2), this.project(a, HALF_WIDTH - 0.18, 2.2)], '#46616e', '#899d9e');
       }
-      const sign = this.project(door.x, 2.8, 2.7);
+      const sign = this.project(door.x, HALF_WIDTH - 0.2, 2.7);
       ctx.fillStyle = '#254956'; ctx.fillRect(sign.x - 10, sign.y - 4, 20, 5);
       ctx.fillStyle = '#c1d8bb'; ctx.fillRect(sign.x - 7, sign.y - 3, 7, 2);
     }
     // End bulkhead is also cut low enough to preserve sight lines into the car.
-    this.block(-12.1, -3, -11.94, 3.05, 0, 1.35, ['#e2dfc9', '#adb9b4', '#80969a']);
-    this.block(11.96, -3, 12.12, 3.05, 0, 0.6, ['#d8dac7', '#8da3a5', '#73888e']);
+    this.block(-12.1, -HALF_WIDTH, -11.94, HALF_WIDTH + 0.05, 0, 1.35, ['#e2dfc9', '#adb9b4', '#80969a']);
+    this.block(11.96, -HALF_WIDTH, 12.12, HALF_WIDTH + 0.05, 0, 0.6, ['#d8dac7', '#8da3a5', '#73888e']);
   }
 
   private drawEnvironment(world: World): void {
     this.ctx.save();
     this.ctx.beginPath();
-    [this.project(-12, -3), this.project(12, -3), this.project(12, 3), this.project(-12, 3)].forEach((point, index) => index ? this.ctx.lineTo(point.x, point.y) : this.ctx.moveTo(point.x, point.y));
+    [this.project(-12, -HALF_WIDTH), this.project(12, -HALF_WIDTH), this.project(12, HALF_WIDTH), this.project(-12, HALF_WIDTH)].forEach((point, index) => index ? this.ctx.lineTo(point.x, point.y) : this.ctx.moveTo(point.x, point.y));
     this.ctx.closePath();
     this.ctx.clip();
     for (const field of world.fields) {
@@ -379,18 +385,23 @@ export class TrainScene {
     this.ctx.restore();
   }
 
-  private drawSeat(seat: Seat): void {
+  private drawSeat(seat: Seat, part: 'base' | 'back'): void {
     const north = seat.z > 0;
-    const blue: [string, string, string] = seat.priority ? ['#c59b56', '#936f3d', '#755a36'] : ['#547f95', '#35566e', '#30485d'];
+    const colors: [string, string, string] = seat.priority ? ['#c59b56', '#936f3d', '#755a36'] : ['#547f95', '#35566e', '#30485d'];
     const x0 = seat.x - 0.36;
     const x1 = seat.x + 0.36;
-    const z0 = seat.z - 0.34;
-    const z1 = seat.z + 0.34;
-    this.block(x0 + 0.07, z0 + 0.06, x1 - 0.06, z1 - 0.06, 0, 0.5, ['#728b8c', '#627777', '#485e64']);
-    this.block(x0, z0, x1, z1, 0.5, 0.72, blue);
-    const back = north ? z1 - 0.08 : z0 + 0.08;
-    this.block(x0, back - 0.07, x1, back + 0.07, 0.65, 1.32, blue);
-    this.line([this.project(x0 + 0.05, north ? z0 + 0.05 : z1 - 0.05, 0.73), this.project(x1 - 0.05, north ? z0 + 0.05 : z1 - 0.05, 0.73)], seat.priority ? '#e6c47b' : '#7aa3b3');
+    const z0 = north ? AISLE_EDGE : -HALF_WIDTH + 0.05;
+    const z1 = north ? HALF_WIDTH - 0.05 : -AISLE_EDGE;
+    if (part === 'base') {
+      this.block(x0 + 0.07, z0 + 0.06, x1 - 0.06, z1 - 0.06, 0, 0.5, ['#728b8c', '#627777', '#485e64']);
+      this.block(x0, z0, x1, z1, 0.5, 0.72, colors);
+      this.line([this.project(x0 + 0.05, north ? z0 + 0.05 : z1 - 0.05, 0.73), this.project(x1 - 0.05, north ? z0 + 0.05 : z1 - 0.05, 0.73)], seat.priority ? '#e6c47b' : '#7aa3b3');
+      return;
+    }
+    const back = Math.sign(seat.z) * (HALF_WIDTH - 0.12);
+    // The near bench's opaque rear shell occludes a seated body below its head.
+    this.block(x0, back - 0.07, x1, back + 0.07, 0, north ? 1.22 : 1.1, colors);
+    this.line([this.project(x0 + 0.05, back, north ? 1.23 : 1.11), this.project(x1 - 0.05, back, north ? 1.23 : 1.11)], seat.priority ? '#e6c47b' : '#7aa3b3');
     if (seat.end) {
       const x = seat.x + (seat.x > 0 ? 0.42 : -0.42);
       this.line([this.project(x, z0, 0.72), this.project(x, z0, 1.75), this.project(x, z1, 1.75), this.project(x, z1, 0.72)], '#c4cdc5', 2);
@@ -409,18 +420,18 @@ export class TrainScene {
   }
 
   private drawCutRail(x: number): void {
-    this.block(x - 0.12, -3.09, x + 0.12, -2.95, 0, 0.62, ['#c3ccbf', '#83999a', '#697e86']);
+    this.block(x - 0.12, -HALF_WIDTH - 0.09, x + 0.12, -HALF_WIDTH + 0.05, 0, 0.62, ['#c3ccbf', '#83999a', '#697e86']);
   }
 
   private drawDoorEdges(world: World): void {
     const opening = world.phase === 'boarding' || world.phase === 'arriving';
     for (const door of DOORS) {
-      const left = this.project(door.x - 0.85, -3, 0.04);
-      const right = this.project(door.x + 0.85, -3, 0.04);
+      const left = this.project(door.x - 0.85, -HALF_WIDTH, 0.04);
+      const right = this.project(door.x + 0.85, -HALF_WIDTH, 0.04);
       this.line([left, right], opening ? '#f0dc95' : '#7b9699', 2);
       for (const side of [-1, 1]) {
         const x = door.x + side * 0.91;
-        this.block(x - 0.06, -3.08, x + 0.06, -2.94, 0.05, 0.6, ['#e0dec8', '#879e9e', '#718b90']);
+        this.block(x - 0.06, -HALF_WIDTH - 0.08, x + 0.06, -HALF_WIDTH + 0.06, 0.05, 0.6, ['#e0dec8', '#879e9e', '#718b90']);
       }
     }
   }
@@ -448,9 +459,13 @@ export class TrainScene {
     const top = person.appearance.top;
     const bottom = person.appearance.bottom;
     const dark = INK;
-    const front = Math.sin(person.facing) <= 0.25;
-    const profile = Math.abs(Math.cos(person.facing)) > 0.65;
-    const facingRight = Math.cos(person.facing) > 0;
+    // Simulation facing uses atan2(dx, dz); seated passengers always face the aisle.
+    const directionX = seated ? 0 : Math.sin(person.facing);
+    const directionZ = seated ? -Math.sign(position.z) : Math.cos(person.facing);
+    const facingDepth = directionX - directionZ;
+    const front = facingDepth > 0;
+    const profile = Math.abs(facingDepth) < 0.65;
+    const facingRight = directionX + directionZ > 0;
     const headX = person.activity === 'sleep' ? 2 : Math.round(sway);
     const headY = seated ? -33 : -40;
     const shoulderY = seated ? -23 : -29;
@@ -470,12 +485,22 @@ export class TrainScene {
     sprite(-5, shoulderY, 10, hips - shoulderY + 1, top);
     sprite(-4, shoulderY + 1, 2, hips - shoulderY - 2, this.lighten(top, 22));
     sprite(4, shoulderY + 3, 2, hips - shoulderY - 2, this.lighten(top, -22));
-    if (person.kind === '働人' && front) {
-      sprite(-2, shoulderY, 4, 4, '#e5dfc7'); sprite(-1, shoulderY + 3, 2, 8, '#3c4652');
+    if (person.kind === '働人') {
+      if (front) {
+        sprite(-3, shoulderY, 6, 3, '#e5dfc7'); sprite(-1, shoulderY + 3, 2, 8, '#3c4652');
+        sprite(-4, shoulderY + 4, 1, 7, this.lighten(top, -35)); sprite(3, shoulderY + 4, 1, 7, this.lighten(top, -35));
+      } else {
+        sprite(-4, shoulderY + 1, 8, 1, this.lighten(top, 28));
+        sprite(0, shoulderY + 5, 1, 9, this.lighten(top, -22));
+      }
     }
     if (person.kind === '若人') {
       sprite(-4, shoulderY, 8, 3, this.lighten(top, -27));
       if (front) { sprite(-3, shoulderY + 4, 1, 6, '#ded7bc'); sprite(3, shoulderY + 4, 1, 6, '#ded7bc'); }
+      else {
+        sprite(-5, shoulderY - 1, 10, 5, this.lighten(top, -32));
+        sprite(-3, shoulderY + 1, 6, 4, this.lighten(top, 15));
+      }
     }
     sprite(headX - 5, headY + 1, 10, 11, dark);
     sprite(headX - 4, headY + 2, 8, 8, skin);
@@ -483,6 +508,21 @@ export class TrainScene {
     sprite(headX + 3, headY + 4, 2, 4, this.lighten(skin, -22));
     sprite(headX - 5, headY, 10, 4, hair);
     sprite(headX - 6, headY + 2, 2, 5, hair);
+    sprite(headX - 3, headY + 1, 5, 1, this.lighten(hair, 24));
+    if (person.kind === '若人') {
+      sprite(headX - 4, headY - 2, 4, 2, hair); sprite(headX + 1, headY - 1, 3, 2, hair);
+      sprite(headX + 2, headY + 3, 2, 2, hair);
+    }
+    if (person.kind === '働人') {
+      sprite(headX - 5, headY - 1, 10, 2, hair); sprite(headX + 2, headY + 2, 3, 3, hair);
+      sprite(headX - 3, headY, 5, 1, this.lighten(hair, 22));
+    }
+    if (person.kind === '休人') {
+      sprite(headX - 3, headY - 2, 7, 2, hair); sprite(headX + 3, headY, 3, 8, hair);
+      sprite(headX - 5, headY + 1, 3, 4, this.lighten(hair, 18));
+      sprite(-5, shoulderY, 3, 4, '#dddcc9'); sprite(2, shoulderY + 1, 3, 4, '#dddcc9');
+      sprite(-1, shoulderY + 3, 2, 2, skin);
+    }
     if (!front) sprite(headX - 4, headY + 3, 8, 6, hair);
     else if (person.activity === 'sleep') {
       sprite(headX - 3, headY + 6, 2, 1, dark); sprite(headX + 1, headY + 6, 2, 1, dark);
@@ -493,14 +533,24 @@ export class TrainScene {
       sprite(headX - 3, headY + 6, 1, 2, dark); sprite(headX + 2, headY + 6, 1, 2, dark);
     }
     if (person.kind === '老人') {
+      sprite(headX - 4, headY - 2, 8, 2, '#d1d2c5');
       sprite(headX - 5, headY, 10, 3, '#bdc5bc');
+      sprite(headX + 3, headY + 2, 3, 6, '#adb9b2');
       if (front) { sprite(headX - 4, headY + 5, 3, 3, '#495b60'); sprite(headX + 1, headY + 5, 3, 3, '#495b60'); sprite(headX - 1, headY + 6, 2, 1, '#495b60'); }
     }
-    if (person.kind === '客人' && person.appearance.style % 2 === 0) {
+    if (person.kind === '客人') {
       sprite(headX - 4, headY - 3, 8, 4, '#b9a77a'); sprite(headX - 7, headY + 1, 14, 2, '#e1cda0');
+      sprite(headX - 4, headY, 8, 1, '#6e775e');
+      sprite(-4, shoulderY + 3, 2, 5, '#d3bb8f'); sprite(-2, shoulderY + 8, 2, 5, '#d3bb8f');
     }
     // Gestures change hands and props; they do not move the simulation's ground position.
-    if (person.activity === 'phone') {
+    if (person.activity === 'phone' && !front) {
+      sprite(-9, shoulderY + 5, 3, 7, top); sprite(-10, shoulderY + 9, 3, 3, skin);
+      sprite(-10, shoulderY + 5, 3, 5, '#253d49'); sprite(-9, shoulderY + 6, 1, 3, '#9cb8b4');
+    } else if (person.activity === 'read' && !front) {
+      sprite(-9, shoulderY + 6, 4, 7, top); sprite(5, shoulderY + 6, 4, 7, top);
+      sprite(-10, shoulderY + 7, 3, 6, '#e2ddbd'); sprite(7, shoulderY + 7, 2, 6, '#c6c9ae');
+    } else if (person.activity === 'phone') {
       sprite(-8, shoulderY + 5, 3, 8, top); sprite(-6, shoulderY + 10, 8, 3, skin);
       sprite(0, shoulderY + 6, 5, 8, '#253d49'); sprite(1, shoulderY + 7, 3, 5, '#9cb8b4');
     } else if (person.activity === 'read') {
@@ -515,7 +565,7 @@ export class TrainScene {
       sprite(-8, shoulderY + 3 - leg, 3, 11, top); sprite(-8, shoulderY + 13 - leg, 3, 3, skin);
       sprite(6, shoulderY + 3 + leg, 3, 11, this.lighten(top, -18)); sprite(6, shoulderY + 13 + leg, 3, 3, skin);
     }
-    if (person.luggage && person.bagMode !== 'none') {
+    if (person.luggage && person.bagMode !== 'none' && (front || person.bagMode !== 'front')) {
       const bx = person.bagMode === 'feet' ? 6 : person.bagMode === 'front' ? -2 : front ? 5 : -6;
       const by = person.bagMode === 'feet' ? -8 : shoulderY + 7;
       sprite(bx - 1, by - 2, 8, 13, '#33434a'); sprite(bx, by, 6, 9, '#8f7961'); sprite(bx + 1, by + 2, 4, 1, '#c0a47e');
@@ -524,23 +574,24 @@ export class TrainScene {
     if (person.activity === 'sleep') {
       sprite(headX + 7, headY + 3, 2, 2, '#d7e2d1'); sprite(headX + 10, headY - 2, 3, 3, '#b9d3ce');
     }
-    let marker: 'alert' | 'thought' | 'exit' | 'seat' = 'thought';
+    let marker: 'alert' | 'thought' | 'exit' | 'seat' | 'sleep' = 'thought';
     if (person.intent === 'exit') marker = 'exit';
     if (person.intent === 'seat') marker = 'seat';
+    if (person.activity === 'sleep') marker = 'sleep';
     const showReaction = person.reactionUntil > world.time && person.reaction && this.visibleReactions.has(person.id);
     if (showReaction && (person.reaction.includes('!') || person.stress > 70)) marker = 'alert';
     if (showReaction || person.id === this.selectedId) this.drawIntentMarker(0, headY - 11, marker);
     ctx.restore();
   }
 
-  private drawIntentMarker(x: number, y: number, type: 'alert' | 'thought' | 'exit' | 'seat'): void {
+  private drawIntentMarker(x: number, y: number, type: 'alert' | 'thought' | 'exit' | 'seat' | 'sleep'): void {
     const ctx = this.ctx;
-    ctx.fillStyle = '#e5e3cc'; ctx.fillRect(x - 5, y - 4, 11, 9); ctx.fillRect(x - 1, y + 5, 2, 2);
-    ctx.fillStyle = type === 'alert' ? '#ad6953' : '#3f6870';
-    if (type === 'alert') { ctx.fillRect(x, y - 2, 2, 4); ctx.fillRect(x, y + 3, 2, 1); }
-    else if (type === 'seat') { ctx.fillRect(x - 2, y - 2, 1, 5); ctx.fillRect(x - 2, y + 1, 5, 1); ctx.fillRect(x + 2, y + 1, 1, 3); }
-    else if (type === 'exit') { ctx.fillRect(x - 3, y, 6, 1); ctx.fillRect(x + 1, y - 2, 1, 5); ctx.fillRect(x + 2, y - 1, 1, 3); }
-    else { ctx.fillRect(x - 3, y, 1, 1); ctx.fillRect(x, y, 1, 1); ctx.fillRect(x + 3, y, 1, 1); }
+    const emoji = { alert: '💦', thought: '💬', exit: '🚪', seat: '💺', sleep: '💤' }[type];
+    ctx.fillStyle = '#263641'; ctx.fillRect(x - 10, y - 10, 21, 21);
+    ctx.fillStyle = '#eeecd8'; ctx.fillRect(x - 9, y - 9, 19, 18); ctx.fillRect(x - 1, y + 9, 3, 3);
+    ctx.font = '15px "Noto Color Emoji", "Apple Color Emoji", "Segoe UI Emoji", sans-serif';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+    ctx.fillText(emoji, x, y + 1);
   }
 
   private drawSelection(world: World): void {
