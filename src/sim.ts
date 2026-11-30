@@ -1,0 +1,623 @@
+// ===== SECTION: Shared realtime model contract =====
+export type Vec = { x: number; z: number };
+export type Tool = 'guide' | 'spark' | 'draft';
+export type PassengerKind = '若人' | '働人' | '老人' | '客人' | '休人';
+export type Activity = 'idle' | 'phone' | 'read' | 'chat' | 'sleep' | 'bagadjust' | 'yield';
+export type Intent = 'seat' | 'stand' | 'exit' | 'friend' | 'avoid';
+export type PassengerState = 'boarding' | 'walking' | 'standing' | 'seated' | 'waiting' | 'exiting';
+export type Appearance = { skin: string; hair: string; top: string; bottom: string; style: number };
+export interface Passenger extends Vec {
+  id: string; kind: PassengerKind; age: number; appearance: Appearance;
+  stress: number; fatigue: number; state: PassengerState; activity: Activity; intent: Intent;
+  seatId: string | null; targetSeatId: string | null; luggage: boolean;
+  bagMode: 'none' | 'back' | 'front' | 'feet'; destination: number; friendGroup: string | null;
+  goal: Vec | null; path: Vec[]; facing: number; reaction: string; reactionUntil: number;
+  speed: number; personalSpace: number; patience: number; sociability: number;
+  nextDecision: number; activityUntil: number; goalUntil: number; blockedFor: number;
+  boardedAt: number; walked: number; avoidPoint: Vec | null; avoidUntil: number;
+  lastStimulus: number; lastIncident: number; lastSparkAt: number; sparkExposure: number;
+}
+export interface Seat extends Vec {
+  id: string; priority: boolean; end: boolean; occupantId: string | null;
+  reservedBy: string | null; reservedUntil: number;
+}
+export interface Field extends Vec {
+  id: string; tool: Tool; radius: number; strength: number; startsAt: number; expiresAt: number;
+}
+export interface Incident {
+  id: string; type: string; title: string; detail: string; time: number; until: number;
+  point: Vec; participants: string[]; sourceRefs: string[];
+  status: 'active' | 'resolved'; parentId: string | null;
+}
+export interface Metrics {
+  stress: number; crowding: number; noise: number; flow: number; incidents: number;
+  affected: number; blockedSeconds: number; boarded: number; alighted: number; missed: number;
+}
+export interface Outcome {
+  label: string; summary: string; totalIncidents: number; distinctTypes: number;
+  affected: number; delay: number; blockedSeconds: number;
+}
+export interface World {
+  version: 1; seed: string; time: number; duration: number; delay: number; stationIndex: number;
+  phase: 'boarding' | 'running' | 'arriving' | 'finished'; paused: boolean;
+  passengers: Passenger[]; seats: Seat[]; fields: Field[]; incidents: Incident[];
+  metrics: Metrics; outcome: Outcome | null;
+  step: number; accumulator: number; rng: { spawn: number; behavior: number };
+  nextId: number; nextIncidentId: number; nextFieldId: number; nextInterventionAt: number;
+  stopStartedAt: number; boardingRemaining: number; nextBoardingAt: number;
+  affectedIds: string[]; incidentTypes: string[]; checks: number;
+}
+export const CAR_LENGTH = 24;
+export const CAR_WIDTH = 6;
+export const STATIONS = ['河内長野', '千代田', '金剛', '北野田', '堺東', '天下茶屋', '新今宮', '難波'] as const;
+export const DOORS: readonly Vec[] = [-9, -3, 3, 9].map(x => ({ x, z: -3 }));
+const STOP_TIMES = [0, 210, 510, 810, 1230, 1620, 1870, 2100];
+const STEP = 0.1;
+
+// ===== SECTION: Deterministic generation and local perception =====
+const clamp = (v: number, a: number, b: number) => Math.max(a, Math.min(b, v));
+const distance = (a: Vec, b: Vec) => Math.hypot(a.x - b.x, a.z - b.z);
+function hash(seed: string): number {
+  let h = 2166136261;
+  for (const c of seed) h = Math.imul(h ^ c.charCodeAt(0), 16777619) >>> 0;
+  return h || 1;
+}
+function random(w: World, stream: 'spawn' | 'behavior' = 'behavior'): number {
+  let v = w.rng[stream];
+  v ^= v << 13; v ^= v >>> 17; v ^= v << 5;
+  w.rng[stream] = v >>> 0;
+  return (v >>> 0) / 4294967296;
+}
+function makeSeats(): Seat[] {
+  const seats: Seat[] = [];
+  for (const z of [-2.4, 2.4]) {
+    const xs = Array.from({ length: 29 }, (_, i) => -11.2 + i * 0.8)
+      .filter(x => DOORS.every(door => Math.abs(x - door.x) > 1));
+    for (let i = 0; i < xs.length; i++) seats.push({
+      id: `s${seats.length}`, x: Math.round(xs[i] * 100) / 100, z,
+      priority: Math.abs(xs[i]) > 9.5,
+      end: i === 0 || i === xs.length - 1 || xs[i] - xs[i - 1] > 1 || xs[i + 1] - xs[i] > 1,
+      occupantId: null, reservedBy: null, reservedUntil: 0,
+    });
+  }
+  return seats;
+}
+function makePassenger(w: World, x: number, z: number, boarding: boolean): Passenger {
+  const draw = random(w, 'spawn');
+  const kind: PassengerKind = draw < .2 ? '若人' : draw < .6 ? '働人' : draw < .74 ? '老人' : draw < .9 ? '客人' : '休人';
+  const ages = kind === '若人' ? [10, 20] : kind === '働人' ? [10, 20, 30, 40, 50, 60]
+    : kind === '老人' ? [60, 70, 80, 90] : [10, 20, 30, 40, 50, 60, 70, 80, 90];
+  const age = ages[Math.floor(random(w, 'spawn') * ages.length)];
+  const luggage = random(w, 'spawn') < (kind === '客人' ? .55 : .23);
+  const id = `p${w.nextId++}`;
+  const destination = random(w, 'spawn') < .77 ? 7
+    : Math.min(7, w.stationIndex + 1 + Math.floor(random(w, 'spawn') * (7 - w.stationIndex)));
+  const colors = ['#4b83ab', '#b85d4e', '#d7ad47', '#6b9b87', '#8b70ae', '#c58d72'];
+  return {
+    id, kind, age, x, z, appearance: { skin: ['#e3b58d', '#c58f70', '#efc9a8'][Math.floor(random(w, 'spawn') * 3)],
+      hair: age >= 60 ? '#aeb4b7' : ['#27303c', '#4c362b', '#76533e'][Math.floor(random(w, 'spawn') * 3)],
+      top: colors[Math.floor(random(w, 'spawn') * colors.length)], bottom: '#26374a', style: Math.floor(random(w, 'spawn') * 4) },
+    stress: 5 + random(w, 'spawn') * 14, fatigue: 15 + random(w, 'spawn') * 35 + (age >= 60 ? 18 : 0),
+    state: boarding ? 'boarding' : 'standing', activity: random(w, 'spawn') < .55 ? 'phone' : 'idle', intent: 'stand',
+    seatId: null, targetSeatId: null, luggage, bagMode: luggage ? 'back' : 'none', destination, friendGroup: null,
+    goal: null, path: [], facing: 0, reaction: '', reactionUntil: 0,
+    speed: .72 + random(w, 'spawn') * .35 - (age >= 70 ? .16 : 0),
+    personalSpace: .6 + random(w, 'spawn') * .35, patience: .25 + random(w, 'spawn') * .7,
+    sociability: random(w, 'spawn'), nextDecision: w.time + .4 + random(w, 'spawn') * 1.5,
+    activityUntil: w.time + 8 + random(w, 'spawn') * 18, goalUntil: 0, blockedFor: 0,
+    boardedAt: w.stationIndex, walked: 0, avoidPoint: null, avoidUntil: 0,
+    lastStimulus: -100, lastIncident: -100, lastSparkAt: -100, sparkExposure: 0,
+  };
+}
+export function createWorld(seed: string): World {
+  const cleanSeed = String(seed).slice(0, 80) || 'train';
+  const w: World = {
+    version: 1, seed: cleanSeed, time: 0, duration: 2100, delay: 0, stationIndex: 0, phase: 'boarding', paused: false,
+    passengers: [], seats: makeSeats(), fields: [], incidents: [],
+    metrics: { stress: 0, crowding: 0, noise: 0, flow: 100, incidents: 0, affected: 0, blockedSeconds: 0, boarded: 0, alighted: 0, missed: 0 },
+    outcome: null, step: 0, accumulator: 0, rng: { spawn: hash(cleanSeed + ':spawn'), behavior: hash(cleanSeed + ':behavior') },
+    nextId: 0, nextIncidentId: 0, nextFieldId: 0, nextInterventionAt: 0,
+    stopStartedAt: 0, boardingRemaining: 5, nextBoardingAt: 2,
+    affectedIds: [], incidentTypes: [], checks: 0,
+  };
+  const count = 35 + Math.floor(random(w, 'spawn') * 11);
+  const ranked = [...w.seats].sort((a, b) => Number(b.end) - Number(a.end) || Math.abs(b.x) - Math.abs(a.x));
+  for (let i = 0; i < count; i++) {
+    const seated = i < Math.floor(count * .48);
+    const standingIndex = i - Math.floor(count * .48);
+    const p = makePassenger(w, seated ? ranked[i].x : -10.6 + (standingIndex % 12) * 1.92,
+      seated ? ranked[i].z : (Math.floor(standingIndex / 12) % 2 ? .65 : -.65), false);
+    if (seated) {
+      p.state = 'seated'; p.seatId = ranked[i].id; p.intent = 'seat';
+      ranked[i].occupantId = p.id; p.bagMode = p.luggage ? 'feet' : 'none';
+    }
+    if (i % 12 < 2) p.friendGroup = `g${Math.floor(i / 12)}`;
+    w.passengers.push(p);
+  }
+  updateMetrics(w, new Map());
+  return w;
+}
+
+type Grid = Map<string, Passenger[]>;
+function gridKey(x: number, z: number): string { return `${Math.floor(x / 2)}:${Math.floor(z / 2)}`; }
+function buildGrid(w: World): Grid {
+  const grid: Grid = new Map();
+  for (const p of w.passengers) {
+    const key = gridKey(p.x, p.z);
+    if (!grid.has(key)) grid.set(key, []);
+    grid.get(key)!.push(p);
+  }
+  return grid;
+}
+function near(w: World, grid: Grid, point: Vec, radius: number, exclude?: string): Passenger[] {
+  const result: Passenger[] = [];
+  const range = Math.ceil(radius / 2), bx = Math.floor(point.x / 2), bz = Math.floor(point.z / 2);
+  for (let x = bx - range; x <= bx + range; x++) for (let z = bz - range; z <= bz + range; z++) {
+    for (const p of grid.get(`${x}:${z}`) ?? []) {
+      w.checks++;
+      if (p.id !== exclude && distance(point, p) < radius) result.push(p);
+    }
+  }
+  return result;
+}
+function react(w: World, p: Passenger, text: string, duration = 3): void {
+  p.reaction = text; p.reactionUntil = w.time + duration;
+}
+function incident(w: World, type: string, title: string, detail: string, p: Passenger, others: Passenger[], refs: string[], duration = 10, parentId: string | null = null): void {
+  const existing = w.incidents.find(event => event.type === type && event.participants[0] === p.id && w.time - event.time < 35);
+  if (existing) return;
+  w.incidents.push({ id: `e${w.nextIncidentId++}`, type, title, detail, time: w.time, until: w.time + duration,
+    point: { x: p.x, z: p.z }, participants: [p.id, ...others.map(other => other.id)], sourceRefs: refs,
+    status: 'active', parentId });
+  if (w.incidents.length > 240) w.incidents.shift();
+  w.metrics.incidents++;
+  for (const id of [p.id, ...others.map(other => other.id)]) if (!w.affectedIds.includes(id)) w.affectedIds.push(id);
+  if (!w.incidentTypes.includes(type)) w.incidentTypes.push(type);
+  p.lastIncident = w.time;
+}
+function releaseSeat(w: World, p: Passenger): void {
+  if (p.seatId) {
+    const seat = w.seats.find(seat => seat.id === p.seatId);
+    if (seat?.occupantId === p.id) seat.occupantId = null;
+  }
+  for (const seat of w.seats) if (seat.reservedBy === p.id) { seat.reservedBy = null; seat.reservedUntil = 0; }
+  p.seatId = null;
+}
+function plan(w: World, p: Passenger, goal: Vec, intent: Intent): void {
+  if (p.seatId) releaseSeat(w, p);
+  if (intent !== 'seat') p.targetSeatId = null;
+  p.goal = { x: goal.x, z: goal.z }; p.intent = intent; p.goalUntil = w.time + 24; p.blockedFor = 0;
+  p.state = intent === 'exit' ? 'exiting' : 'walking';
+  const lane = p.z < 0 ? -.55 : .55;
+  p.path = [];
+  if (intent === 'exit') {
+    // Once a rider reaches a door approach, keep moving outward. Sending them
+    // back to the central aisle on every replan reverses the head of the queue.
+    if (Math.abs(goal.x - p.x) > .9) {
+      const exitLane = goal.x > p.x ? -1.05 : .15;
+      if (Math.abs(p.z - exitLane) > .2) p.path.push({ x: p.x, z: exitLane });
+      p.path.push({ x: goal.x, z: exitLane });
+    }
+    p.path.push({ x: goal.x, z: goal.z });
+    return;
+  }
+  if (Math.abs(p.z) > 1.55) p.path.push({ x: p.x, z: lane });
+  if (Math.abs(goal.x - p.x) > .8) p.path.push({ x: goal.x, z: lane });
+  if (intent === 'seat') p.path.push({ x: goal.x, z: Math.sign(goal.z) * 1.3 });
+  p.path.push({ x: goal.x, z: goal.z });
+}
+function standGoal(w: World, p: Passenger, grid: Grid, away?: Vec): Vec {
+  const candidates: Vec[] = [{ x: p.x, z: clamp(p.z, -1.5, 1.5) }];
+  for (let i = 0; i < 8; i++) {
+    const angle = i * Math.PI / 4;
+    candidates.push({ x: clamp(p.x + Math.cos(angle) * 1.3, -11.4, 11.4), z: clamp(p.z + Math.sin(angle) * 1.1, -1.6, 1.6) });
+  }
+  let best = candidates[0], bestValue = -Infinity;
+  for (const point of candidates) {
+    let value = -near(w, grid, point, .85, p.id).length * 2 - distance(point, p) * .3;
+    if (away) value += Math.min(3, distance(point, away)) * 1.6;
+    for (const field of w.fields) {
+      const influence = Math.max(0, 1 - distance(point, field) / field.radius);
+      value += influence * (field.tool === 'guide' ? 3.3 : -4);
+    }
+    if (p.avoidPoint && p.avoidUntil > w.time) value += Math.min(3, distance(point, p.avoidPoint));
+    value += random(w) * .08;
+    if (value > bestValue) { best = point; bestValue = value; }
+  }
+  return best;
+}
+
+// ===== SECTION: Decisions, movement and stimuli =====
+function decide(w: World, p: Passenger, grid: Grid): void {
+  p.nextDecision = w.time + .65 + random(w) * 1.1;
+  const locals = near(w, grid, p, 2.2, p.id);
+  if (p.destination <= w.stationIndex && w.phase === 'boarding' || p.destination === w.stationIndex + 1 && w.phase === 'arriving') {
+    if (p.activity === 'sleep' || p.activity === 'phone') {
+      if (w.phase === 'arriving' && w.time < STOP_TIMES[w.stationIndex + 1] + w.delay - 18) return;
+      react(w, p, p.activity === 'sleep' ? 'あ、次で降りる' : '次の駅を確認');
+      incident(w, 'notice', '降車に気づく', '眠りや画面から顔を上げ、出口を確かめた。', p, [], [p.activity === 'sleep' ? 'T170' : 'T158']);
+      p.activity = 'idle';
+    }
+    if (p.intent !== 'exit' || !p.goal || p.blockedFor > 3) {
+      p.targetSeatId = null;
+      const door = [...DOORS].sort((a, b) => distance(a, p) + near(w, grid, a, 1.5).length * .5 - distance(b, p) - near(w, grid, b, 1.5).length * .5)[0];
+      plan(w, p, { x: door.x, z: w.phase === 'boarding' ? -3.7 : -1.65 }, 'exit');
+      react(w, p, '出口へ');
+    }
+    if (w.phase === 'boarding' && p.goal && p.goal.z > -3) plan(w, p, { x: p.goal.x, z: -3.7 }, 'exit');
+    return;
+  }
+  if (p.intent === 'exit') { p.goal = null; p.path = []; p.state = 'standing'; p.intent = 'stand'; }
+  const draft = w.fields.find(field => field.tool === 'draft' && distance(field, p) < field.radius);
+  const disturbance = w.incidents.find(event => event.status === 'active' && event.type === 'complaint' && distance(event.point, p) < 2.4 && !event.participants.includes(p.id));
+  if ((draft || disturbance || p.blockedFor > 3) && (!p.goal || p.intent !== 'avoid' || p.blockedFor > 3)) {
+    const away = draft ?? disturbance?.point ?? p;
+    p.targetSeatId = null; p.avoidPoint = { x: away?.x ?? p.x, z: away?.z ?? p.z }; p.avoidUntil = w.time + 24;
+    plan(w, p, standGoal(w, p, grid, p.avoidPoint), 'avoid');
+    react(w, p, draft ? '風を避けよう' : disturbance ? '少し離れよう' : 'ここは通れない');
+    if (draft) incident(w, 'draft', '風を避ける', '不快な風を避けた先で、別の人の動線に近づいた。', p, [], ['T230', 'T100']);
+    if (disturbance) incident(w, 'avoid', '周囲も距離を取る', '声の方を見た乗客が、事情を知らないまま離れた。', p, [], ['T407', 'T418'], 14, disturbance.id);
+    return;
+  }
+  const exitingNeighbor = p.state !== 'seated' && locals.find(other => other.intent === 'exit' && distance(other, p) < 1.1);
+  if (exitingNeighbor && p.patience > .35 && p.activity !== 'yield') {
+    p.targetSeatId = null; p.activity = 'yield';
+    plan(w, p, standGoal(w, p, grid, exitingNeighbor), 'stand'); p.activityUntil = w.time + 3;
+    react(w, p, '先にどうぞ');
+    incident(w, 'yield', '道を空ける', '出口へ向かう相手に気づき、半歩よけた。', p, [exitingNeighbor], ['T017', 'T140']);
+    return;
+  }
+  if (p.goal && p.goalUntil > w.time && p.blockedFor < 3) return;
+  if (p.goal && p.goalUntil <= w.time) { p.goal = null; p.path = []; p.targetSeatId = null; p.state = 'standing'; react(w, p, 'いったん待とう'); }
+  if (p.state === 'seated') {
+    const needy = locals.find(other => other.age >= 70 && other.state !== 'seated' && other.fatigue > p.fatigue + 15);
+    if (needy && p.age < 65 && p.patience > .5) {
+      releaseSeat(w, p); p.targetSeatId = null; p.activity = 'yield';
+      plan(w, p, standGoal(w, p, grid), 'stand'); react(w, p, 'どうぞ');
+      incident(w, 'offer', '席を譲る', '立っている乗客の様子を見て、席を空けた。', p, [needy], ['T140']);
+      return;
+    }
+    if (w.time >= p.activityUntil) chooseActivity(w, p, locals);
+    return;
+  }
+  if (p.luggage && p.bagMode === 'back' && locals.filter(other => distance(other, p) < 1).length >= 2) {
+    p.activity = 'bagadjust'; p.activityUntil = w.time + 2; react(w, p, '荷物を前へ'); return;
+  }
+  const friend = p.friendGroup ? w.passengers.find(other => other.id !== p.id && other.friendGroup === p.friendGroup) : undefined;
+  if (friend && distance(friend, p) > 2.7 && distance(friend, p) < 7 && p.sociability > .35) {
+    p.targetSeatId = null;
+    plan(w, p, { x: clamp(friend.x + (p.x < friend.x ? -.8 : .8), -11.4, 11.4), z: clamp(friend.z, -1.5, 1.5) }, 'friend');
+    incident(w, 'apart', '同行者とはぐれる', '離れた相手を探し、間の通路へ近づこうとする。', p, [friend], ['T313']);
+    return;
+  }
+  const remaining = p.destination - w.stationIndex;
+  const visible = w.seats.filter(seat => !seat.occupantId && distance(seat, p) < 6.5);
+  if (visible.length && p.fatigue > 28 && remaining > 1 && p.avoidUntil <= w.time) {
+    const ranked = visible.map(seat => ({ seat, value: (seat.end ? 1.6 : 0) + (seat.priority && p.age >= 65 ? 1 : 0)
+      - distance(seat, p) * .32 - near(w, grid, seat, 1.1, p.id).length * .7 }));
+    ranked.sort((a, b) => b.value - a.value || a.seat.id.localeCompare(b.seat.id));
+    const target = ranked[0].seat;
+    p.targetSeatId = target.id; plan(w, p, target, 'seat'); react(w, p, 'あの席へ'); return;
+  }
+  if (p.state === 'boarding' || Math.abs(p.z) > 1.75 || p.intent === 'avoid' && !p.goal) {
+    p.targetSeatId = null; plan(w, p, standGoal(w, p, grid), 'stand'); return;
+  }
+  if (locals.some(other => other.intent === 'exit' && distance(other, p) < 1.25) && p.patience > .35) {
+    p.targetSeatId = null; p.activity = 'yield'; plan(w, p, standGoal(w, p, grid), 'stand'); react(w, p, '先にどうぞ');
+    incident(w, 'yield', '道を空ける', '出口へ向かう相手に気づき、半歩よけた。', p, [], ['T017', 'T140']); return;
+  }
+  if (w.time >= p.activityUntil) chooseActivity(w, p, locals);
+  p.state = 'standing';
+}
+function chooseActivity(w: World, p: Passenger, locals: Passenger[]): void {
+  p.activityUntil = w.time + 12 + random(w) * 22;
+  const friend = locals.find(other => p.friendGroup && other.friendGroup === p.friendGroup);
+  if (p.state === 'seated' && p.fatigue > 55 && p.stress < 45) {
+    p.activity = 'sleep'; react(w, p, 'うとうと');
+    incident(w, 'sleep', '席でうとうと', '座って一息つくうちに、まぶたが重くなった。', p, [], ['T169']);
+  } else if (friend && p.sociability > .45) {
+    p.activity = 'chat'; react(w, p, 'そういえば');
+    if (distance(friend, p) > 1.6) incident(w, 'chat', '通路越しの会話', '離れた同行者に届くよう、声が少し大きくなる。', p, [friend], ['T189', 'T192']);
+  } else {
+    const draw = random(w); p.activity = draw < .58 ? 'phone' : draw < .8 ? 'read' : 'idle';
+    if (p.stress > 50 && p.activity === 'idle') react(w, p, 'ふう…');
+  }
+}
+function clearance(a: Passenger, b: Vec): number {
+  if (!a.luggage || a.bagMode === 'feet') return .24;
+  const dot = (b.x - a.x) * Math.sin(a.facing) + (b.z - a.z) * Math.cos(a.facing);
+  return .25 + (a.bagMode === 'front' && dot > 0 || a.bagMode === 'back' && dot < 0 ? .15 : .02);
+}
+function walk(w: World, p: Passenger, grid: Grid, dt: number): void {
+  if (!p.goal || !p.path.length) return;
+  if (p.targetSeatId) {
+    const seat = w.seats.find(seat => seat.id === p.targetSeatId)!;
+    if (seat.occupantId && seat.occupantId !== p.id) {
+      incident(w, 'seat-taken', '先に座られた', '目指した空席は、近くの乗客が先に確保していた。', p, [], ['T030']);
+      p.goal = null; p.path = []; p.targetSeatId = null; p.state = 'waiting'; p.nextDecision = w.time + 2; react(w, p, '別の場所にしよう'); return;
+    }
+    if (distance(p, seat) < .7 && !seat.reservedBy) { seat.reservedBy = p.id; seat.reservedUntil = w.time + 2.5; }
+  }
+  const target = p.path[0], length = distance(p, target);
+  const amount = Math.min(length, p.speed * dt * (p.activity === 'phone' ? .72 : 1));
+  // Corridor waypoints describe a passage, not a single-file standing spot.
+  // Requiring two approaching riders to occupy the exact same point deadlocks
+  // them even when the next segment is empty.
+  if (length < (p.path.length > 1 ? .4 : .08)) {
+    p.path.shift();
+    if (!p.path.length) {
+      if (p.intent === 'seat' && p.targetSeatId) {
+        const seat = w.seats.find(seat => seat.id === p.targetSeatId)!;
+        if (!seat.occupantId && (!seat.reservedBy || seat.reservedBy === p.id)) {
+          p.x = seat.x; p.z = seat.z; p.seatId = seat.id; seat.occupantId = p.id;
+          seat.reservedBy = null; seat.reservedUntil = 0; p.state = 'seated'; p.bagMode = p.luggage ? 'feet' : 'none';
+          p.activityUntil = w.time + 6; react(w, p, 'ひと息');
+          if (seat.end) incident(w, 'end-seat', '端の席へ', '隣との距離を取りやすい、端の席が選ばれた。', p, [], ['T025']);
+        } else { p.state = 'waiting'; react(w, p, '先にどうぞ'); }
+      } else if (p.intent !== 'exit') p.state = 'standing';
+      p.goal = null; p.targetSeatId = null;
+    }
+    return;
+  }
+  const direction = { x: (target.x - p.x) / length, z: (target.z - p.z) / length };
+  p.facing = Math.atan2(direction.x, direction.z);
+  const nearby = near(w, grid, p, 1.25, p.id);
+  const valid = (point: Vec) => Math.abs(point.x) <= 11.7 && point.z <= 2.65 && point.z >= (p.intent === 'exit' && w.phase === 'boarding' || p.z < -2.65 && point.z >= p.z ? -3.85 : -2.65)
+    && nearby.every(other => {
+      const required = clearance(p, other) + clearance(other, point);
+      return distance(point, other) >= required || distance(p, other) < required && distance(point, other) > distance(p, other) + 1e-5;
+    });
+  let proposed = { x: p.x + direction.x * amount, z: p.z + direction.z * amount };
+  if (!valid(proposed)) {
+    const sign = Number(p.id.slice(1)) % 2 ? 1 : -1;
+    const alternatives = [sign, -sign].map(side => ({
+      x: p.x + direction.x * amount * .35 - direction.z * amount * .85 * side,
+      z: p.z + direction.z * amount * .35 + direction.x * amount * .85 * side,
+    }));
+    // A head-on pair may need a sideways step with no forward component before
+    // either can advance; diagonal-only steering leaves both permanently stuck.
+    alternatives.push(...[sign, -sign].map(side => ({
+      x: p.x - direction.z * amount * side, z: p.z + direction.x * amount * side,
+    })));
+    const detour = alternatives.find(point => valid(point));
+    if (detour) proposed = detour;
+    else {
+      p.blockedFor += dt; p.state = 'waiting';
+      if (p.blockedFor > 2) { p.activity = 'yield'; p.nextDecision = Math.min(p.nextDecision, w.time + .3); }
+      if (p.blockedFor > 4) incident(w, 'blocked', '足元の渋滞', '進みたい方向に人が重なり、立ち止まって進路を探している。', p, nearby.slice(0, 2), ['T081']);
+      return;
+    }
+  }
+  p.walked += distance(p, proposed); p.x = proposed.x; p.z = proposed.z; p.blockedFor = Math.max(0, p.blockedFor - dt * .5);
+  p.state = p.intent === 'exit' ? 'exiting' : 'walking';
+}
+function stimulus(w: World, p: Passenger, grid: Grid, dt: number): void {
+  const locals = near(w, grid, p, 2.6, p.id);
+  const close = locals.filter(other => distance(p, other) < p.personalSpace);
+  const crowd = Math.max(0, close.length - 1) * .12;
+  const noise = locals.filter(other => other.activity === 'chat').reduce((sum, other) => sum + .19 * Math.max(0, 1 - distance(p, other) / 2.6), 0)
+    * (w.phase === 'running' ? .6 : 1.25);
+  const wind = w.fields.filter(field => field.tool === 'draft' && distance(field, p) < field.radius)
+    .reduce((sum, field) => sum + .65 * (1 - distance(field, p) / field.radius), 0);
+  const nearbyArgument = w.incidents.some(event => event.type === 'complaint' && event.status === 'active' && distance(event.point, p) < 2.5) ? .14 : 0;
+  const irritation = crowd + noise + wind + nearbyArgument + (p.blockedFor > .5 ? .16 : 0);
+  p.stress = clamp(p.stress + (irritation - (p.state === 'seated' ? .13 : .085)) * dt, 0, 100);
+  p.fatigue = clamp(p.fatigue + (p.state === 'seated' ? -.019 : .014) * dt, 0, 100);
+  if (irritation > .1) p.lastStimulus = w.time;
+  if (p.activity === 'bagadjust' && w.time >= p.activityUntil) {
+    p.bagMode = 'front'; p.activity = 'idle'; p.activityUntil = w.time + 12;
+    incident(w, 'bag-front', '荷物を前へ', '背中の接触を避けて抱え直した。今度は前の余裕が小さくなる。', p, close, ['T111', 'T112', 'T123']);
+  }
+  const contact = close.find(other => distance(p, other) < .68 && p.luggage);
+  if (contact && w.time - p.lastIncident > 30) {
+    incident(w, p.bagMode === 'back' ? 'bag-touch' : 'front-tight', p.bagMode === 'back' ? 'リュックが当たる' : '前抱えの窮屈さ', '荷物の向きと近さが、相手の動ける余地を狭めている。', p, [contact], [p.bagMode === 'back' ? 'T111' : 'T123']);
+  }
+  if (p.stress > 65 && irritation > .18 && close.length && w.time - p.lastIncident > 35) {
+    react(w, p, 'ちょっと、通れません');
+    incident(w, 'complaint', '不満が声になる', '接触や通りにくさが続き、近くへ声が届いた。', p, close.slice(0, 2), ['T093', 'T338'], 12);
+  }
+}
+
+// ===== SECTION: Automatic route, fixed-step clock and intervention =====
+function updateMetrics(w: World, _grid: Grid): void {
+  const count = w.passengers.length;
+  w.metrics.stress = count ? w.passengers.reduce((sum, p) => sum + p.stress, 0) / count : 0;
+  w.metrics.crowding = count / 76 * 100;
+  w.metrics.noise = clamp(w.passengers.filter(p => p.activity === 'chat').length * 5, 0, 100);
+  w.metrics.flow = count ? 100 * (1 - w.passengers.filter(p => p.blockedFor > 1).length / count) : 100;
+  w.metrics.affected = w.affectedIds.length;
+}
+function finish(w: World): void {
+  w.phase = 'finished'; w.fields = [];
+  const types = w.incidentTypes.length;
+  const label = w.metrics.blockedSeconds > 250 || w.delay > 120 ? '足止めの続いた車内'
+    : w.metrics.incidents > 50 && types > 6 ? '落ち着かない車内' : 'それぞれの通勤';
+  w.outcome = { label, summary: `${w.metrics.incidents}件の出来事が${w.metrics.affected}人に関わりました。`,
+    totalIncidents: w.metrics.incidents, distinctTypes: types, affected: w.metrics.affected,
+    delay: w.delay, blockedSeconds: w.metrics.blockedSeconds };
+}
+function route(w: World, grid: Grid): void {
+  if (w.time >= 2400) { finish(w); return; }
+  if (w.phase === 'running' || w.phase === 'arriving') {
+    const arrival = STOP_TIMES[w.stationIndex + 1] + w.delay;
+    if (w.time >= arrival - 36) w.phase = 'arriving';
+    if (w.time >= arrival) {
+      w.stationIndex++; w.phase = 'boarding'; w.stopStartedAt = w.time;
+      w.boardingRemaining = [5, 5, 7, 9, 11, 7, 4, 0][w.stationIndex]; w.nextBoardingAt = w.time + 3;
+      for (const p of w.passengers) {
+        p.nextDecision = Math.min(p.nextDecision, w.time + random(w) * 2);
+        if (w.stationIndex === 7) p.destination = 7;
+      }
+    }
+    return;
+  }
+  if (w.stationIndex === 7) {
+    if (!w.passengers.length || w.time - w.stopStartedAt > 80) finish(w);
+    return;
+  }
+  if (w.boardingRemaining && w.time >= w.nextBoardingAt) {
+    const door = DOORS[Math.floor(random(w, 'spawn') * DOORS.length)];
+    const room = near(w, grid, { x: door.x, z: -2.5 }, .9).length < 2;
+    if (room && w.passengers.length < 120) {
+      const p = makePassenger(w, door.x, -2.6, true);
+      if (w.nextId % 7 < 2) p.friendGroup = `b${w.stationIndex}-${Math.floor(w.nextId / 7)}`;
+      w.passengers.push(p); w.metrics.boarded++; w.boardingRemaining--; w.nextBoardingAt = w.time + 1.7;
+    } else w.nextBoardingAt = w.time + 1.3;
+  }
+  const dwell = w.stationIndex === 0 ? 45 : 32;
+  if (w.time - w.stopStartedAt >= dwell) {
+    const waitingExits = w.passengers.some(p => p.destination <= w.stationIndex);
+    if ((waitingExits || w.boardingRemaining) && w.time - w.stopStartedAt < dwell + 22) { w.delay += STEP; return; }
+    w.metrics.missed += w.boardingRemaining; w.boardingRemaining = 0;
+    for (const p of w.passengers.filter(p => p.destination <= w.stationIndex)) {
+      p.destination = Math.min(7, w.stationIndex + 1); p.goal = null; p.path = []; p.intent = 'stand';
+      p.state = 'standing'; w.metrics.missed++; react(w, p, '次で降りよう');
+    }
+    w.phase = 'running';
+  }
+}
+function stepWorld(w: World): void {
+  w.step++; w.time = w.step / 10; w.checks = 0;
+  const grid = buildGrid(w);
+  w.fields = w.fields.filter(field => field.expiresAt > w.time);
+  for (const event of w.incidents) if (event.until <= w.time) event.status = 'resolved';
+  for (const seat of w.seats) if (seat.reservedBy && seat.reservedUntil <= w.time) { seat.reservedBy = null; seat.reservedUntil = 0; }
+  route(w, grid);
+  if (w.phase === 'finished') return;
+  for (const p of w.passengers) {
+    stimulus(w, p, grid, STEP);
+    if (w.time >= p.nextDecision && p.activity !== 'bagadjust') decide(w, p, grid);
+    walk(w, p, grid, STEP);
+    if (p.blockedFor > .5) w.metrics.blockedSeconds += STEP;
+  }
+  w.passengers = w.passengers.filter(p => {
+    if (p.intent === 'exit' && p.z <= -3.5 && w.phase === 'boarding') { releaseSeat(w, p); w.metrics.alighted++; return false; }
+    return true;
+  });
+  updateMetrics(w, grid);
+}
+export function tick(world: World, dt: number): void {
+  if (world.paused || world.phase === 'finished' || !Number.isFinite(dt) || dt <= 0 || dt > 1) return;
+  world.accumulator += dt;
+  while (world.accumulator + 1e-9 >= STEP) {
+    if ((world.phase as World['phase']) === 'finished') break;
+    world.accumulator = Math.round(Math.max(0, world.accumulator - STEP) * 1e9) / 1e9;
+    stepWorld(world);
+  }
+}
+export function intervene(w: World, tool: Tool, point: Vec, targetId?: string): { applied: boolean; message: string } {
+  if (w.paused || w.phase === 'finished') return { applied: false, message: '停止中は介入できません。' };
+  if (!['guide', 'spark', 'draft'].includes(tool) || !point || !Number.isFinite(point.x) || !Number.isFinite(point.z)
+    || Math.abs(point.x) > 11.7 || Math.abs(point.z) > 2.7) return { applied: false, message: '車内の場所を選んでください。' };
+  if (w.time < w.nextInterventionAt) return { applied: false, message: '周囲の反応を少し待ちましょう。' };
+  const selected = targetId ? w.passengers.find(p => p.id === targetId) : undefined;
+  if (targetId && !selected) return { applied: false, message: 'その乗客はすでに降車しています。' };
+  const location = selected ? { x: selected.x, z: selected.z } : { x: point.x, z: point.z };
+  const locals = near(w, buildGrid(w), location, tool === 'spark' ? 2.3 : 2.5);
+  if (tool === 'spark' && !locals.length) return { applied: false, message: '近くに乗客がいません。' };
+  w.nextInterventionAt = w.time + 3;
+  if (tool === 'spark') {
+    for (const p of locals) {
+      if (p.state === 'exiting' || p.activity === 'sleep' || p.stress > 85) continue;
+      p.sparkExposure = w.time - p.lastSparkAt < 40 ? p.sparkExposure + 1 : 0; p.lastSparkAt = w.time;
+      if (p.sparkExposure > 2 || p.sociability < .2) { react(w, p, '今はちょっと'); continue; }
+      p.activity = p.sociability > .45 ? 'chat' : 'idle'; p.activityUntil = w.time + 10 + p.sociability * 10;
+      p.nextDecision = Math.max(p.nextDecision, w.time + 3); react(w, p, p.activity === 'chat' ? 'その話、聞いた？' : '何だろう');
+      p.lastStimulus = w.time;
+      incident(w, 'attention', '話題が広がる', '話しかけるきっかけに気づき、近くへ声や視線が向いた。', p, [], ['T185', 'T312']);
+    }
+  } else {
+    if (w.fields.length >= 8) w.fields.shift();
+    w.fields.push({ id: `f${w.nextFieldId++}`, tool, ...location, radius: tool === 'guide' ? 3 : 2.4,
+      strength: 1, startsAt: w.time, expiresAt: w.time + (tool === 'guide' ? 18 : 24) });
+    for (const p of locals) if (p.intent !== 'exit' && !p.seatId) {
+      p.goal = null; p.path = []; p.nextDecision = w.time + .3 + random(w) * .8;
+      if (tool === 'guide') plan(w, p, standGoal(w, p, buildGrid(w)), 'stand');
+    }
+  }
+  return { applied: true, message: tool === 'guide' ? '周囲の移動先を目立たせました。' : tool === 'spark' ? '話題のきっかけを作りました。' : '局所的な風が生まれました。' };
+}
+
+// ===== SECTION: Versioned, validated interruption saves =====
+export function serializeWorld(world: World): string { return JSON.stringify(world); }
+export function restoreWorld(raw: string): World | null {
+  if (typeof raw !== 'string' || raw.length > 2_000_000) return null;
+  try {
+    const w = JSON.parse(raw) as World;
+    const finite = (v: unknown, min: number, max: number) => typeof v === 'number' && Number.isFinite(v) && v >= min && v <= max;
+    const integer = (v: unknown, min: number, max: number) => finite(v, min, max) && Number.isInteger(v);
+    const text = (v: unknown, max = 120) => typeof v === 'string' && v.length <= max;
+    const point = (v: unknown): v is Vec => !!v && typeof v === 'object' && finite((v as Vec).x, -11.7, 11.7) && finite((v as Vec).z, -3.85, 2.65);
+    const nullablePoint = (v: unknown) => v === null || point(v);
+    if (!w || typeof w !== 'object' || w.version !== 1 || !text(w.seed, 80) || !w.seed
+      || !integer(w.step, 0, 24000) || w.time !== w.step / 10 || w.duration !== 2100
+      || !finite(w.delay, 0, 300) || !integer(w.stationIndex, 0, 7)
+      || !['boarding', 'running', 'arriving', 'finished'].includes(w.phase) || typeof w.paused !== 'boolean'
+      || !finite(w.accumulator, 0, .10000001) || !w.rng || !integer(w.rng.spawn, 1, 4294967295) || !integer(w.rng.behavior, 1, 4294967295)
+      || !integer(w.nextId, 0, 10000) || !integer(w.nextIncidentId, 0, 100000) || !integer(w.nextFieldId, 0, 10000)
+      || !finite(w.nextInterventionAt, 0, 2410) || !finite(w.stopStartedAt, 0, w.time)
+      || !integer(w.boardingRemaining, 0, 20) || !finite(w.nextBoardingAt, 0, 2500) || !integer(w.checks, 0, 10_000_000)
+      || !Array.isArray(w.passengers) || w.passengers.length > 180 || !Array.isArray(w.seats)
+      || !Array.isArray(w.fields) || w.fields.length > 8 || !Array.isArray(w.incidents) || w.incidents.length > 240
+      || !Array.isArray(w.affectedIds) || w.affectedIds.length > 10000 || !w.affectedIds.every(id => /^p\d+$/.test(id))
+      || !Array.isArray(w.incidentTypes) || w.incidentTypes.length > 80 || !w.incidentTypes.every(type => text(type, 40))) return null;
+    const ids = new Set<string>();
+    const seats = makeSeats();
+    if (w.seats.length !== seats.length) return null;
+    for (let i = 0; i < seats.length; i++) {
+      const seat = w.seats[i], expected = seats[i];
+      if (!seat || seat.id !== expected.id || seat.x !== expected.x || seat.z !== expected.z || seat.priority !== expected.priority || seat.end !== expected.end
+        || !(seat.occupantId === null || /^p\d+$/.test(seat.occupantId)) || !(seat.reservedBy === null || /^p\d+$/.test(seat.reservedBy))
+        || !finite(seat.reservedUntil, 0, 2500)) return null;
+    }
+    const seatIds = new Set(seats.map(seat => seat.id));
+    for (const p of w.passengers) {
+      if (!p || !text(p.id, 12) || !/^p\d+$/.test(p.id) || ids.has(p.id) || Number(p.id.slice(1)) >= w.nextId || !point(p)
+        || !['若人', '働人', '老人', '客人', '休人'].includes(p.kind) || !integer(p.age, 10, 90) || p.age % 10 !== 0
+        || p.kind === '若人' && p.age > 20 || p.kind === '働人' && p.age > 60 || p.kind === '老人' && p.age < 60
+        || !p.appearance || ![p.appearance.skin, p.appearance.hair, p.appearance.top, p.appearance.bottom].every(color => typeof color === 'string' && /^#[a-fA-F0-9]{6}$/.test(color))
+        || !integer(p.appearance.style, 0, 3) || !finite(p.stress, 0, 100) || !finite(p.fatigue, 0, 100)
+        || !['boarding', 'walking', 'standing', 'seated', 'waiting', 'exiting'].includes(p.state)
+        || !['idle', 'phone', 'read', 'chat', 'sleep', 'bagadjust', 'yield'].includes(p.activity)
+        || !['seat', 'stand', 'exit', 'friend', 'avoid'].includes(p.intent)
+        || !(p.seatId === null || seatIds.has(p.seatId)) || !(p.targetSeatId === null || seatIds.has(p.targetSeatId))
+        || typeof p.luggage !== 'boolean' || !['none', 'back', 'front', 'feet'].includes(p.bagMode) || p.luggage === (p.bagMode === 'none')
+        || !integer(p.destination, 1, 7) || !(p.friendGroup === null || text(p.friendGroup, 40))
+        || !nullablePoint(p.goal) || !Array.isArray(p.path) || p.path.length > 8 || !p.path.every(point)
+        || !finite(p.facing, -Math.PI, Math.PI) || !text(p.reaction, 80) || !finite(p.reactionUntil, 0, 2500)
+        || !finite(p.speed, .3, 1.5) || !finite(p.personalSpace, .4, 1.2) || !finite(p.patience, 0, 1) || !finite(p.sociability, 0, 1)
+        || !finite(p.nextDecision, 0, 2500) || !finite(p.activityUntil, 0, 2500) || !finite(p.goalUntil, 0, 2500)
+        || !finite(p.blockedFor, 0, 2500) || !integer(p.boardedAt, 0, 7) || !finite(p.walked, 0, 10000)
+        || !nullablePoint(p.avoidPoint) || !finite(p.avoidUntil, 0, 2500) || !finite(p.lastStimulus, -100, 2500)
+        || !finite(p.lastIncident, -100, 2500) || !finite(p.lastSparkAt, -100, 2500) || !integer(p.sparkExposure, 0, 10000)) return null;
+      ids.add(p.id);
+      if (p.seatId && (p.state !== 'seated' || w.seats.find(seat => seat.id === p.seatId)!.occupantId !== p.id
+        || distance(p, w.seats.find(seat => seat.id === p.seatId)!) > .01)) return null;
+      if (p.state === 'seated' && !p.seatId) return null;
+    }
+    for (const seat of w.seats) {
+      if (seat.occupantId && (!ids.has(seat.occupantId) || w.passengers.find(p => p.id === seat.occupantId)!.seatId !== seat.id)
+        || seat.reservedBy && !ids.has(seat.reservedBy)) return null;
+    }
+    const unique = (values: string[]) => new Set(values).size === values.length;
+    if (!unique(w.fields.map(field => field.id)) || !unique(w.incidents.map(event => event.id))) return null;
+    for (const field of w.fields) if (!point(field) || !/^f\d+$/.test(field.id) || Number(field.id.slice(1)) >= w.nextFieldId || !['guide', 'draft'].includes(field.tool)
+      || !finite(field.radius, 1, 4) || !finite(field.strength, .1, 2) || !finite(field.startsAt, 0, w.time) || !finite(field.expiresAt, w.time, w.time + 25)) return null;
+    for (const event of w.incidents) if (!event || !/^e\d+$/.test(event.id) || Number(event.id.slice(1)) >= w.nextIncidentId || !text(event.type, 40) || !text(event.title, 80)
+      || !text(event.detail, 240) || !finite(event.time, 0, w.time) || !finite(event.until, 0, 2500) || !point(event.point)
+      || !Array.isArray(event.participants) || event.participants.length > 180 || !event.participants.every(id => /^p\d+$/.test(id))
+      || !Array.isArray(event.sourceRefs) || event.sourceRefs.length > 8 || !event.sourceRefs.every(ref => /^T\d{3}$/.test(ref))
+      || !['active', 'resolved'].includes(event.status) || !(event.parentId === null || /^e\d+$/.test(event.parentId))) return null;
+    if (!w.metrics || !Object.values(w.metrics).every(value => finite(value, 0, 10_000_000))
+      || !['stress', 'crowding', 'noise', 'flow', 'incidents', 'affected', 'blockedSeconds', 'boarded', 'alighted', 'missed'].every(key => key in w.metrics)
+      || w.metrics.stress > 100 || w.metrics.noise > 100 || w.metrics.flow > 100 || w.metrics.incidents !== w.nextIncidentId) return null;
+    if (w.phase === 'finished') {
+      if (w.time < 2100 || w.time < 2400 && (w.stationIndex !== 7 || w.time < 2100 + w.delay)) return null;
+      if (!w.outcome || !text(w.outcome.label, 80) || !text(w.outcome.summary, 200)
+        || ![w.outcome.totalIncidents, w.outcome.distinctTypes, w.outcome.affected, w.outcome.delay, w.outcome.blockedSeconds].every(value => finite(value, 0, 10_000_000))
+        || w.outcome.totalIncidents !== w.metrics.incidents || w.outcome.distinctTypes !== w.incidentTypes.length
+        || w.outcome.affected !== w.metrics.affected || w.outcome.delay !== w.delay || w.outcome.blockedSeconds !== w.metrics.blockedSeconds) return null;
+    } else if (w.outcome !== null || w.stationIndex === 7 && w.phase !== 'boarding' || w.time < STOP_TIMES[w.stationIndex]) return null;
+    return w;
+  } catch { return null; }
+}
