@@ -1,0 +1,3068 @@
+[
+  {
+    "clip": {
+      "id": "supplement-window-frame",
+      "kind": "window-frame",
+      "direction": "north",
+      "motion": "idle",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "supplement-window-frame-0"
+      ],
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "renderScale": 0.45,
+      "wallPlane": {
+        "origin": [
+          18,
+          18
+        ],
+        "horizontal": [
+          67,
+          26
+        ],
+        "vertical": [
+          0,
+          51
+        ]
+      }
+    },
+    "frame": {
+      "id": "supplement-window-frame-0",
+      "pivotX": 52,
+      "pivotY": 113,
+      "duration": 160,
+      "source": "supplement7",
+      "sourceRect": [
+        25,
+        972,
+        105,
+        113
+      ],
+      "sourceAnchor": [
+        52,
+        113
+      ],
+      "x": 428,
+      "y": 581,
+      "width": 105,
+      "height": 113
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "supplement-window-glass",
+      "kind": "window-glass",
+      "direction": "north",
+      "motion": "idle",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "supplement-window-glass-0"
+      ],
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "renderScale": 0.45,
+      "wallPlane": {
+        "origin": [
+          5,
+          5
+        ],
+        "horizontal": [
+          66,
+          25
+        ],
+        "vertical": [
+          0,
+          46
+        ]
+      }
+    },
+    "frame": {
+      "id": "supplement-window-glass-0",
+      "pivotX": 39,
+      "pivotY": 83,
+      "duration": 160,
+      "source": "supplement7",
+      "sourceRect": [
+        145,
+        991,
+        78,
+        83
+      ],
+      "sourceAnchor": [
+        39,
+        83
+      ],
+      "x": 534,
+      "y": 581,
+      "width": 78,
+      "height": 83
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "supplement-window-scenery",
+      "kind": "window-scenery",
+      "direction": "north",
+      "motion": "idle",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "supplement-window-scenery-0"
+      ],
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "renderScale": 0.45,
+      "wallPlane": {
+        "origin": [
+          0,
+          0
+        ],
+        "horizontal": [
+          179,
+          0
+        ],
+        "vertical": [
+          0,
+          51
+        ]
+      }
+    },
+    "frame": {
+      "id": "supplement-window-scenery-0",
+      "pivotX": 89,
+      "pivotY": 51,
+      "duration": 160,
+      "source": "supplementv2",
+      "sourceRect": [
+        861,
+        250,
+        179,
+        51
+      ],
+      "sourceAnchor": [
+        89,
+        51
+      ],
+      "x": 613,
+      "y": 581,
+      "width": 179,
+      "height": 51
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "seat-standard-north-base",
+      "kind": "seat",
+      "direction": "north",
+      "motion": "base",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-standard-north-base-0"
+      ],
+      "variant": "standard",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "offsetY": -5,
+      "wallPlane": {
+        "origin": [
+          27,
+          2
+        ],
+        "horizontal": [
+          31,
+          10
+        ],
+        "vertical": [
+          -25,
+          16
+        ]
+      }
+    },
+    "frame": {
+      "id": "seat-standard-north-base-0",
+      "pivotX": 30,
+      "pivotY": 44,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        27,
+        770,
+        61,
+        44
+      ],
+      "sourceAnchor": [
+        30,
+        44
+      ],
+      "x": 793,
+      "y": 581,
+      "width": 61,
+      "height": 44
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "seat-standard-north-back",
+      "kind": "seat",
+      "direction": "north",
+      "motion": "back",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-standard-north-back-0"
+      ],
+      "variant": "standard",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "offsetY": -12,
+      "wallPlane": {
+        "origin": [
+          4,
+          4
+        ],
+        "horizontal": [
+          43,
+          13
+        ],
+        "vertical": [
+          0,
+          40
+        ]
+      }
+    },
+    "frame": {
+      "id": "seat-standard-north-back-0",
+      "pivotX": 26,
+      "pivotY": 64,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        29,
+        818,
+        53,
+        64
+      ],
+      "sourceAnchor": [
+        26,
+        64
+      ],
+      "x": 855,
+      "y": 581,
+      "width": 53,
+      "height": 64
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "seat-standard-north-under",
+      "kind": "seat",
+      "direction": "north",
+      "motion": "under",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-standard-north-under-0"
+      ],
+      "variant": "standard",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "wallPlane": {
+        "origin": [
+          9,
+          26
+        ],
+        "horizontal": [
+          36,
+          2
+        ],
+        "vertical": [
+          0,
+          -23
+        ]
+      }
+    },
+    "frame": {
+      "id": "seat-standard-north-under-0",
+      "pivotX": 29,
+      "pivotY": 38,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        25,
+        953,
+        58,
+        38
+      ],
+      "sourceAnchor": [
+        29,
+        38
+      ],
+      "x": 909,
+      "y": 581,
+      "width": 58,
+      "height": 38
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "seat-standard-south-base",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "base",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-standard-south-base-0"
+      ],
+      "variant": "standard",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "offsetY": -5,
+      "wallPlane": {
+        "origin": [
+          27,
+          2
+        ],
+        "horizontal": [
+          31,
+          10
+        ],
+        "vertical": [
+          -25,
+          16
+        ]
+      }
+    },
+    "frame": {
+      "id": "seat-standard-south-base-0",
+      "pivotX": 30,
+      "pivotY": 44,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        27,
+        770,
+        61,
+        44
+      ],
+      "sourceAnchor": [
+        30,
+        44
+      ],
+      "x": 968,
+      "y": 581,
+      "width": 61,
+      "height": 44
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "seat-standard-south-back",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "back",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-standard-south-back-0"
+      ],
+      "variant": "standard",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "offsetY": -12,
+      "wallPlane": {
+        "origin": [
+          5,
+          5
+        ],
+        "horizontal": [
+          45,
+          12
+        ],
+        "vertical": [
+          0,
+          42
+        ]
+      }
+    },
+    "frame": {
+      "id": "seat-standard-south-back-0",
+      "pivotX": 28,
+      "pivotY": 65,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        25,
+        883,
+        56,
+        65
+      ],
+      "sourceAnchor": [
+        28,
+        65
+      ],
+      "x": 1030,
+      "y": 581,
+      "width": 56,
+      "height": 65
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "seat-standard-south-under",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "under",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-standard-south-under-0"
+      ],
+      "variant": "standard",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "wallPlane": {
+        "origin": [
+          9,
+          26
+        ],
+        "horizontal": [
+          36,
+          2
+        ],
+        "vertical": [
+          0,
+          -23
+        ]
+      }
+    },
+    "frame": {
+      "id": "seat-standard-south-under-0",
+      "pivotX": 29,
+      "pivotY": 38,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        25,
+        953,
+        58,
+        38
+      ],
+      "sourceAnchor": [
+        29,
+        38
+      ],
+      "x": 1087,
+      "y": 581,
+      "width": 58,
+      "height": 38
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "seat-priority-north-base",
+      "kind": "seat",
+      "direction": "north",
+      "motion": "base",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-priority-north-base-0"
+      ],
+      "variant": "priority",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "offsetY": -5,
+      "wallPlane": {
+        "origin": [
+          31,
+          3
+        ],
+        "horizontal": [
+          31,
+          10
+        ],
+        "vertical": [
+          -25,
+          16
+        ]
+      }
+    },
+    "frame": {
+      "id": "seat-priority-north-base-0",
+      "pivotX": 33,
+      "pivotY": 44,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        755,
+        770,
+        66,
+        44
+      ],
+      "sourceAnchor": [
+        33,
+        44
+      ],
+      "x": 1146,
+      "y": 581,
+      "width": 66,
+      "height": 44
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "seat-priority-north-back",
+      "kind": "seat",
+      "direction": "north",
+      "motion": "back",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-priority-north-back-0"
+      ],
+      "variant": "priority",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "offsetY": -12,
+      "wallPlane": {
+        "origin": [
+          8,
+          4
+        ],
+        "horizontal": [
+          41,
+          13
+        ],
+        "vertical": [
+          0,
+          40
+        ]
+      }
+    },
+    "frame": {
+      "id": "seat-priority-north-back-0",
+      "pivotX": 27,
+      "pivotY": 64,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        754,
+        818,
+        55,
+        64
+      ],
+      "sourceAnchor": [
+        27,
+        64
+      ],
+      "x": 1213,
+      "y": 581,
+      "width": 55,
+      "height": 64
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "seat-priority-north-under",
+      "kind": "seat",
+      "direction": "north",
+      "motion": "under",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-priority-north-under-0"
+      ],
+      "variant": "priority",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "wallPlane": {
+        "origin": [
+          9,
+          26
+        ],
+        "horizontal": [
+          35,
+          2
+        ],
+        "vertical": [
+          0,
+          -23
+        ]
+      }
+    },
+    "frame": {
+      "id": "seat-priority-north-under-0",
+      "pivotX": 29,
+      "pivotY": 38,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        747,
+        953,
+        58,
+        38
+      ],
+      "sourceAnchor": [
+        29,
+        38
+      ],
+      "x": 1269,
+      "y": 581,
+      "width": 58,
+      "height": 38
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "seat-priority-south-base",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "base",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-priority-south-base-0"
+      ],
+      "variant": "priority",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "offsetY": -5,
+      "wallPlane": {
+        "origin": [
+          31,
+          3
+        ],
+        "horizontal": [
+          31,
+          10
+        ],
+        "vertical": [
+          -25,
+          16
+        ]
+      }
+    },
+    "frame": {
+      "id": "seat-priority-south-base-0",
+      "pivotX": 33,
+      "pivotY": 44,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        755,
+        770,
+        66,
+        44
+      ],
+      "sourceAnchor": [
+        33,
+        44
+      ],
+      "x": 1328,
+      "y": 581,
+      "width": 66,
+      "height": 44
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "seat-priority-south-back",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "back",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-priority-south-back-0"
+      ],
+      "variant": "priority",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "offsetY": -12,
+      "wallPlane": {
+        "origin": [
+          6,
+          5
+        ],
+        "horizontal": [
+          46,
+          12
+        ],
+        "vertical": [
+          0,
+          42
+        ]
+      }
+    },
+    "frame": {
+      "id": "seat-priority-south-back-0",
+      "pivotX": 29,
+      "pivotY": 65,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        747,
+        883,
+        58,
+        65
+      ],
+      "sourceAnchor": [
+        29,
+        65
+      ],
+      "x": 1395,
+      "y": 581,
+      "width": 58,
+      "height": 65
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "seat-priority-south-under",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "under",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-priority-south-under-0"
+      ],
+      "variant": "priority",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "wallPlane": {
+        "origin": [
+          9,
+          26
+        ],
+        "horizontal": [
+          35,
+          2
+        ],
+        "vertical": [
+          0,
+          -23
+        ]
+      }
+    },
+    "frame": {
+      "id": "seat-priority-south-under-0",
+      "pivotX": 29,
+      "pivotY": 38,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        747,
+        953,
+        58,
+        38
+      ],
+      "sourceAnchor": [
+        29,
+        38
+      ],
+      "x": 1454,
+      "y": 581,
+      "width": 58,
+      "height": 38
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "seat-standard-north-base-span2",
+      "kind": "seat",
+      "direction": "north",
+      "motion": "base",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-standard-north-base-span2-0"
+      ],
+      "variant": "standard",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "offsetY": -5,
+      "wallPlane": {
+        "origin": [
+          25,
+          3
+        ],
+        "horizontal": [
+          62,
+          14
+        ],
+        "vertical": [
+          -22,
+          16
+        ]
+      },
+      "seatSpan": 2
+    },
+    "frame": {
+      "id": "seat-standard-north-base-span2-0",
+      "pivotX": 46,
+      "pivotY": 46,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        105,
+        769,
+        92,
+        46
+      ],
+      "sourceAnchor": [
+        46,
+        46
+      ],
+      "x": 1513,
+      "y": 581,
+      "width": 92,
+      "height": 46
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "seat-standard-north-back-span2",
+      "kind": "seat",
+      "direction": "north",
+      "motion": "back",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-standard-north-back-span2-0"
+      ],
+      "variant": "standard",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "offsetY": -12,
+      "wallPlane": {
+        "origin": [
+          9,
+          7
+        ],
+        "horizontal": [
+          67,
+          13
+        ],
+        "vertical": [
+          0,
+          37
+        ]
+      },
+      "seatSpan": 2
+    },
+    "frame": {
+      "id": "seat-standard-north-back-span2-0",
+      "pivotX": 44,
+      "pivotY": 68,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        101,
+        815,
+        88,
+        68
+      ],
+      "sourceAnchor": [
+        44,
+        68
+      ],
+      "x": 1606,
+      "y": 581,
+      "width": 88,
+      "height": 68
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "seat-standard-north-under-span2",
+      "kind": "seat",
+      "direction": "north",
+      "motion": "under",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-standard-north-under-span2-0"
+      ],
+      "variant": "standard",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "wallPlane": {
+        "origin": [
+          11,
+          30
+        ],
+        "horizontal": [
+          80,
+          7
+        ],
+        "vertical": [
+          0,
+          -29
+        ]
+      },
+      "seatSpan": 2
+    },
+    "frame": {
+      "id": "seat-standard-north-under-span2-0",
+      "pivotX": 51,
+      "pivotY": 45,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        96,
+        951,
+        102,
+        45
+      ],
+      "sourceAnchor": [
+        51,
+        45
+      ],
+      "x": 1695,
+      "y": 581,
+      "width": 102,
+      "height": 45
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "seat-standard-south-base-span2",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "base",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-standard-south-base-span2-0"
+      ],
+      "variant": "standard",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "offsetY": -5,
+      "wallPlane": {
+        "origin": [
+          25,
+          3
+        ],
+        "horizontal": [
+          62,
+          14
+        ],
+        "vertical": [
+          -22,
+          16
+        ]
+      },
+      "seatSpan": 2
+    },
+    "frame": {
+      "id": "seat-standard-south-base-span2-0",
+      "pivotX": 46,
+      "pivotY": 46,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        105,
+        769,
+        92,
+        46
+      ],
+      "sourceAnchor": [
+        46,
+        46
+      ],
+      "x": 1798,
+      "y": 581,
+      "width": 92,
+      "height": 46
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "seat-standard-south-back-span2",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "back",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-standard-south-back-span2-0"
+      ],
+      "variant": "standard",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "offsetY": -12,
+      "wallPlane": {
+        "origin": [
+          8,
+          2
+        ],
+        "horizontal": [
+          70,
+          12
+        ],
+        "vertical": [
+          0,
+          49
+        ]
+      },
+      "seatSpan": 2
+    },
+    "frame": {
+      "id": "seat-standard-south-back-span2-0",
+      "pivotX": 45,
+      "pivotY": 72,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        96,
+        879,
+        91,
+        72
+      ],
+      "sourceAnchor": [
+        45,
+        72
+      ],
+      "x": 1891,
+      "y": 581,
+      "width": 91,
+      "height": 72
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "seat-standard-south-under-span2",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "under",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-standard-south-under-span2-0"
+      ],
+      "variant": "standard",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "wallPlane": {
+        "origin": [
+          11,
+          30
+        ],
+        "horizontal": [
+          80,
+          7
+        ],
+        "vertical": [
+          0,
+          -29
+        ]
+      },
+      "seatSpan": 2
+    },
+    "frame": {
+      "id": "seat-standard-south-under-span2-0",
+      "pivotX": 51,
+      "pivotY": 45,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        96,
+        951,
+        102,
+        45
+      ],
+      "sourceAnchor": [
+        51,
+        45
+      ],
+      "x": 0,
+      "y": 695,
+      "width": 102,
+      "height": 45
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "seat-standard-north-base-span5",
+      "kind": "seat",
+      "direction": "north",
+      "motion": "base",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-standard-north-base-span5-0"
+      ],
+      "variant": "standard",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "offsetY": -5,
+      "wallPlane": {
+        "origin": [
+          33,
+          3
+        ],
+        "horizontal": [
+          175,
+          26
+        ],
+        "vertical": [
+          -31,
+          14
+        ]
+      },
+      "seatSpan": 5
+    },
+    "frame": {
+      "id": "seat-standard-north-base-span5-0",
+      "pivotX": 107,
+      "pivotY": 61,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        491,
+        765,
+        214,
+        61
+      ],
+      "sourceAnchor": [
+        107,
+        61
+      ],
+      "x": 103,
+      "y": 695,
+      "width": 214,
+      "height": 61
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "seat-standard-north-back-span5",
+      "kind": "seat",
+      "direction": "north",
+      "motion": "back",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-standard-north-back-span5-0"
+      ],
+      "variant": "standard",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "offsetY": -12,
+      "wallPlane": {
+        "origin": [
+          9,
+          9
+        ],
+        "horizontal": [
+          165,
+          24
+        ],
+        "vertical": [
+          0,
+          35
+        ]
+      },
+      "seatSpan": 5
+    },
+    "frame": {
+      "id": "seat-standard-north-back-span5-0",
+      "pivotX": 94,
+      "pivotY": 87,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        514,
+        812,
+        188,
+        87
+      ],
+      "sourceAnchor": [
+        94,
+        87
+      ],
+      "x": 318,
+      "y": 695,
+      "width": 188,
+      "height": 87
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "seat-standard-north-under-span5",
+      "kind": "seat",
+      "direction": "north",
+      "motion": "under",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-standard-north-under-span5-0"
+      ],
+      "variant": "standard",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "wallPlane": {
+        "origin": [
+          11,
+          35
+        ],
+        "horizontal": [
+          173,
+          13
+        ],
+        "vertical": [
+          0,
+          -30
+        ]
+      },
+      "seatSpan": 5
+    },
+    "frame": {
+      "id": "seat-standard-north-under-span5-0",
+      "pivotX": 100,
+      "pivotY": 55,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        504,
+        948,
+        200,
+        55
+      ],
+      "sourceAnchor": [
+        100,
+        55
+      ],
+      "x": 507,
+      "y": 695,
+      "width": 200,
+      "height": 55
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "seat-standard-south-base-span5",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "base",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-standard-south-base-span5-0"
+      ],
+      "variant": "standard",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "offsetY": -5,
+      "wallPlane": {
+        "origin": [
+          33,
+          3
+        ],
+        "horizontal": [
+          175,
+          26
+        ],
+        "vertical": [
+          -31,
+          14
+        ]
+      },
+      "seatSpan": 5
+    },
+    "frame": {
+      "id": "seat-standard-south-base-span5-0",
+      "pivotX": 107,
+      "pivotY": 61,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        491,
+        765,
+        214,
+        61
+      ],
+      "sourceAnchor": [
+        107,
+        61
+      ],
+      "x": 708,
+      "y": 695,
+      "width": 214,
+      "height": 61
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "seat-standard-south-back-span5",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "back",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-standard-south-back-span5-0"
+      ],
+      "variant": "standard",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "offsetY": -12,
+      "wallPlane": {
+        "origin": [
+          9,
+          0
+        ],
+        "horizontal": [
+          181,
+          21
+        ],
+        "vertical": [
+          0,
+          50
+        ]
+      },
+      "seatSpan": 5
+    },
+    "frame": {
+      "id": "seat-standard-south-back-span5-0",
+      "pivotX": 101,
+      "pivotY": 78,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        502,
+        878,
+        203,
+        78
+      ],
+      "sourceAnchor": [
+        101,
+        78
+      ],
+      "x": 923,
+      "y": 695,
+      "width": 203,
+      "height": 78
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "seat-standard-south-under-span5",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "under",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-standard-south-under-span5-0"
+      ],
+      "variant": "standard",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "wallPlane": {
+        "origin": [
+          11,
+          35
+        ],
+        "horizontal": [
+          173,
+          13
+        ],
+        "vertical": [
+          0,
+          -30
+        ]
+      },
+      "seatSpan": 5
+    },
+    "frame": {
+      "id": "seat-standard-south-under-span5-0",
+      "pivotX": 100,
+      "pivotY": 55,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        504,
+        948,
+        200,
+        55
+      ],
+      "sourceAnchor": [
+        100,
+        55
+      ],
+      "x": 1127,
+      "y": 695,
+      "width": 200,
+      "height": 55
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "seat-priority-north-base-span2",
+      "kind": "seat",
+      "direction": "north",
+      "motion": "base",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-priority-north-base-span2-0"
+      ],
+      "variant": "priority",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "offsetY": -5,
+      "wallPlane": {
+        "origin": [
+          30,
+          3
+        ],
+        "horizontal": [
+          61,
+          12
+        ],
+        "vertical": [
+          -26,
+          18
+        ]
+      },
+      "seatSpan": 2
+    },
+    "frame": {
+      "id": "seat-priority-north-base-span2-0",
+      "pivotX": 47,
+      "pivotY": 48,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        831,
+        766,
+        94,
+        48
+      ],
+      "sourceAnchor": [
+        47,
+        48
+      ],
+      "x": 1328,
+      "y": 695,
+      "width": 94,
+      "height": 48
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "seat-priority-north-back-span2",
+      "kind": "seat",
+      "direction": "north",
+      "motion": "back",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-priority-north-back-span2-0"
+      ],
+      "variant": "priority",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "offsetY": -12,
+      "wallPlane": {
+        "origin": [
+          11,
+          9
+        ],
+        "horizontal": [
+          67,
+          12
+        ],
+        "vertical": [
+          0,
+          35
+        ]
+      },
+      "seatSpan": 2
+    },
+    "frame": {
+      "id": "seat-priority-north-back-span2-0",
+      "pivotX": 45,
+      "pivotY": 70,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        828,
+        814,
+        91,
+        70
+      ],
+      "sourceAnchor": [
+        45,
+        70
+      ],
+      "x": 1423,
+      "y": 695,
+      "width": 91,
+      "height": 70
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "seat-priority-north-under-span2",
+      "kind": "seat",
+      "direction": "north",
+      "motion": "under",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-priority-north-under-span2-0"
+      ],
+      "variant": "priority",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "wallPlane": {
+        "origin": [
+          12,
+          30
+        ],
+        "horizontal": [
+          78,
+          7
+        ],
+        "vertical": [
+          0,
+          -28
+        ]
+      },
+      "seatSpan": 2
+    },
+    "frame": {
+      "id": "seat-priority-north-under-span2-0",
+      "pivotX": 52,
+      "pivotY": 48,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        817,
+        950,
+        104,
+        48
+      ],
+      "sourceAnchor": [
+        52,
+        48
+      ],
+      "x": 1515,
+      "y": 695,
+      "width": 104,
+      "height": 48
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "seat-priority-south-base-span2",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "base",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-priority-south-base-span2-0"
+      ],
+      "variant": "priority",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "offsetY": -5,
+      "wallPlane": {
+        "origin": [
+          30,
+          3
+        ],
+        "horizontal": [
+          61,
+          12
+        ],
+        "vertical": [
+          -26,
+          18
+        ]
+      },
+      "seatSpan": 2
+    },
+    "frame": {
+      "id": "seat-priority-south-base-span2-0",
+      "pivotX": 47,
+      "pivotY": 48,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        831,
+        766,
+        94,
+        48
+      ],
+      "sourceAnchor": [
+        47,
+        48
+      ],
+      "x": 1620,
+      "y": 695,
+      "width": 94,
+      "height": 48
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "seat-priority-south-back-span2",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "back",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-priority-south-back-span2-0"
+      ],
+      "variant": "priority",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "offsetY": -12,
+      "wallPlane": {
+        "origin": [
+          10,
+          4
+        ],
+        "horizontal": [
+          72,
+          12
+        ],
+        "vertical": [
+          0,
+          48
+        ]
+      },
+      "seatSpan": 2
+    },
+    "frame": {
+      "id": "seat-priority-south-back-span2-0",
+      "pivotX": 48,
+      "pivotY": 76,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        821,
+        877,
+        96,
+        76
+      ],
+      "sourceAnchor": [
+        48,
+        76
+      ],
+      "x": 1715,
+      "y": 695,
+      "width": 96,
+      "height": 76
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "seat-priority-south-under-span2",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "under",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-priority-south-under-span2-0"
+      ],
+      "variant": "priority",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "wallPlane": {
+        "origin": [
+          12,
+          30
+        ],
+        "horizontal": [
+          78,
+          7
+        ],
+        "vertical": [
+          0,
+          -28
+        ]
+      },
+      "seatSpan": 2
+    },
+    "frame": {
+      "id": "seat-priority-south-under-span2-0",
+      "pivotX": 52,
+      "pivotY": 48,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        817,
+        950,
+        104,
+        48
+      ],
+      "sourceAnchor": [
+        52,
+        48
+      ],
+      "x": 1812,
+      "y": 695,
+      "width": 104,
+      "height": 48
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "seat-priority-north-base-span5",
+      "kind": "seat",
+      "direction": "north",
+      "motion": "base",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-priority-north-base-span5-0"
+      ],
+      "variant": "priority",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "offsetY": -5,
+      "wallPlane": {
+        "origin": [
+          32,
+          4
+        ],
+        "horizontal": [
+          180,
+          26
+        ],
+        "vertical": [
+          -29,
+          15
+        ]
+      },
+      "seatSpan": 5
+    },
+    "frame": {
+      "id": "seat-priority-north-base-span5-0",
+      "pivotX": 109,
+      "pivotY": 64,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        1208,
+        764,
+        218,
+        64
+      ],
+      "sourceAnchor": [
+        109,
+        64
+      ],
+      "x": 0,
+      "y": 783,
+      "width": 218,
+      "height": 64
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "seat-priority-north-back-span5",
+      "kind": "seat",
+      "direction": "north",
+      "motion": "back",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-priority-north-back-span5-0"
+      ],
+      "variant": "priority",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "offsetY": -12,
+      "wallPlane": {
+        "origin": [
+          17,
+          13
+        ],
+        "horizontal": [
+          162,
+          23
+        ],
+        "vertical": [
+          0,
+          33
+        ]
+      },
+      "seatSpan": 5
+    },
+    "frame": {
+      "id": "seat-priority-north-back-span5-0",
+      "pivotX": 97,
+      "pivotY": 91,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        1231,
+        811,
+        195,
+        91
+      ],
+      "sourceAnchor": [
+        97,
+        91
+      ],
+      "x": 219,
+      "y": 783,
+      "width": 195,
+      "height": 91
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "seat-priority-north-under-span5",
+      "kind": "seat",
+      "direction": "north",
+      "motion": "under",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-priority-north-under-span5-0"
+      ],
+      "variant": "priority",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "wallPlane": {
+        "origin": [
+          37,
+          35
+        ],
+        "horizontal": [
+          171,
+          13
+        ],
+        "vertical": [
+          0,
+          -28
+        ]
+      },
+      "seatSpan": 5
+    },
+    "frame": {
+      "id": "seat-priority-north-under-span5-0",
+      "pivotX": 112,
+      "pivotY": 55,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        1204,
+        946,
+        224,
+        55
+      ],
+      "sourceAnchor": [
+        112,
+        55
+      ],
+      "x": 415,
+      "y": 783,
+      "width": 224,
+      "height": 55
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "seat-priority-south-base-span5",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "base",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-priority-south-base-span5-0"
+      ],
+      "variant": "priority",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "offsetY": -5,
+      "wallPlane": {
+        "origin": [
+          32,
+          4
+        ],
+        "horizontal": [
+          180,
+          26
+        ],
+        "vertical": [
+          -29,
+          15
+        ]
+      },
+      "seatSpan": 5
+    },
+    "frame": {
+      "id": "seat-priority-south-base-span5-0",
+      "pivotX": 109,
+      "pivotY": 64,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        1208,
+        764,
+        218,
+        64
+      ],
+      "sourceAnchor": [
+        109,
+        64
+      ],
+      "x": 640,
+      "y": 783,
+      "width": 218,
+      "height": 64
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "seat-priority-south-back-span5",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "back",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-priority-south-back-span5-0"
+      ],
+      "variant": "priority",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "offsetY": -12,
+      "wallPlane": {
+        "origin": [
+          36,
+          5
+        ],
+        "horizontal": [
+          178,
+          21
+        ],
+        "vertical": [
+          0,
+          49
+        ]
+      },
+      "seatSpan": 5
+    },
+    "frame": {
+      "id": "seat-priority-south-back-span5-0",
+      "pivotX": 112,
+      "pivotY": 86,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        1205,
+        875,
+        225,
+        86
+      ],
+      "sourceAnchor": [
+        112,
+        86
+      ],
+      "x": 859,
+      "y": 783,
+      "width": 225,
+      "height": 86
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "seat-priority-south-under-span5",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "under",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-priority-south-under-span5-0"
+      ],
+      "variant": "priority",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "wallPlane": {
+        "origin": [
+          37,
+          35
+        ],
+        "horizontal": [
+          171,
+          13
+        ],
+        "vertical": [
+          0,
+          -28
+        ]
+      },
+      "seatSpan": 5
+    },
+    "frame": {
+      "id": "seat-priority-south-under-span5-0",
+      "pivotX": 112,
+      "pivotY": 55,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        1204,
+        946,
+        224,
+        55
+      ],
+      "sourceAnchor": [
+        112,
+        55
+      ],
+      "x": 1085,
+      "y": 783,
+      "width": 224,
+      "height": 55
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "seat-standard-south-end-left",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "end-left",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-standard-south-end-left-0"
+      ],
+      "variant": "standard",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "wallPlane": {
+        "origin": [
+          7,
+          64
+        ],
+        "horizontal": [
+          39,
+          17
+        ],
+        "vertical": [
+          0,
+          -57
+        ]
+      }
+    },
+    "frame": {
+      "id": "seat-standard-south-end-left-0",
+      "pivotX": 29,
+      "pivotY": 86,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        26,
+        1000,
+        59,
+        86
+      ],
+      "sourceAnchor": [
+        29,
+        86
+      ],
+      "x": 1310,
+      "y": 783,
+      "width": 59,
+      "height": 86
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "seat-standard-south-end-right",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "end-right",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-standard-south-end-right-0"
+      ],
+      "variant": "standard",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "wallPlane": {
+        "origin": [
+          7,
+          64
+        ],
+        "horizontal": [
+          29,
+          17
+        ],
+        "vertical": [
+          2,
+          -57
+        ]
+      }
+    },
+    "frame": {
+      "id": "seat-standard-south-end-right-0",
+      "pivotX": 26,
+      "pivotY": 86,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        97,
+        1000,
+        53,
+        86
+      ],
+      "sourceAnchor": [
+        26,
+        86
+      ],
+      "x": 1370,
+      "y": 783,
+      "width": 53,
+      "height": 86
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "seat-priority-south-end-left",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "end-left",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-priority-south-end-left-0"
+      ],
+      "variant": "priority",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "wallPlane": {
+        "origin": [
+          7,
+          64
+        ],
+        "horizontal": [
+          39,
+          17
+        ],
+        "vertical": [
+          0,
+          -57
+        ]
+      }
+    },
+    "frame": {
+      "id": "seat-priority-south-end-left-0",
+      "pivotX": 29,
+      "pivotY": 86,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        26,
+        1000,
+        59,
+        86
+      ],
+      "sourceAnchor": [
+        29,
+        86
+      ],
+      "x": 1424,
+      "y": 783,
+      "width": 59,
+      "height": 86
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "seat-priority-south-end-right",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "end-right",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-priority-south-end-right-0"
+      ],
+      "variant": "priority",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "wallPlane": {
+        "origin": [
+          7,
+          64
+        ],
+        "horizontal": [
+          29,
+          17
+        ],
+        "vertical": [
+          2,
+          -57
+        ]
+      }
+    },
+    "frame": {
+      "id": "seat-priority-south-end-right-0",
+      "pivotX": 26,
+      "pivotY": 86,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        97,
+        1000,
+        53,
+        86
+      ],
+      "sourceAnchor": [
+        26,
+        86
+      ],
+      "x": 1484,
+      "y": 783,
+      "width": 53,
+      "height": 86
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "luggage-backpack-east",
+      "kind": "luggage",
+      "direction": "east",
+      "motion": "idle",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "luggage-backpack-east-0"
+      ],
+      "variant": "backpack",
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "renderScale": 0.5
+    },
+    "frame": {
+      "id": "luggage-backpack-east-0",
+      "pivotX": 41,
+      "pivotY": 100,
+      "duration": 160,
+      "source": "supplement7",
+      "sourceRect": [
+        38,
+        57,
+        82,
+        100
+      ],
+      "sourceAnchor": [
+        41,
+        100
+      ],
+      "x": 1538,
+      "y": 783,
+      "width": 82,
+      "height": 100
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "luggage-backpack-west",
+      "kind": "luggage",
+      "direction": "west",
+      "motion": "idle",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "luggage-backpack-west-0"
+      ],
+      "variant": "backpack",
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "renderScale": 0.5
+    },
+    "frame": {
+      "id": "luggage-backpack-west-0",
+      "pivotX": 41,
+      "pivotY": 100,
+      "duration": 160,
+      "source": "supplement7",
+      "sourceRect": [
+        144,
+        57,
+        82,
+        100
+      ],
+      "sourceAnchor": [
+        41,
+        100
+      ],
+      "x": 1621,
+      "y": 783,
+      "width": 82,
+      "height": 100
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "luggage-backpack-north",
+      "kind": "luggage",
+      "direction": "north",
+      "motion": "idle",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "luggage-backpack-north-0"
+      ],
+      "variant": "backpack",
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "renderScale": 0.5
+    },
+    "frame": {
+      "id": "luggage-backpack-north-0",
+      "pivotX": 41,
+      "pivotY": 100,
+      "duration": 160,
+      "source": "supplement7",
+      "sourceRect": [
+        252,
+        57,
+        82,
+        100
+      ],
+      "sourceAnchor": [
+        41,
+        100
+      ],
+      "x": 1704,
+      "y": 783,
+      "width": 82,
+      "height": 100
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "luggage-backpack-south",
+      "kind": "luggage",
+      "direction": "south",
+      "motion": "idle",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "luggage-backpack-south-0"
+      ],
+      "variant": "backpack",
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "renderScale": 0.5
+    },
+    "frame": {
+      "id": "luggage-backpack-south-0",
+      "pivotX": 41,
+      "pivotY": 100,
+      "duration": 160,
+      "source": "supplement7",
+      "sourceRect": [
+        354,
+        57,
+        82,
+        100
+      ],
+      "sourceAnchor": [
+        41,
+        100
+      ],
+      "x": 1787,
+      "y": 783,
+      "width": 82,
+      "height": 100
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "luggage-briefcase-east",
+      "kind": "luggage",
+      "direction": "east",
+      "motion": "idle",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "luggage-briefcase-east-0"
+      ],
+      "variant": "briefcase",
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "renderScale": 0.5
+    },
+    "frame": {
+      "id": "luggage-briefcase-east-0",
+      "pivotX": 38,
+      "pivotY": 82,
+      "duration": 160,
+      "source": "supplement7",
+      "sourceRect": [
+        1010,
+        72,
+        77,
+        82
+      ],
+      "sourceAnchor": [
+        38,
+        82
+      ],
+      "x": 1870,
+      "y": 783,
+      "width": 77,
+      "height": 82
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "luggage-briefcase-west",
+      "kind": "luggage",
+      "direction": "west",
+      "motion": "idle",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "luggage-briefcase-west-0"
+      ],
+      "variant": "briefcase",
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "renderScale": 0.5
+    },
+    "frame": {
+      "id": "luggage-briefcase-west-0",
+      "pivotX": 38,
+      "pivotY": 82,
+      "duration": 160,
+      "source": "supplement7",
+      "sourceRect": [
+        1115,
+        72,
+        77,
+        82
+      ],
+      "sourceAnchor": [
+        38,
+        82
+      ],
+      "x": 1948,
+      "y": 783,
+      "width": 77,
+      "height": 82
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "luggage-briefcase-north",
+      "kind": "luggage",
+      "direction": "north",
+      "motion": "idle",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "luggage-briefcase-north-0"
+      ],
+      "variant": "briefcase",
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "renderScale": 0.5
+    },
+    "frame": {
+      "id": "luggage-briefcase-north-0",
+      "pivotX": 38,
+      "pivotY": 82,
+      "duration": 160,
+      "source": "supplement7",
+      "sourceRect": [
+        1231,
+        72,
+        77,
+        82
+      ],
+      "sourceAnchor": [
+        38,
+        82
+      ],
+      "x": 0,
+      "y": 884,
+      "width": 77,
+      "height": 82
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "luggage-briefcase-south",
+      "kind": "luggage",
+      "direction": "south",
+      "motion": "idle",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "luggage-briefcase-south-0"
+      ],
+      "variant": "briefcase",
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "renderScale": 0.5
+    },
+    "frame": {
+      "id": "luggage-briefcase-south-0",
+      "pivotX": 38,
+      "pivotY": 82,
+      "duration": 160,
+      "source": "supplement7",
+      "sourceRect": [
+        1326,
+        72,
+        77,
+        82
+      ],
+      "sourceAnchor": [
+        38,
+        82
+      ],
+      "x": 78,
+      "y": 884,
+      "width": 77,
+      "height": 82
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "luggage-tote-east",
+      "kind": "luggage",
+      "direction": "east",
+      "motion": "idle",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "luggage-tote-east-0"
+      ],
+      "variant": "tote",
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "renderScale": 0.5
+    },
+    "frame": {
+      "id": "luggage-tote-east-0",
+      "pivotX": 32,
+      "pivotY": 98,
+      "duration": 160,
+      "source": "supplement7",
+      "sourceRect": [
+        29,
+        207,
+        65,
+        98
+      ],
+      "sourceAnchor": [
+        32,
+        98
+      ],
+      "x": 156,
+      "y": 884,
+      "width": 65,
+      "height": 98
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "luggage-tote-west",
+      "kind": "luggage",
+      "direction": "west",
+      "motion": "idle",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "luggage-tote-west-0"
+      ],
+      "variant": "tote",
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "renderScale": 0.5
+    },
+    "frame": {
+      "id": "luggage-tote-west-0",
+      "pivotX": 32,
+      "pivotY": 98,
+      "duration": 160,
+      "source": "supplement7",
+      "sourceRect": [
+        119,
+        207,
+        65,
+        98
+      ],
+      "sourceAnchor": [
+        32,
+        98
+      ],
+      "x": 222,
+      "y": 884,
+      "width": 65,
+      "height": 98
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "luggage-tote-north",
+      "kind": "luggage",
+      "direction": "north",
+      "motion": "idle",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "luggage-tote-north-0"
+      ],
+      "variant": "tote",
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "renderScale": 0.5
+    },
+    "frame": {
+      "id": "luggage-tote-north-0",
+      "pivotX": 32,
+      "pivotY": 98,
+      "duration": 160,
+      "source": "supplement7",
+      "sourceRect": [
+        195,
+        207,
+        65,
+        98
+      ],
+      "sourceAnchor": [
+        32,
+        98
+      ],
+      "x": 288,
+      "y": 884,
+      "width": 65,
+      "height": 98
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "luggage-tote-south",
+      "kind": "luggage",
+      "direction": "south",
+      "motion": "idle",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "luggage-tote-south-0"
+      ],
+      "variant": "tote",
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "renderScale": 0.5
+    },
+    "frame": {
+      "id": "luggage-tote-south-0",
+      "pivotX": 32,
+      "pivotY": 98,
+      "duration": 160,
+      "source": "supplement7",
+      "sourceRect": [
+        267,
+        207,
+        65,
+        98
+      ],
+      "sourceAnchor": [
+        32,
+        98
+      ],
+      "x": 354,
+      "y": 884,
+      "width": 65,
+      "height": 98
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "luggage-suitcase-east",
+      "kind": "luggage",
+      "direction": "east",
+      "motion": "idle",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "luggage-suitcase-east-0"
+      ],
+      "variant": "suitcase",
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "renderScale": 0.5
+    },
+    "frame": {
+      "id": "luggage-suitcase-east-0",
+      "pivotX": 32,
+      "pivotY": 127,
+      "duration": 160,
+      "source": "supplement7",
+      "sourceRect": [
+        31,
+        343,
+        65,
+        127
+      ],
+      "sourceAnchor": [
+        32,
+        127
+      ],
+      "x": 420,
+      "y": 884,
+      "width": 65,
+      "height": 127
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "luggage-suitcase-west",
+      "kind": "luggage",
+      "direction": "west",
+      "motion": "idle",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "luggage-suitcase-west-0"
+      ],
+      "variant": "suitcase",
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "renderScale": 0.5
+    },
+    "frame": {
+      "id": "luggage-suitcase-west-0",
+      "pivotX": 32,
+      "pivotY": 127,
+      "duration": 160,
+      "source": "supplement7",
+      "sourceRect": [
+        116,
+        343,
+        65,
+        127
+      ],
+      "sourceAnchor": [
+        32,
+        127
+      ],
+      "x": 486,
+      "y": 884,
+      "width": 65,
+      "height": 127
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "luggage-suitcase-north",
+      "kind": "luggage",
+      "direction": "north",
+      "motion": "idle",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "luggage-suitcase-north-0"
+      ],
+      "variant": "suitcase",
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "renderScale": 0.5
+    },
+    "frame": {
+      "id": "luggage-suitcase-north-0",
+      "pivotX": 32,
+      "pivotY": 127,
+      "duration": 160,
+      "source": "supplement7",
+      "sourceRect": [
+        202,
+        343,
+        65,
+        127
+      ],
+      "sourceAnchor": [
+        32,
+        127
+      ],
+      "x": 552,
+      "y": 884,
+      "width": 65,
+      "height": 127
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  },
+  {
+    "clip": {
+      "id": "luggage-suitcase-south",
+      "kind": "luggage",
+      "direction": "south",
+      "motion": "idle",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "luggage-suitcase-south-0"
+      ],
+      "variant": "suitcase",
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "renderScale": 0.5
+    },
+    "frame": {
+      "id": "luggage-suitcase-south-0",
+      "pivotX": 32,
+      "pivotY": 127,
+      "duration": 160,
+      "source": "supplement7",
+      "sourceRect": [
+        282,
+        343,
+        65,
+        127
+      ],
+      "sourceAnchor": [
+        32,
+        127
+      ],
+      "x": 618,
+      "y": 884,
+      "width": 65,
+      "height": 127
+    },
+    "status": "registered-measured-cutout",
+    "attachments": "not measured; no bagless-body or luggage-state coverage claimed"
+  }
+]

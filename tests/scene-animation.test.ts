@@ -14,7 +14,7 @@ test('visual poses quantize four model directions without changing the world and
     assert.equal(pose.seated, 1); assert.equal(pose.transitioning, false);
     assert.equal(pose.direction, person.z > 0 ? 'north' : 'south');
   }
-  const person = structuredClone(world.passengers[0]); person.state = 'standing'; person.activity = 'idle';
+  const person = structuredClone(world.passengers[0]); person.id += '-standing'; person.state = 'standing'; person.activity = 'idle';
   for (const [facing, direction] of [[0, 'south'], [Math.PI / 2, 'east'], [Math.PI, 'north'], [-Math.PI / 2, 'west']] as const) {
     person.facing = facing;
     assert.equal(animation.update(person, false, 0, false, false).direction, direction);
@@ -113,4 +113,99 @@ test('visual playback rate advances authored motion time without consuming world
   }
   assert.ok(Math.abs(fast.get(person.id)!.seconds - normal.get(person.id)!.seconds * 4) < 1e-8);
   assert.equal(serializeWorld(world), saved);
+});
+
+test('measured native wall aperture maps to the fixed wall plane at waist height for end and middle bays', async () => {
+  const { surfaceTransform } = await import('../src/scene-animation.ts');
+  const project = (x: number, z: number, h: number) => [Math.round((x + z) * 30), Math.round((x - z) * 13 - h * 27)] as [number, number];
+  const source = { origin: [18, 18], horizontal: [67, 26], vertical: [0, 51] } as const;
+  for (const [centre, half] of [[-11.3, .5], [0, 1.9], [11.3, .5]]) {
+    const top = project(centre - half, 1.89, 2.58), right = project(centre + half, 1.89, 2.58), bottom = project(centre - half, 1.89, 1.18);
+    const matrix = surfaceTransform({ origin: [...source.origin], horizontal: [...source.horizontal], vertical: [...source.vertical] }, {
+      origin: top, horizontal: [right[0] - top[0], right[1] - top[1]], vertical: [bottom[0] - top[0], bottom[1] - top[1]],
+    });
+    const map = (x: number, y: number) => [matrix[0] * x + matrix[2] * y + matrix[4], matrix[1] * x + matrix[3] * y + matrix[5]];
+    for (const [point, expected] of [[map(18, 18), top], [map(85, 44), right], [map(18, 69), bottom], [map(85, 95), project(centre + half, 1.89, 1.18)]]) {
+      assert.ok(point.every((n, index) => Math.abs(n - expected[index]) < 1e-8));
+    }
+  }
+});
+
+test('surface metadata rejects degenerate or nonfinite measured bases', () => {
+  for (const plane of [
+    { origin: [0, 0], horizontal: [1, 1], vertical: [2, 2] },
+    { origin: [NaN, 0], horizontal: [1, 0], vertical: [0, 1] },
+    { origin: [0, 0], horizontal: [1], vertical: [0, 1] },
+  ]) {
+    const invalid = metadata(); Object.assign(invalid.animations[0], { wallPlane: plane });
+    assert.equal(parseSceneAtlas(invalid), null);
+  }
+  const valid = metadata(); Object.assign(valid.animations[0], { wallPlane: { origin: [0, 0], horizontal: [1, .4], vertical: [0, 1] } });
+  assert.ok(parseSceneAtlas(valid));
+});
+
+
+test('rising retains the seated aisle direction until the torso clears the bench', () => {
+  const person = structuredClone(createWorld('rising-direction').passengers[0]);
+  person.state = 'seated'; person.z = -1.44;
+  const animation = new SceneAnimation();
+  assert.equal(animation.update(person, false, 0, false, false).direction, 'south');
+  person.state = 'standing'; person.facing = Math.PI / 2;
+  assert.equal(animation.update(person, false, .1, false, false).direction, 'south');
+  assert.equal(animation.update(person, false, .1, true, false).direction, 'south');
+  assert.equal(animation.update(person, false, .3, false, false).direction, 'east');
+});
+
+test('body clip selection keeps exact source kind/style for missing seated actions and baked luggage', async () => {
+  const { passengerClip } = await import('../src/scene-animation.ts');
+  const { readFile } = await import('node:fs/promises');
+  const atlas = parseSceneAtlas(JSON.parse(await readFile(new URL('../public/art/passengers/atlas.json', import.meta.url), 'utf8')))!;
+  const person = structuredClone(createWorld('identity-clips').passengers[0]);
+  person.kind = '働人'; person.appearance.style = 0; person.state = 'seated'; person.z = -1.44;
+  const pose = new SceneAnimation().update(person, false, 0, false, false);
+  assert.equal(passengerClip(atlas, person, pose, 'body')?.variant, '0');
+  person.appearance.style = 1;
+  assert.equal(passengerClip(atlas, person, pose, 'body'), undefined);
+  const wrongIdentity = structuredClone(atlas.animations.find(clip => clip.id === 'business-seated-idle-south')!);
+  wrongIdentity.kind = 'generic'; wrongIdentity.variant = '1';
+  assert.equal(passengerClip({ ...atlas, animations: [wrongIdentity] }, person, pose, 'body'), undefined);
+  person.state = 'standing'; person.luggage = false; person.bagMode = 'none';
+  const standing = new SceneAnimation().update(person, false, 0, false, false);
+  const own = structuredClone(atlas.animations.find(clip => clip.kind === '働人' && clip.variant === '1' && clip.direction === standing.direction && clip.motion === 'idle')!);
+  own.includesLuggage = true;
+  assert.equal(passengerClip({ ...atlas, animations: [wrongIdentity, own] }, person, standing, 'body'), own);
+  // Source-baked bags are retained and reported, never exchanged for a bagless different person.
+  own.variant = '2';
+  assert.equal(passengerClip({ ...atlas, animations: [own] }, person, standing, 'body'), undefined);
+});
+
+test('render profiles keep one uniform identity scale through seated and standing source clips without rewriting metadata', async () => {
+  const { passengerScale } = await import('../src/scene-animation.ts');
+  const { readFile } = await import('node:fs/promises');
+  const atlas = parseSceneAtlas(JSON.parse(await readFile(new URL('../public/art/passengers/atlas.json', import.meta.url), 'utf8')))!;
+  const before = JSON.stringify(atlas);
+  const scales = new Map<string, number>();
+  for (const clip of atlas.animations.filter(clip => clip.layer === 'body')) {
+    const identity = `${clip.kind}/${clip.variant}`;
+    const scale = passengerScale(atlas, clip);
+    if (scales.has(identity)) assert.equal(scale, scales.get(identity));
+    scales.set(identity, scale);
+  }
+  assert.equal(scales.size, 20);
+  assert.equal(JSON.stringify(atlas), before);
+});
+
+test('bench artwork grouping retains all 38 independent seats and splits door gaps and priority changes', async () => {
+  const { seatRuns } = await import('../src/scene-animation.ts');
+  const world = createWorld('bench-runs');
+  const before = serializeWorld(world);
+  const runs = seatRuns(world.seats);
+  assert.equal(runs.flat().length, 38);
+  assert.equal(new Set(runs.flat().map(seat => seat.id)).size, 38);
+  assert.deepEqual(runs.map(run => run.length), [2, 5, 5, 5, 2, 2, 5, 5, 5, 2]);
+  for (const run of runs) for (let i = 1; i < run.length; i++) {
+    assert.ok(Math.abs(run[i].x - run[i - 1].x - .8) < .01);
+    assert.equal(run[i].z, run[0].z); assert.equal(run[i].priority, run[0].priority);
+  }
+  assert.equal(serializeWorld(world), before);
 });

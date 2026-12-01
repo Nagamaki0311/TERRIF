@@ -1,4 +1,4 @@
-import { SceneAnimation, atlasFrame, parseSceneAtlas, type AtlasClip, type RenderPose, type SceneAtlas } from './scene-animation';
+import { SceneAnimation, atlasFrame, parseSceneAtlas, surfaceTransform, passengerClip, passengerScale, seatRuns, type SurfaceBasis, type AtlasClip, type RenderPose, type SceneAtlas } from './scene-animation';
 import { AISLE_HALF_WIDTH, CAR_LENGTH, CAR_WIDTH, DOORS, type Passenger, type Seat, type Tool, type Vec, type World } from './sim';
 
 type ScreenPoint = { x: number; y: number };
@@ -54,6 +54,8 @@ export class TrainScene {
   private pinchDistance: number | null = null;
   private touches = new Map<number, ScreenPoint>();
   private initialized = false;
+  private viewMode: 'overview' | 'close' | 'custom' = 'close';
+  private pinchCentre: ScreenPoint | null = null;
   private readonly reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   constructor(private readonly canvas: HTMLCanvasElement, options: SceneOptions) {
@@ -77,24 +79,24 @@ export class TrainScene {
   resize(): void {
     const bounds = this.canvas.getBoundingClientRect();
     if (!bounds.width || !bounds.height) return;
-    // One world pixel occupies approximately 1.5 CSS pixels, independently of DPR.
-    this.width = Math.max(240, Math.round(bounds.width / 1.5));
-    this.height = Math.max(180, Math.round(bounds.height / 1.5));
+    // Use device pixels without changing the world projection or sprite proportions.
+    const pixelRatio = Math.min(window.devicePixelRatio || 1, 2);
+    this.width = Math.round(bounds.width * pixelRatio);
+    this.height = Math.round(bounds.height * pixelRatio);
     this.canvas.width = this.width;
     this.canvas.height = this.height;
     this.ctx.imageSmoothingEnabled = false;
-    const mobile = bounds.width < 700;
-    this.baseScale = mobile
-      ? Math.min(this.width / 470, this.height / 340)
-      : Math.min((this.width - 55) / 950, (this.height - 55) / 515);
-    this.baseScale = Math.max(0.32, this.baseScale);
+    this.baseScale = pixelRatio;
     if (!this.initialized) {
-      this.centre = { x: mobile ? -3 : 0, z: 0 };
+      this.viewMode = bounds.width < 900 ? 'close' : 'overview';
+      this.centre = { x: bounds.width < 900 ? -3 : 0, z: 0 };
       this.targetCentre = { ...this.centre };
-      this.zoom = mobile ? 1.8 : 1;
-      this.targetZoom = this.zoom;
+      this.zoom = this.targetZoom = this.viewMode === 'overview' ? this.overviewZoom() : 1.25;
       this.initialized = true;
+    } else if (this.viewMode === 'overview') {
+      this.zoom = this.targetZoom = this.overviewZoom();
     }
+
   }
 
   render(world: World, selectedId: string | null = null, tool: Tool | null = null, playbackRate = 1): void {
@@ -156,9 +158,24 @@ export class TrainScene {
     return { ready: !!this.atlas, reason: this.atlasReason, missingClips: [...this.missingClips] };
   }
 
-  /** Factor based zoom, e.g. 1.2 to zoom in, 1 / 1.2 to zoom out. */
-  zoomBy(factor: number): void {
-    this.targetZoom = clamp(this.targetZoom * factor, 0.35, 3.2);
+  getViewMode(): 'overview' | 'close' | 'custom' { return this.viewMode; }
+
+  private overviewZoom(): number {
+    const bounds = this.canvas.getBoundingClientRect();
+    // Reserve a control strip; the fixed 30/13/27 projection remains untouched.
+    return Math.max(.15, Math.min((bounds.width - 24) / 880, (bounds.height - 76) / 470));
+  }
+
+  /** Factor based zoom around a screen anchor (the viewport centre by default). */
+  zoomBy(factor: number, anchor: ScreenPoint = { x: this.width / 2, y: this.height / 2 }): void {
+    if (!Number.isFinite(factor) || factor <= 0) return;
+    const before = this.unproject(anchor);
+    this.zoom = this.targetZoom = clamp(this.targetZoom * factor, .15, 4);
+    const after = this.unproject(anchor);
+    this.centre.x += before.x - after.x;
+    this.centre.z += before.z - after.z;
+    this.targetCentre = { ...this.centre };
+    this.viewMode = 'custom';
     this.options.onViewChange?.();
   }
 
@@ -167,10 +184,14 @@ export class TrainScene {
   }
 
   resetView(overview = false): void {
-    const mobile = this.canvas.getBoundingClientRect().width < 700;
-    this.targetCentre = { x: mobile && !overview ? -3 : 0, z: 0 };
-    const overviewScale = Math.min((this.width - 30) / 950, (this.height - 40) / 515);
-    this.targetZoom = overview ? clamp(overviewScale / this.baseScale, 0.35, 3.2) : mobile ? 1.8 : 1;
+    this.viewMode = overview ? 'overview' : 'close';
+    // Close observation retains the chosen area; only the explicit overview recentres.
+    if (overview) this.targetCentre = { x: 0, z: 0 };
+    else if (this.selectedId && this.world) {
+      const person = this.world.passengers.find(person => person.id === this.selectedId);
+      if (person) this.focus(person);
+    }
+    this.targetZoom = overview ? this.overviewZoom() : 1.25;
     this.options.onViewChange?.();
   }
 
@@ -213,7 +234,7 @@ export class TrainScene {
 
   private toScreen(x: number, z: number, height = 0): ScreenPoint {
     const point = this.project(x, z, height);
-    const centre = this.project(this.centre.x, this.centre.z);
+    const centre = { x: (this.centre.x + this.centre.z) * UNIT_X, y: (this.centre.x - this.centre.z) * UNIT_Y };
     return {
       x: (point.x - centre.x) * this.scale + this.width / 2,
       y: (point.y - centre.y) * this.scale + this.height / 2 + 18 * this.scale,
@@ -221,7 +242,7 @@ export class TrainScene {
   }
 
   private unproject(screen: ScreenPoint): Vec {
-    const centre = this.project(this.centre.x, this.centre.z);
+    const centre = { x: (this.centre.x + this.centre.z) * UNIT_X, y: (this.centre.x - this.centre.z) * UNIT_Y };
     const x = ((screen.x - this.width / 2) / this.scale + centre.x) / UNIT_X;
     const y = ((screen.y - this.height / 2 - 18 * this.scale) / this.scale + centre.y) / UNIT_Y;
     return { x: (x + y) / 2, z: (x - y) / 2 };
@@ -297,7 +318,7 @@ export class TrainScene {
     // A quiet, stationary background gives the car and its moving inhabitants the focus.
     ctx.fillStyle = '#1b2932';
     for (let y = 0; y < this.height; y += 32) for (let x = (y / 32 % 2) * 16; x < this.width; x += 32) ctx.fillRect(x, y, 1, 1);
-    const centre = this.project(this.centre.x, this.centre.z);
+    const centre = { x: (this.centre.x + this.centre.z) * UNIT_X, y: (this.centre.x - this.centre.z) * UNIT_Y };
     ctx.save();
     ctx.translate(this.width / 2 - centre.x * this.scale, this.height / 2 + (18 - centre.y) * this.scale);
     ctx.scale(this.scale, this.scale);
@@ -305,10 +326,14 @@ export class TrainScene {
     this.drawFarWall(world);
     this.drawEnvironment(world);
     const items: DrawItem[] = [];
-    for (const seat of world.seats) {
-      items.push({ depth: seat.x - seat.z - 0.05, draw: () => this.drawSeat(seat, 'base') });
+    for (const run of seatRuns(world.seats)) for (const seat of run) {
+      items.push({ depth: run[0].x - seat.z - 0.05, draw: () => this.drawSeat(seat, 'base', run) });
       const backZ = Math.sign(seat.z) * (HALF_WIDTH - 0.12);
-      items.push({ depth: seat.x - backZ, draw: () => this.drawSeat(seat, 'back') });
+      items.push({ depth: seat.x - backZ, draw: () => this.drawSeat(seat, 'back', run) });
+      if (seat.z < 0) for (const side of [-1, 1]) {
+        if (!world.seats.some(other => other.z === seat.z && Math.abs(other.x - seat.x - side * .8) < .01))
+          items.push({ depth: seat.x + side * .4 - seat.z + SEAT_HALF_DEPTH, draw: () => this.drawSeatEnd(seat, side) });
+      }
     }
     for (const person of world.passengers) {
       const position = this.positions.get(person.id) ?? person;
@@ -352,10 +377,7 @@ export class TrainScene {
     for (let bay = 0; bay < 5; bay++) {
       const centre = [-11.3, -6, 0, 6, 11.3][bay];
       const halfWidth = bay === 0 || bay === 4 ? 0.5 : 1.9;
-      if (this.equipmentClip('window')) {
-        this.drawAtlasEquipment('window', centre, HALF_WIDTH - .11, .1, world.phase === 'running' ? 'travel' : 'idle');
-        continue;
-      }
+      if (this.drawAtlasWindow(centre, halfWidth, world)) continue;
       const x0 = centre - halfWidth;
       const x1 = centre + halfWidth;
       const pane = [this.project(x0, HALF_WIDTH - 0.1, 1.18), this.project(x1, HALF_WIDTH - 0.1, 1.18), this.project(x1, HALF_WIDTH - 0.1, 2.58), this.project(x0, HALF_WIDTH - 0.1, 2.58)];
@@ -440,14 +462,14 @@ export class TrainScene {
     this.ctx.restore();
   }
 
-  private drawSeat(seat: Seat, part: 'base' | 'back'): void {
+  private drawSeat(seat: Seat, part: 'base' | 'back', run: Seat[]): void {
     const north = seat.z > 0;
     const colors: [string, string, string] = seat.priority ? ['#c59b56', '#936f3d', '#755a36'] : ['#547f95', '#35566e', '#30485d'];
     const x0 = seat.x - 0.36;
     const x1 = seat.x + 0.36;
     const z0 = seat.z - SEAT_HALF_DEPTH;
     const z1 = seat.z + SEAT_HALF_DEPTH;
-    if (this.drawAtlasSeat(seat, part)) return;
+    if (this.drawAtlasSeat(seat, part, run)) return;
     if (part === 'base') {
       this.block(x0 + 0.07, z0 + 0.06, x1 - 0.06, z1 - 0.06, 0, SEAT_TOP - .12, ['#728b8c', '#627777', '#485e64']);
       this.block(x0, z0, x1, z1, SEAT_TOP - .12, SEAT_TOP, colors);
@@ -462,6 +484,18 @@ export class TrainScene {
       const x = seat.x + (seat.x > 0 ? 0.42 : -0.42);
       this.line([this.project(x, z0, SEAT_TOP), this.project(x, z0, 1.75), this.project(x, z1, 1.75), this.project(x, z1, SEAT_TOP)], '#c4cdc5', 2);
     }
+  }
+
+  private drawSeatEnd(seat: Seat, side: number): void {
+    const clip = this.atlas?.animations.find(animation => animation.kind === 'seat' && animation.direction === 'south'
+      && animation.motion === (side < 0 ? 'end-left' : 'end-right') && animation.variant === (seat.priority ? 'priority' : 'standard'));
+    if (!clip?.wallPlane) return;
+    const x = seat.x + side * .4;
+    this.drawAtlasSurface(clip, this.surface([
+      this.project(x, seat.z + SEAT_HALF_DEPTH, 0),
+      this.project(x, seat.z - SEAT_HALF_DEPTH, 0),
+      this.project(x, seat.z + SEAT_HALF_DEPTH, 1.1),
+    ]));
   }
 
   private drawPole(x: number, z: number): void {
@@ -527,6 +561,10 @@ export class TrainScene {
     const front = pose.direction === 'north' || pose.direction === 'east';
     const profile = pose.direction === 'east' || pose.direction === 'west';
     const facingRight = pose.direction === 'east' || pose.direction === 'south';
+    const bodyClip = this.personClip(person, pose, 'body');
+    const builtInLuggage = bodyClip?.includesLuggage === true;
+    const bagBehind = person.bagMode === 'back' ? front : person.bagMode === 'front' && !front;
+    const sourceLuggage = !builtInLuggage && bagBehind && this.drawPassengerLuggage(person, pose);
     const headX = person.activity === 'sleep' ? 2 : Math.round(sway);
     const headY = -40 + seated * 6;
     const shoulderY = -29 + seated * 5;
@@ -634,8 +672,7 @@ export class TrainScene {
       sprite(6, shoulderY + 3 + leg, 3, 11, this.lighten(top, -18)); sprite(6, shoulderY + 13 + leg, 3, 3, skin);
     }
     }
-    const builtInLuggage = this.personClip(person, pose, 'body')?.includesLuggage === true;
-    const atlasEquipment = !builtInLuggage && this.drawAtlasPerson(person, pose, 'equipment');
+    const atlasEquipment = sourceLuggage || !builtInLuggage && (!bagBehind && this.drawPassengerLuggage(person, pose) || this.drawAtlasPerson(person, pose, 'equipment'));
     if (!builtInLuggage && !atlasEquipment && person.luggage && person.bagMode !== 'none' && (front || person.bagMode !== 'front')) {
       const bx = person.bagMode === 'feet' ? 6 : person.bagMode === 'front' ? -2 : front ? 5 : -6;
       const by = person.bagMode === 'feet' ? -8 : shoulderY + 7;
@@ -655,6 +692,28 @@ export class TrainScene {
     ctx.restore();
   }
 
+  private drawPassengerLuggage(person: Passenger, pose: RenderPose): boolean {
+    if (!this.atlas || !person.luggage || person.bagMode === 'none') return false;
+    const variant = person.kind === '若人' ? 'backpack' : person.kind === '働人' ? 'briefcase' : person.kind === '客人' ? 'suitcase' : 'tote';
+    const clip = this.atlas.animations.find(animation => animation.kind === 'luggage' && animation.variant === variant
+      && animation.direction === pose.direction && animation.layer === 'equipment' && animation.subjects === 0);
+    if (!clip) return false;
+    const frame = atlasFrame(this.atlas, clip, 0);
+    const size = variant === 'suitcase' ? 23 : variant === 'briefcase' ? 13 : 18;
+    const floor = person.bagMode === 'feet';
+    const side = person.z > 0 ? -1 : 1;
+    const x = floor ? side * .35 * UNIT_X : person.bagMode === 'front' ? -2 : 5;
+    const y = floor ? -side * .35 * UNIT_Y : person.bagMode === 'front' ? -3 : size - 18;
+    this.ctx.save(); this.ctx.translate(x, y);
+    if (floor) {
+      this.ctx.fillStyle = '#6d7c71'; this.ctx.globalAlpha = .4;
+      this.ctx.fillRect(-5, -1, 10, 2); this.ctx.globalAlpha = 1;
+    }
+    const drawn = this.drawAtlasClip(clip, 0, 0, size / frame.height);
+    this.ctx.restore();
+    return drawn;
+  }
+
   private drawAtlasClip(clip: AtlasClip, seconds: number, phase = 0, scaleOverride?: number): boolean {
     if (!this.atlas || !this.atlasImage) return false;
     const frame = atlasFrame(this.atlas, clip, seconds, this.reducedMotion ? 0 : phase);
@@ -671,18 +730,7 @@ export class TrainScene {
   }
 
   private personClip(person: Passenger, pose: RenderPose, layer: 'body' | 'equipment'): AtlasClip | undefined {
-    if (!this.atlas || layer === 'equipment' && !person.luggage) return undefined;
-    const variant = layer === 'body' ? String(person.appearance.style) : person.bagMode;
-    const motion = pose.motion === 'sit' && !pose.transitioning ? 'seated-idle' : pose.motion;
-    const matches = this.atlas.animations.filter(clip => (clip.kind === person.kind || clip.kind === 'generic') && clip.layer === layer
-      && clip.direction === pose.direction && (clip.motion === motion || clip.motion === pose.motion || pose.posture === 'standing' && clip.motion === 'idle' || pose.posture === 'seated' && clip.motion === 'seated-idle') && (layer === 'body' || clip.variant === variant)
-      && (clip.posture ?? (clip.motion === 'sit' ? 'seated' : 'standing')) === pose.posture
-      && (layer === 'body' ? clip.subjects === 1 && clip.includesSeat === false && (clip.includesLuggage === false || clip.includesLuggage === true && person.luggage && person.bagMode !== 'none')
-        : clip.subjects === 0 && clip.includesSeat === false && clip.includesLuggage === true && person.luggage));
-    matches.sort((a, b) => Number(b.kind === person.kind) - Number(a.kind === person.kind)
-      || Number(b.variant === variant) - Number(a.variant === variant) || Number(b.motion === motion) - Number(a.motion === motion)
-      || Number(a.includesLuggage) - Number(b.includesLuggage));
-    return matches[0];
+    return this.atlas ? passengerClip(this.atlas, person, pose, layer) : undefined;
   }
 
   private personBounds(person: Passenger): { height: number; halfWidth: number } {
@@ -690,8 +738,10 @@ export class TrainScene {
     const clip = pose && this.personClip(person, pose, 'body');
     if (clip && this.atlas) {
       const frame = atlasFrame(this.atlas, clip, pose!.seconds);
-      const scale = clip.renderScale ?? 1;
-      return { height: frame.pivotY * scale - (clip.offsetY ?? 0), halfWidth: Math.max(12, frame.width * scale / 2) };
+      const scale = passengerScale(this.atlas, clip);
+      const contact = frame.seatContact ?? clip.seatContact;
+      const height = contact ? contact[1] * scale + SEAT_TOP * UNIT_H : frame.pivotY * scale - (clip.offsetY ?? 0);
+      return { height, halfWidth: Math.max(12, frame.width * scale / 2) };
     }
     return { height: 42 - 6 * (pose?.seated ?? Number(person.state === 'seated')), halfWidth: 12 };
   }
@@ -702,12 +752,25 @@ export class TrainScene {
     if (!clip) return this.missing(`${person.kind}/${variant}/${pose.posture}/${pose.direction}/${pose.motion}/${layer}`);
     // ponytail: unavailable source actions retain the same authored standing appearance with only render bob.
     // True motion clips can replace this without altering simulation state or recoloring source pixels.
-    if (clip.motion !== pose.motion && !(pose.motion === 'sit' && clip.motion === 'seated-idle')) this.missing(`${person.kind}/${variant}/${pose.direction}/${pose.motion}:using-idle`);
+    if (clip.motion !== pose.motion && !(pose.motion === 'sit' && clip.motion === 'seated-idle') && !(pose.motion === 'stand' && clip.motion === 'rise')) this.missing(`${person.kind}/${variant}/${pose.direction}/${pose.motion}:using-idle`);
     if (clip.variant !== undefined && clip.variant !== variant) this.missing(`${person.kind}/${variant}/${pose.direction}:using-variant-${clip.variant}`);
     if (layer === 'body' && clip.includesLuggage) this.missing(`${person.kind}/${variant}:source-luggage-fixed-position`);
     // A restored seated actor starts at the settled pose, never at the beginning of a sit-down clip.
     const seconds = clip.motion === 'sit' && !pose.transitioning && !clip.loop ? Number.MAX_SAFE_INTEGER : pose.seconds;
-    return this.drawAtlasClip(clip, seconds, pose.phase);
+    this.ctx.save();
+    if (layer === 'body' && this.atlas) {
+      const frame = atlasFrame(this.atlas, clip, seconds, pose.phase);
+      const contact = frame.seatContact ?? clip.seatContact;
+      if (contact) {
+        const scale = passengerScale(this.atlas, clip);
+        const contactY = (contact[1] - frame.pivotY) * scale + (clip.offsetY ?? 0);
+        // This is the measured visible torso/chair contact; the source hides the rear lower body.
+        this.ctx.translate(0, -SEAT_TOP * UNIT_H - contactY);
+      }
+    }
+    const drawn = this.drawAtlasClip(clip, seconds, pose.phase, layer === 'body' && this.atlas ? passengerScale(this.atlas, clip) : undefined);
+    this.ctx.restore();
+    return drawn;
   }
 
   private equipmentClip(kind: string, motion = 'idle'): AtlasClip | undefined {
@@ -725,32 +788,118 @@ export class TrainScene {
     return drawn;
   }
 
+  private surface(points: [ScreenPoint, ScreenPoint, ScreenPoint]): SurfaceBasis {
+    const [origin, horizontal, vertical] = points;
+    return { origin: [origin.x, origin.y], horizontal: [horizontal.x - origin.x, horizontal.y - origin.y], vertical: [vertical.x - origin.x, vertical.y - origin.y] };
+  }
+
+  private drawAtlasSurface(clip: AtlasClip, target: SurfaceBasis, seconds = 0): boolean {
+    if (!this.atlas || !this.atlasImage || !clip.wallPlane) return false;
+    const frame = atlasFrame(this.atlas, clip, seconds);
+    this.ctx.save();
+    this.ctx.transform(...surfaceTransform(clip.wallPlane, target));
+    this.ctx.drawImage(this.atlasImage, frame.x, frame.y, frame.width, frame.height, 0, 0, frame.width, frame.height);
+    this.ctx.restore();
+    return true;
+  }
+
+  private drawAtlasWindow(centre: number, halfWidth: number, world: World): boolean {
+    const frame = this.equipmentClip('window-frame'), glass = this.equipmentClip('window-glass'), scenery = this.equipmentClip('window-scenery');
+    if (!frame?.wallPlane || !glass?.wallPlane || !scenery?.wallPlane || !this.atlas || !this.atlasImage) return false;
+    const z = HALF_WIDTH - .11, x0 = centre - halfWidth, x1 = centre + halfWidth;
+    const topLeft = this.project(x0, z, 2.58), topRight = this.project(x1, z, 2.58);
+    const bottomLeft = this.project(x0, z, 1.18), bottomRight = this.project(x1, z, 1.18);
+    const target = this.surface([topLeft, topRight, bottomLeft]);
+    const ctx = this.ctx;
+    ctx.save(); ctx.beginPath();
+    [topLeft, topRight, bottomRight, bottomLeft].forEach((point, index) => index ? ctx.lineTo(point.x, point.y) : ctx.moveTo(point.x, point.y));
+    ctx.closePath(); ctx.clip();
+    // Scroll only scenery within the glass aperture; every bay keeps its physical width.
+    const repeatWidth = 4;
+    const scroll = world.phase === 'running' ? this.animationTime * .65 : 0;
+    const offset = ((scroll + centre) % repeatWidth + repeatWidth) % repeatWidth;
+    for (let left = x0 - offset - repeatWidth; left < x1; left += repeatWidth) {
+      this.drawAtlasSurface(scenery, this.surface([this.project(left, z, 2.58), this.project(left + repeatWidth, z, 2.58), this.project(left, z, 1.18)]));
+    }
+    // Native glass remains an independent authored layer, with enough transparency to see the view.
+    ctx.globalAlpha = .22;
+    this.drawAtlasSurface(glass, target);
+    ctx.restore();
+    this.drawAtlasSurface(frame, target);
+    return true;
+  }
+
   private drawAtlasFloor(): void {
-    if (!this.equipmentClip('floor')) return;
+    const clip = this.equipmentClip('floor');
+    if (!clip) return;
     const ctx = this.ctx;
     ctx.save(); ctx.beginPath();
     [this.project(-12, -HALF_WIDTH), this.project(12, -HALF_WIDTH), this.project(12, HALF_WIDTH), this.project(-12, HALF_WIDTH)]
       .forEach((point, index) => index ? ctx.lineTo(point.x, point.y) : ctx.moveTo(point.x, point.y));
     ctx.closePath(); ctx.clip();
-    // Source diamonds retain their native pixels; clipping keeps the fixed car footprint intact.
-    for (let x = -13; x <= 13; x += .9) for (let z = -3; z <= 3; z += .9) this.drawAtlasEquipment('floor', x, z);
+    if (clip.wallPlane) {
+      // Sample the verified unbroken interior, so adjacent tiles share one edge without doubled bevels.
+      for (let x = -12; x < 12; x += .9) for (let z = -HALF_WIDTH; z < HALF_WIDTH; z += .9) {
+        const a = this.project(x, z), b = this.project(x + .9, z), c = this.project(x, z + .9), d = this.project(x + .9, z + .9);
+        ctx.save(); ctx.beginPath();
+        [a, b, d, c].forEach((point, index) => index ? ctx.lineTo(point.x, point.y) : ctx.moveTo(point.x, point.y));
+        ctx.closePath(); ctx.clip();
+        this.drawAtlasSurface(clip, this.surface([a, b, c]));
+        ctx.restore();
+      }
+    } else {
+      for (let x = -13; x <= 13; x += .9) for (let z = -3; z <= 3; z += .9) this.drawAtlasEquipment('floor', x, z);
+    }
     ctx.restore();
   }
 
-  private drawAtlasSeat(seat: Seat, part: 'base' | 'back'): boolean {
+  private drawAtlasSeat(seat: Seat, part: 'base' | 'back', run: Seat[]): boolean {
     if (!this.atlas) return false;
     const direction = seat.z > 0 ? 'north' : 'south';
-    const clip = this.atlas.animations.find(animation => animation.kind === 'seat' && animation.motion === part && animation.direction === direction
+    const candidates = this.atlas.animations.filter(animation => animation.kind === 'seat' && animation.motion === part && animation.direction === direction
       && animation.variant === (seat.priority ? 'priority' : 'standard')
       && animation.layer === 'equipment' && animation.subjects === 0 && animation.includesSeat === true && animation.includesLuggage === false);
+    const clip = candidates.find(animation => animation.seatSpan === run.length) ?? candidates.find(animation => (animation.seatSpan ?? 1) === 1);
     if (!clip) return this.missing(`seat/${seat.priority ? 'priority' : 'standard'}/${direction}/${part}`);
+    const span = (clip.seatSpan ?? 1) === run.length ? run : [seat];
+    const x0 = span[0].x - .4, x1 = span.at(-1)!.x + .4;
+    const directionSign = Math.sign(seat.z);
+    if (clip.wallPlane) {
+      if (part === 'base') {
+        if (seat !== span[0]) return true;
+        const under = this.atlas.animations.find(animation => animation.kind === 'seat' && animation.motion === 'under' && animation.direction === direction && animation.variant === clip.variant && (animation.seatSpan ?? 1) === span.length);
+        if (under?.wallPlane) {
+          const frontZ = seat.z - directionSign * SEAT_HALF_DEPTH;
+          this.drawAtlasSurface(under, this.surface([
+            this.project(x0, frontZ, 0), this.project(x1, frontZ, 0), this.project(x0, frontZ, SEAT_TOP - .12),
+          ]));
+        } else if (under) {
+          const point = this.project((x0 + x1) / 2, seat.z);
+          this.ctx.save(); this.ctx.translate(point.x, point.y);
+          this.drawAtlasClip(under, 0, 0, .35);
+          this.ctx.restore();
+        }
+        return this.drawAtlasSurface(clip, this.surface([
+          this.project(x0, seat.z + SEAT_HALF_DEPTH, SEAT_TOP),
+          this.project(x1, seat.z + SEAT_HALF_DEPTH, SEAT_TOP),
+          this.project(x0, seat.z - SEAT_HALF_DEPTH, SEAT_TOP),
+        ]));
+      }
+      const backZ = seat.z + directionSign * SEAT_HALF_DEPTH;
+      // A continuous back is sliced only for depth ordering; source seams are never repeated per seat.
+      this.ctx.save(); this.ctx.beginPath();
+      [this.project(seat.x - .4, backZ, 0), this.project(seat.x + .4, backZ, 0), this.project(seat.x + .4, backZ, 2), this.project(seat.x - .4, backZ, 2)]
+        .forEach((point, index) => index ? this.ctx.lineTo(point.x, point.y) : this.ctx.moveTo(point.x, point.y));
+      this.ctx.closePath(); this.ctx.clip();
+      const drawn = this.drawAtlasSurface(clip, this.surface([
+        this.project(x0, backZ, BACK_TOP), this.project(x1, backZ, BACK_TOP), this.project(x0, backZ, SEAT_TOP),
+      ]));
+      this.ctx.restore();
+      return drawn;
+    }
     const point = this.project(seat.x, seat.z);
     this.ctx.save(); this.ctx.translate(point.x, point.y);
-    // The supplied full chair is taller than this car's bench. Fit only the far back shell
-    // to the existing back height; its lower edge remains behind the unchanged cushion/base.
-    const backPivot = part === 'back' && direction === 'north' ? atlasFrame(this.atlas, clip, 0).pivotY : 0;
-    const backScale = backPivot > 0 ? BACK_TOP * UNIT_H / backPivot : undefined;
-    const result = this.drawAtlasClip(clip, 0, 0, backScale);
+    const result = this.drawAtlasClip(clip, 0);
     this.ctx.restore();
     return result;
   }
@@ -804,6 +953,7 @@ export class TrainScene {
     if (this.touches.size === 2) {
       const [a, b] = [...this.touches.values()];
       this.pinchDistance = Math.hypot(a.x - b.x, a.y - b.y);
+      this.pinchCentre = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
       if (this.pointer) this.pointer.dragged = true;
       return;
     }
@@ -816,7 +966,16 @@ export class TrainScene {
     if (this.touches.size === 2) {
       const [a, b] = [...this.touches.values()];
       const distance = Math.hypot(a.x - b.x, a.y - b.y);
-      if (this.pinchDistance && distance) this.zoomBy(distance / this.pinchDistance);
+      const midpoint = { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 };
+      if (this.pinchDistance && distance && this.pinchCentre) {
+        const before = this.unproject(this.pinchCentre);
+        this.zoomBy(distance / this.pinchDistance, midpoint);
+        const after = this.unproject(midpoint);
+        this.centre.x += before.x - after.x;
+        this.centre.z += before.z - after.z;
+        this.targetCentre = { ...this.centre };
+      }
+      this.pinchCentre = midpoint;
       this.pinchDistance = distance;
       return;
     }
@@ -828,6 +987,7 @@ export class TrainScene {
         this.targetCentre.x = clamp(this.targetCentre.x - (dx + dy) / 2, -16, 16);
         this.targetCentre.z = clamp(this.targetCentre.z - (dx - dy) / 2, -5, 5);
         this.centre = { ...this.targetCentre };
+        this.viewMode = 'custom';
         this.options.onViewChange?.();
       }
       this.pointer.lastX = local.x;
@@ -840,7 +1000,11 @@ export class TrainScene {
 
   private pointerUp = (event: PointerEvent): void => {
     this.touches.delete(event.pointerId);
-    if (this.touches.size < 2) this.pinchDistance = null;
+    if (this.touches.size < 2) {
+      this.pinchDistance = null; this.pinchCentre = null;
+      const remaining = [...this.touches.entries()][0];
+      if (remaining) this.pointer = { id: remaining[0], x: event.clientX, y: event.clientY, lastX: remaining[1].x, lastY: remaining[1].y, dragged: true };
+    }
     if (this.pointer?.id !== event.pointerId) return;
     const dragged = this.pointer.dragged;
     this.pointer = null;
@@ -853,7 +1017,11 @@ export class TrainScene {
 
   private pointerCancel = (event: PointerEvent): void => {
     this.touches.delete(event.pointerId);
-    if (this.touches.size < 2) this.pinchDistance = null;
+    if (this.touches.size < 2) {
+      this.pinchDistance = null; this.pinchCentre = null;
+      const remaining = [...this.touches.entries()][0];
+      if (remaining) this.pointer = { id: remaining[0], x: event.clientX, y: event.clientY, lastX: remaining[1].x, lastY: remaining[1].y, dragged: true };
+    }
     if (this.pointer?.id === event.pointerId) this.pointer = null;
   };
 
@@ -861,6 +1029,6 @@ export class TrainScene {
 
   private wheel = (event: WheelEvent): void => {
     event.preventDefault();
-    this.zoomBy(Math.exp(-event.deltaY * 0.0012));
+    this.zoomBy(Math.exp(-event.deltaY * 0.0012), this.localPoint(event.clientX, event.clientY));
   };
 }

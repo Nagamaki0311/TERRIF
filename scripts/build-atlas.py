@@ -155,7 +155,21 @@ def build(recipe_path, output_directory):
         for field in ("renderScale", "offsetX", "offsetY"):
             if field in animation and (type(animation[field]) not in (int, float) or not math.isfinite(animation[field]) or abs(animation[field]) > 100 or field == "renderScale" and animation[field] <= 0):
                 raise ValueError(f"animation.{field} must be a finite render transform")
-        selector = (kind, direction, motion, layer, variant, posture)
+        plane = animation.get("wallPlane")
+        if plane is not None:
+            if not isinstance(plane, dict) or set(plane) != {"origin", "horizontal", "vertical"}:
+                raise ValueError("wallPlane requires origin/horizontal/vertical pairs")
+            for vector in plane.values():
+                if not isinstance(vector, list) or len(vector) != 2 or any(type(n) not in (int, float) or not math.isfinite(n) or abs(n) > 4096 for n in vector):
+                    raise ValueError("wallPlane vectors must be finite coordinate pairs")
+            if abs(plane["horizontal"][0] * plane["vertical"][1] - plane["horizontal"][1] * plane["vertical"][0]) < 1:
+                raise ValueError("wallPlane basis must be invertible")
+        seat_span = animation.get("seatSpan", 1)
+        integer(seat_span, "seatSpan", 1, 8)
+        luggage_mode = animation.get("luggageMode")
+        if luggage_mode is not None and luggage_mode not in ("back", "hand"):
+            raise ValueError("luggageMode must be back or hand")
+        selector = (kind, direction, motion, layer, variant, posture, seat_span)
         if selector in selectors:
             raise ValueError("duplicate kind/direction/motion/layer/variant selector")
         selectors.add(selector)
@@ -195,6 +209,12 @@ def build(recipe_path, output_directory):
                 raise ValueError("anchor must be [x, y] relative to its crop")
             ax = integer(anchor[0], "anchor.x", 0, width)
             ay = integer(anchor[1], "anchor.y", 0, height)
+            seat_contact = frame.get("seatContact")
+            if seat_contact is not None:
+                if not isinstance(seat_contact, list) or len(seat_contact) != 2:
+                    raise ValueError("seatContact must be [x,y] relative to source crop")
+                integer(seat_contact[0], "seatContact.x", 0, width)
+                integer(seat_contact[1], "seatContact.y", 0, height)
             duration = integer(frame.get("duration"), "duration (ms)", 10, 10_000)
             image = source["image"].crop((x, y, x + width, y + height))
             background = source["background"]
@@ -230,7 +250,7 @@ def build(recipe_path, output_directory):
             if scale != 1:
                 aligned = aligned.resize((width * scale, height * scale), Image.Resampling.NEAREST)
             prepared.append((aligned, {"id": frame["id"], "pivotX": left * scale, "pivotY": top * scale,
-                "duration": duration, "source": frame["source"], "sourceRect": frame["sourceRect"], "sourceAnchor": frame["anchor"]}))
+                "duration": duration, "source": frame["source"], "sourceRect": frame["sourceRect"], "sourceAnchor": frame["anchor"], **({"seatContact": frame["seatContact"]} if "seatContact" in frame else {})}))
         clip = {"id": animation_id, "kind": kind, "direction": direction, "motion": motion,
                 "loop": animation["loop"], "layer": layer, "frames": [frame["id"] for frame in frames]}
         if variant is not None:
@@ -243,6 +263,12 @@ def build(recipe_path, output_directory):
         for field in ("renderScale", "offsetX", "offsetY"):
             if field in animation:
                 clip[field] = animation[field]
+        if plane is not None:
+            clip["wallPlane"] = plane
+        if "seatSpan" in animation:
+            clip["seatSpan"] = seat_span
+        if luggage_mode is not None:
+            clip["luggageMode"] = luggage_mode
         animation_metadata.append(clip)
 
     x, y, row_height, used_width = 0, 0, 0, 0

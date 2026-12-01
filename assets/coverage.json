@@ -1,16 +1,34 @@
 {
   "appearances": 20,
-  "clips": 168,
-  "frames": 413,
+  "clips": 222,
+  "frames": 467,
   "motionOwner": {
     "kind": "働人",
     "variant": "0"
   },
   "missing": [
     "matching motion sets for other 19 appearances",
-    "unobscured rear chair base",
-    "priority rear chair shell",
-    "unoccluded seated rear lower body"
+    "unoccluded seated rear lower body",
+    "verified matching bagless bodies and attachment anchors"
   ],
-  "provenance": "Source RGB unchanged; source alpha multiplied by explicit masks; source files preserved byte-exact"
+  "provenance": "Source RGB unchanged; source alpha multiplied by explicit masks; source files preserved byte-exact",
+  "supplement": {
+    "registeredClips": 59,
+    "sourcesPreserved": 9,
+    "verifiedParts": [
+      "separate native window frame/glass",
+      "unskewed v2 scenery strip",
+      "standard/priority front and true rear modular panels, cushion and under support",
+      "separate sleeve fixtures",
+      "four luggage categories in four source views",
+      "actual 2/5-width seat components with seatSpan metadata",
+      "floor interior plane: 2316 mask pixels, no holes; original alpha preserved"
+    ],
+    "unregistered": [
+      "dense transit/seated cells with ghost exposures or ambiguous motion identity",
+      "bagless v2 identities not verified against original 20",
+      "source06 3/4-width modules and source08 animation cells pending precise masks"
+    ],
+    "identityPolicy": "Existing twenty IDs and their source RGB remain unchanged; no replacement with a differently dressed candidate"
+  }
 }

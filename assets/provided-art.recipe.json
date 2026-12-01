@@ -54,6 +54,126 @@
     {
       "id": "seat-rear",
       "file": "masks/seat-rear.png"
+    },
+    {
+      "id": "supplement6",
+      "file": "source/supplement/06_seat_back_and_long_seat_parts.png"
+    },
+    {
+      "id": "supplement6-mask",
+      "file": "masks/supplement6.png"
+    },
+    {
+      "id": "supplement7",
+      "file": "source/supplement/07_object_and_window_assets.png"
+    },
+    {
+      "id": "supplement7-mask",
+      "file": "masks/supplement7.png"
+    },
+    {
+      "id": "supplementv2",
+      "file": "source/supplement-v2/original.png"
+    },
+    {
+      "id": "supplementv2-mask",
+      "file": "masks/supplementv2.png"
+    },
+    {
+      "id": "seat-standard-north-base-span2-mask",
+      "file": "masks/seat-standard-north-base-span2-mask.png"
+    },
+    {
+      "id": "seat-standard-north-back-span2-mask",
+      "file": "masks/seat-standard-north-back-span2-mask.png"
+    },
+    {
+      "id": "seat-standard-north-under-span2-mask",
+      "file": "masks/seat-standard-north-under-span2-mask.png"
+    },
+    {
+      "id": "seat-standard-south-base-span2-mask",
+      "file": "masks/seat-standard-south-base-span2-mask.png"
+    },
+    {
+      "id": "seat-standard-south-back-span2-mask",
+      "file": "masks/seat-standard-south-back-span2-mask.png"
+    },
+    {
+      "id": "seat-standard-south-under-span2-mask",
+      "file": "masks/seat-standard-south-under-span2-mask.png"
+    },
+    {
+      "id": "seat-standard-north-base-span5-mask",
+      "file": "masks/seat-standard-north-base-span5-mask.png"
+    },
+    {
+      "id": "seat-standard-north-back-span5-mask",
+      "file": "masks/seat-standard-north-back-span5-mask.png"
+    },
+    {
+      "id": "seat-standard-north-under-span5-mask",
+      "file": "masks/seat-standard-north-under-span5-mask.png"
+    },
+    {
+      "id": "seat-standard-south-base-span5-mask",
+      "file": "masks/seat-standard-south-base-span5-mask.png"
+    },
+    {
+      "id": "seat-standard-south-back-span5-mask",
+      "file": "masks/seat-standard-south-back-span5-mask.png"
+    },
+    {
+      "id": "seat-standard-south-under-span5-mask",
+      "file": "masks/seat-standard-south-under-span5-mask.png"
+    },
+    {
+      "id": "seat-priority-north-base-span2-mask",
+      "file": "masks/seat-priority-north-base-span2-mask.png"
+    },
+    {
+      "id": "seat-priority-north-back-span2-mask",
+      "file": "masks/seat-priority-north-back-span2-mask.png"
+    },
+    {
+      "id": "seat-priority-north-under-span2-mask",
+      "file": "masks/seat-priority-north-under-span2-mask.png"
+    },
+    {
+      "id": "seat-priority-south-base-span2-mask",
+      "file": "masks/seat-priority-south-base-span2-mask.png"
+    },
+    {
+      "id": "seat-priority-south-back-span2-mask",
+      "file": "masks/seat-priority-south-back-span2-mask.png"
+    },
+    {
+      "id": "seat-priority-south-under-span2-mask",
+      "file": "masks/seat-priority-south-under-span2-mask.png"
+    },
+    {
+      "id": "seat-priority-north-base-span5-mask",
+      "file": "masks/seat-priority-north-base-span5-mask.png"
+    },
+    {
+      "id": "seat-priority-north-back-span5-mask",
+      "file": "masks/seat-priority-north-back-span5-mask.png"
+    },
+    {
+      "id": "seat-priority-north-under-span5-mask",
+      "file": "masks/seat-priority-north-under-span5-mask.png"
+    },
+    {
+      "id": "seat-priority-south-base-span5-mask",
+      "file": "masks/seat-priority-south-base-span5-mask.png"
+    },
+    {
+      "id": "seat-priority-south-back-span5-mask",
+      "file": "masks/seat-priority-south-back-span5-mask.png"
+    },
+    {
+      "id": "seat-priority-south-under-span5-mask",
+      "file": "masks/seat-priority-south-under-span5-mask.png"
     }
   ],
   "animations": [
@@ -96,7 +216,8 @@
         }
       ],
       "variant": "1",
-      "posture": "standing"
+      "posture": "standing",
+      "luggageMode": "hand"
     },
     {
       "id": "person-1-働人-1-east",
@@ -137,7 +258,8 @@
         }
       ],
       "variant": "1",
-      "posture": "standing"
+      "posture": "standing",
+      "luggageMode": "hand"
     },
     {
       "id": "person-1-働人-1-west",
@@ -178,7 +300,8 @@
         }
       ],
       "variant": "1",
-      "posture": "standing"
+      "posture": "standing",
+      "luggageMode": "hand"
     },
     {
       "id": "person-1-働人-1-south",
@@ -219,7 +342,8 @@
         }
       ],
       "variant": "1",
-      "posture": "standing"
+      "posture": "standing",
+      "luggageMode": "hand"
     },
     {
       "id": "person-11-働人-2-north",
@@ -887,7 +1011,7 @@
       "renderScale": 0.65,
       "subjects": 1,
       "includesSeat": false,
-      "includesLuggage": false,
+      "includesLuggage": true,
       "frames": [
         {
           "id": "person-18-若人-2-north-0",
@@ -916,7 +1040,8 @@
         }
       ],
       "variant": "2",
-      "posture": "standing"
+      "posture": "standing",
+      "luggageMode": "back"
     },
     {
       "id": "person-18-若人-2-east",
@@ -928,7 +1053,7 @@
       "renderScale": 0.65,
       "subjects": 1,
       "includesSeat": false,
-      "includesLuggage": false,
+      "includesLuggage": true,
       "frames": [
         {
           "id": "person-18-若人-2-east-0",
@@ -957,7 +1082,8 @@
         }
       ],
       "variant": "2",
-      "posture": "standing"
+      "posture": "standing",
+      "luggageMode": "back"
     },
     {
       "id": "person-18-若人-2-west",
@@ -969,7 +1095,7 @@
       "renderScale": 0.65,
       "subjects": 1,
       "includesSeat": false,
-      "includesLuggage": false,
+      "includesLuggage": true,
       "frames": [
         {
           "id": "person-18-若人-2-west-0",
@@ -998,7 +1124,8 @@
         }
       ],
       "variant": "2",
-      "posture": "standing"
+      "posture": "standing",
+      "luggageMode": "back"
     },
     {
       "id": "person-18-若人-2-south",
@@ -1010,7 +1137,7 @@
       "renderScale": 0.65,
       "subjects": 1,
       "includesSeat": false,
-      "includesLuggage": false,
+      "includesLuggage": true,
       "frames": [
         {
           "id": "person-18-若人-2-south-0",
@@ -1039,7 +1166,8 @@
         }
       ],
       "variant": "2",
-      "posture": "standing"
+      "posture": "standing",
+      "luggageMode": "back"
     },
     {
       "id": "person-9-若人-3-north",
@@ -1080,7 +1208,8 @@
         }
       ],
       "variant": "3",
-      "posture": "standing"
+      "posture": "standing",
+      "luggageMode": "back"
     },
     {
       "id": "person-9-若人-3-east",
@@ -1121,7 +1250,8 @@
         }
       ],
       "variant": "3",
-      "posture": "standing"
+      "posture": "standing",
+      "luggageMode": "back"
     },
     {
       "id": "person-9-若人-3-west",
@@ -1162,7 +1292,8 @@
         }
       ],
       "variant": "3",
-      "posture": "standing"
+      "posture": "standing",
+      "luggageMode": "back"
     },
     {
       "id": "person-9-若人-3-south",
@@ -1203,7 +1334,8 @@
         }
       ],
       "variant": "3",
-      "posture": "standing"
+      "posture": "standing",
+      "luggageMode": "back"
     },
     {
       "id": "person-4-老人-0-north",
@@ -1900,7 +2032,8 @@
         }
       ],
       "variant": "0",
-      "posture": "standing"
+      "posture": "standing",
+      "luggageMode": "hand"
     },
     {
       "id": "person-6-休人-0-east",
@@ -1941,7 +2074,8 @@
         }
       ],
       "variant": "0",
-      "posture": "standing"
+      "posture": "standing",
+      "luggageMode": "hand"
     },
     {
       "id": "person-6-休人-0-west",
@@ -1982,7 +2116,8 @@
         }
       ],
       "variant": "0",
-      "posture": "standing"
+      "posture": "standing",
+      "luggageMode": "hand"
     },
     {
       "id": "person-6-休人-0-south",
@@ -2023,7 +2158,8 @@
         }
       ],
       "variant": "0",
-      "posture": "standing"
+      "posture": "standing",
+      "luggageMode": "hand"
     },
     {
       "id": "person-10-休人-1-north",
@@ -2035,7 +2171,7 @@
       "renderScale": 0.65,
       "subjects": 1,
       "includesSeat": false,
-      "includesLuggage": false,
+      "includesLuggage": true,
       "frames": [
         {
           "id": "person-10-休人-1-north-0",
@@ -2064,7 +2200,8 @@
         }
       ],
       "variant": "1",
-      "posture": "standing"
+      "posture": "standing",
+      "luggageMode": "hand"
     },
     {
       "id": "person-10-休人-1-east",
@@ -2392,7 +2529,8 @@
         }
       ],
       "variant": "3",
-      "posture": "standing"
+      "posture": "standing",
+      "luggageMode": "hand"
     },
     {
       "id": "person-16-休人-3-east",
@@ -2433,7 +2571,8 @@
         }
       ],
       "variant": "3",
-      "posture": "standing"
+      "posture": "standing",
+      "luggageMode": "hand"
     },
     {
       "id": "person-16-休人-3-west",
@@ -2474,7 +2613,8 @@
         }
       ],
       "variant": "3",
-      "posture": "standing"
+      "posture": "standing",
+      "luggageMode": "hand"
     },
     {
       "id": "person-16-休人-3-south",
@@ -2515,7 +2655,8 @@
         }
       ],
       "variant": "3",
-      "posture": "standing"
+      "posture": "standing",
+      "luggageMode": "hand"
     },
     {
       "id": "person-7-客人-0-north",
@@ -2556,7 +2697,8 @@
         }
       ],
       "variant": "0",
-      "posture": "standing"
+      "posture": "standing",
+      "luggageMode": "back"
     },
     {
       "id": "person-7-客人-0-east",
@@ -2597,7 +2739,8 @@
         }
       ],
       "variant": "0",
-      "posture": "standing"
+      "posture": "standing",
+      "luggageMode": "back"
     },
     {
       "id": "person-7-客人-0-west",
@@ -2638,7 +2781,8 @@
         }
       ],
       "variant": "0",
-      "posture": "standing"
+      "posture": "standing",
+      "luggageMode": "back"
     },
     {
       "id": "person-7-客人-0-south",
@@ -2679,7 +2823,8 @@
         }
       ],
       "variant": "0",
-      "posture": "standing"
+      "posture": "standing",
+      "luggageMode": "back"
     },
     {
       "id": "person-8-客人-1-north",
@@ -2720,7 +2865,8 @@
         }
       ],
       "variant": "1",
-      "posture": "standing"
+      "posture": "standing",
+      "luggageMode": "hand"
     },
     {
       "id": "person-8-客人-1-east",
@@ -2761,7 +2907,8 @@
         }
       ],
       "variant": "1",
-      "posture": "standing"
+      "posture": "standing",
+      "luggageMode": "hand"
     },
     {
       "id": "person-8-客人-1-west",
@@ -2802,7 +2949,8 @@
         }
       ],
       "variant": "1",
-      "posture": "standing"
+      "posture": "standing",
+      "luggageMode": "hand"
     },
     {
       "id": "person-8-客人-1-south",
@@ -2843,7 +2991,8 @@
         }
       ],
       "variant": "1",
-      "posture": "standing"
+      "posture": "standing",
+      "luggageMode": "hand"
     },
     {
       "id": "person-17-客人-2-north",
@@ -2884,7 +3033,8 @@
         }
       ],
       "variant": "2",
-      "posture": "standing"
+      "posture": "standing",
+      "luggageMode": "hand"
     },
     {
       "id": "person-17-客人-2-east",
@@ -2925,7 +3075,8 @@
         }
       ],
       "variant": "2",
-      "posture": "standing"
+      "posture": "standing",
+      "luggageMode": "hand"
     },
     {
       "id": "person-17-客人-2-west",
@@ -2966,7 +3117,8 @@
         }
       ],
       "variant": "2",
-      "posture": "standing"
+      "posture": "standing",
+      "luggageMode": "hand"
     },
     {
       "id": "person-17-客人-2-south",
@@ -3007,7 +3159,8 @@
         }
       ],
       "variant": "2",
-      "posture": "standing"
+      "posture": "standing",
+      "luggageMode": "hand"
     },
     {
       "id": "person-12-客人-3-north",
@@ -7841,7 +7994,11 @@
               40
             ],
             "channel": "luminance"
-          }
+          },
+          "seatContact": [
+            19,
+            30
+          ]
         },
         {
           "id": "business-sit-west-2",
@@ -7866,7 +8023,11 @@
               40
             ],
             "channel": "luminance"
-          }
+          },
+          "seatContact": [
+            19,
+            30
+          ]
         },
         {
           "id": "business-sit-west-3",
@@ -7891,7 +8052,11 @@
               40
             ],
             "channel": "luminance"
-          }
+          },
+          "seatContact": [
+            19,
+            30
+          ]
         }
       ],
       "variant": "0",
@@ -7957,7 +8122,11 @@
               40
             ],
             "channel": "luminance"
-          }
+          },
+          "seatContact": [
+            19,
+            30
+          ]
         },
         {
           "id": "business-sit-south-2",
@@ -7982,7 +8151,11 @@
               40
             ],
             "channel": "luminance"
-          }
+          },
+          "seatContact": [
+            19,
+            30
+          ]
         },
         {
           "id": "business-sit-south-3",
@@ -8007,7 +8180,11 @@
               40
             ],
             "channel": "luminance"
-          }
+          },
+          "seatContact": [
+            19,
+            30
+          ]
         }
       ],
       "variant": "0",
@@ -8280,7 +8457,11 @@
               40
             ],
             "channel": "luminance"
-          }
+          },
+          "seatContact": [
+            19,
+            30
+          ]
         },
         {
           "id": "business-seated-idle-west-1",
@@ -8305,7 +8486,11 @@
               40
             ],
             "channel": "luminance"
-          }
+          },
+          "seatContact": [
+            19,
+            30
+          ]
         },
         {
           "id": "business-seated-idle-west-2",
@@ -8330,7 +8515,11 @@
               40
             ],
             "channel": "luminance"
-          }
+          },
+          "seatContact": [
+            19,
+            30
+          ]
         },
         {
           "id": "business-seated-idle-west-3",
@@ -8355,7 +8544,11 @@
               40
             ],
             "channel": "luminance"
-          }
+          },
+          "seatContact": [
+            19,
+            30
+          ]
         }
       ],
       "variant": "0",
@@ -8396,7 +8589,11 @@
               40
             ],
             "channel": "luminance"
-          }
+          },
+          "seatContact": [
+            19,
+            30
+          ]
         },
         {
           "id": "business-seated-idle-south-1",
@@ -8421,7 +8618,11 @@
               40
             ],
             "channel": "luminance"
-          }
+          },
+          "seatContact": [
+            19,
+            30
+          ]
         },
         {
           "id": "business-seated-idle-south-2",
@@ -8446,7 +8647,11 @@
               40
             ],
             "channel": "luminance"
-          }
+          },
+          "seatContact": [
+            19,
+            30
+          ]
         },
         {
           "id": "business-seated-idle-south-3",
@@ -8471,7 +8676,11 @@
               40
             ],
             "channel": "luminance"
-          }
+          },
+          "seatContact": [
+            19,
+            30
+          ]
         }
       ],
       "variant": "0",
@@ -8794,7 +9003,11 @@
               40
             ],
             "channel": "luminance"
-          }
+          },
+          "seatContact": [
+            19,
+            30
+          ]
         },
         {
           "id": "business-sleep-west-1",
@@ -8819,7 +9032,11 @@
               40
             ],
             "channel": "luminance"
-          }
+          },
+          "seatContact": [
+            19,
+            30
+          ]
         },
         {
           "id": "business-sleep-west-2",
@@ -8844,7 +9061,11 @@
               40
             ],
             "channel": "luminance"
-          }
+          },
+          "seatContact": [
+            19,
+            30
+          ]
         },
         {
           "id": "business-sleep-west-3",
@@ -8869,7 +9090,11 @@
               40
             ],
             "channel": "luminance"
-          }
+          },
+          "seatContact": [
+            19,
+            30
+          ]
         },
         {
           "id": "business-sleep-west-4",
@@ -8894,7 +9119,11 @@
               40
             ],
             "channel": "luminance"
-          }
+          },
+          "seatContact": [
+            19,
+            30
+          ]
         }
       ],
       "variant": "0",
@@ -8935,7 +9164,11 @@
               40
             ],
             "channel": "luminance"
-          }
+          },
+          "seatContact": [
+            19,
+            30
+          ]
         },
         {
           "id": "business-sleep-south-1",
@@ -8960,7 +9193,11 @@
               40
             ],
             "channel": "luminance"
-          }
+          },
+          "seatContact": [
+            19,
+            30
+          ]
         },
         {
           "id": "business-sleep-south-2",
@@ -8985,7 +9222,11 @@
               40
             ],
             "channel": "luminance"
-          }
+          },
+          "seatContact": [
+            19,
+            30
+          ]
         },
         {
           "id": "business-sleep-south-3",
@@ -9010,7 +9251,11 @@
               40
             ],
             "channel": "luminance"
-          }
+          },
+          "seatContact": [
+            19,
+            30
+          ]
         },
         {
           "id": "business-sleep-south-4",
@@ -9035,7 +9280,11 @@
               40
             ],
             "channel": "luminance"
-          }
+          },
+          "seatContact": [
+            19,
+            30
+          ]
         }
       ],
       "variant": "0",
@@ -9308,7 +9557,11 @@
               40
             ],
             "channel": "luminance"
-          }
+          },
+          "seatContact": [
+            19,
+            30
+          ]
         },
         {
           "id": "business-rise-west-1",
@@ -9333,7 +9586,11 @@
               40
             ],
             "channel": "luminance"
-          }
+          },
+          "seatContact": [
+            19,
+            30
+          ]
         },
         {
           "id": "business-rise-west-2",
@@ -9358,7 +9615,11 @@
               40
             ],
             "channel": "luminance"
-          }
+          },
+          "seatContact": [
+            19,
+            30
+          ]
         },
         {
           "id": "business-rise-west-3",
@@ -9424,7 +9685,11 @@
               40
             ],
             "channel": "luminance"
-          }
+          },
+          "seatContact": [
+            19,
+            30
+          ]
         },
         {
           "id": "business-rise-south-1",
@@ -9449,7 +9714,11 @@
               40
             ],
             "channel": "luminance"
-          }
+          },
+          "seatContact": [
+            19,
+            30
+          ]
         },
         {
           "id": "business-rise-south-2",
@@ -9474,7 +9743,11 @@
               40
             ],
             "channel": "luminance"
-          }
+          },
+          "seatContact": [
+            19,
+            30
+          ]
         },
         {
           "id": "business-rise-south-3",
@@ -11398,7 +11671,21 @@
             "channel": "luminance"
           }
         }
-      ]
+      ],
+      "wallPlane": {
+        "origin": [
+          10,
+          41
+        ],
+        "horizontal": [
+          40,
+          19
+        ],
+        "vertical": [
+          52,
+          -32
+        ]
+      }
     },
     {
       "id": "object-window",
@@ -11906,207 +12193,6 @@
           }
         }
       ]
-    },
-    {
-      "id": "seat-standard-north-base",
-      "kind": "seat",
-      "direction": "north",
-      "motion": "base",
-      "layer": "equipment",
-      "loop": true,
-      "renderScale": 0.48,
-      "subjects": 0,
-      "includesSeat": true,
-      "includesLuggage": false,
-      "frames": [
-        {
-          "id": "seat-standard-north-base-0",
-          "source": "sheet3",
-          "sourceRect": [
-            15,
-            115,
-            73,
-            99
-          ],
-          "anchor": [
-            36,
-            87
-          ],
-          "duration": 140,
-          "mask": {
-            "source": "seat-standard-base",
-            "sourceRect": [
-              15,
-              115,
-              73,
-              99
-            ],
-            "channel": "luminance"
-          }
-        }
-      ],
-      "variant": "standard"
-    },
-    {
-      "id": "seat-standard-north-back",
-      "kind": "seat",
-      "direction": "north",
-      "motion": "back",
-      "layer": "equipment",
-      "loop": true,
-      "renderScale": 0.48,
-      "subjects": 0,
-      "includesSeat": true,
-      "includesLuggage": false,
-      "frames": [
-        {
-          "id": "seat-standard-north-back-0",
-          "source": "sheet3",
-          "sourceRect": [
-            15,
-            115,
-            73,
-            99
-          ],
-          "anchor": [
-            36,
-            87
-          ],
-          "duration": 140,
-          "mask": {
-            "source": "seat-standard-back",
-            "sourceRect": [
-              15,
-              115,
-              73,
-              99
-            ],
-            "channel": "luminance"
-          }
-        }
-      ],
-      "variant": "standard"
-    },
-    {
-      "id": "seat-priority-north-base",
-      "kind": "seat",
-      "direction": "north",
-      "motion": "base",
-      "layer": "equipment",
-      "loop": true,
-      "renderScale": 0.48,
-      "subjects": 0,
-      "includesSeat": true,
-      "includesLuggage": false,
-      "frames": [
-        {
-          "id": "seat-priority-north-base-0",
-          "source": "sheet3",
-          "sourceRect": [
-            764,
-            110,
-            94,
-            110
-          ],
-          "anchor": [
-            47,
-            98
-          ],
-          "duration": 140,
-          "mask": {
-            "source": "seat-priority-base",
-            "sourceRect": [
-              764,
-              110,
-              94,
-              110
-            ],
-            "channel": "luminance"
-          }
-        }
-      ],
-      "variant": "priority"
-    },
-    {
-      "id": "seat-priority-north-back",
-      "kind": "seat",
-      "direction": "north",
-      "motion": "back",
-      "layer": "equipment",
-      "loop": true,
-      "renderScale": 0.48,
-      "subjects": 0,
-      "includesSeat": true,
-      "includesLuggage": false,
-      "frames": [
-        {
-          "id": "seat-priority-north-back-0",
-          "source": "sheet3",
-          "sourceRect": [
-            764,
-            110,
-            94,
-            110
-          ],
-          "anchor": [
-            47,
-            98
-          ],
-          "duration": 140,
-          "mask": {
-            "source": "seat-priority-back",
-            "sourceRect": [
-              764,
-              110,
-              94,
-              110
-            ],
-            "channel": "luminance"
-          }
-        }
-      ],
-      "variant": "priority"
-    },
-    {
-      "id": "seat-standard-south-back",
-      "kind": "seat",
-      "direction": "south",
-      "motion": "back",
-      "layer": "equipment",
-      "loop": true,
-      "renderScale": 0.42,
-      "subjects": 0,
-      "includesSeat": true,
-      "includesLuggage": false,
-      "frames": [
-        {
-          "id": "seat-standard-south-back-0",
-          "source": "sheet1",
-          "sourceRect": [
-            1182,
-            572,
-            68,
-            39
-          ],
-          "anchor": [
-            34,
-            38
-          ],
-          "duration": 140,
-          "mask": {
-            "source": "seat-rear",
-            "sourceRect": [
-              1182,
-              572,
-              68,
-              39
-            ],
-            "channel": "luminance"
-          }
-        }
-      ],
-      "variant": "standard",
-      "offsetY": -10
     },
     {
       "id": "object-animation-door-open",
@@ -13028,6 +13114,3013 @@
           }
         }
       ]
+    },
+    {
+      "id": "supplement-window-frame",
+      "kind": "window-frame",
+      "direction": "north",
+      "motion": "idle",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.45,
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "supplement-window-frame-0",
+          "source": "supplement7",
+          "sourceRect": [
+            25,
+            972,
+            105,
+            113
+          ],
+          "anchor": [
+            52,
+            113
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "supplement7-mask",
+            "sourceRect": [
+              25,
+              972,
+              105,
+              113
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "wallPlane": {
+        "origin": [
+          18,
+          18
+        ],
+        "horizontal": [
+          67,
+          26
+        ],
+        "vertical": [
+          0,
+          51
+        ]
+      }
+    },
+    {
+      "id": "supplement-window-glass",
+      "kind": "window-glass",
+      "direction": "north",
+      "motion": "idle",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.45,
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "supplement-window-glass-0",
+          "source": "supplement7",
+          "sourceRect": [
+            145,
+            991,
+            78,
+            83
+          ],
+          "anchor": [
+            39,
+            83
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "supplement7-mask",
+            "sourceRect": [
+              145,
+              991,
+              78,
+              83
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "wallPlane": {
+        "origin": [
+          5,
+          5
+        ],
+        "horizontal": [
+          66,
+          25
+        ],
+        "vertical": [
+          0,
+          46
+        ]
+      }
+    },
+    {
+      "id": "supplement-window-scenery",
+      "kind": "window-scenery",
+      "direction": "north",
+      "motion": "idle",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.45,
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "supplement-window-scenery-0",
+          "source": "supplementv2",
+          "sourceRect": [
+            861,
+            250,
+            179,
+            51
+          ],
+          "anchor": [
+            89,
+            51
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "supplementv2-mask",
+            "sourceRect": [
+              861,
+              250,
+              179,
+              51
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "wallPlane": {
+        "origin": [
+          0,
+          0
+        ],
+        "horizontal": [
+          179,
+          0
+        ],
+        "vertical": [
+          0,
+          51
+        ]
+      }
+    },
+    {
+      "id": "seat-standard-north-base",
+      "kind": "seat",
+      "direction": "north",
+      "motion": "base",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.55,
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "seat-standard-north-base-0",
+          "source": "supplement6",
+          "sourceRect": [
+            27,
+            770,
+            61,
+            44
+          ],
+          "anchor": [
+            30,
+            44
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "supplement6-mask",
+            "sourceRect": [
+              27,
+              770,
+              61,
+              44
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "variant": "standard",
+      "offsetY": -5,
+      "wallPlane": {
+        "origin": [
+          27,
+          2
+        ],
+        "horizontal": [
+          31,
+          10
+        ],
+        "vertical": [
+          -25,
+          16
+        ]
+      }
+    },
+    {
+      "id": "seat-standard-north-back",
+      "kind": "seat",
+      "direction": "north",
+      "motion": "back",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.55,
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "seat-standard-north-back-0",
+          "source": "supplement6",
+          "sourceRect": [
+            29,
+            818,
+            53,
+            64
+          ],
+          "anchor": [
+            26,
+            64
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "supplement6-mask",
+            "sourceRect": [
+              29,
+              818,
+              53,
+              64
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "variant": "standard",
+      "offsetY": -12,
+      "wallPlane": {
+        "origin": [
+          4,
+          4
+        ],
+        "horizontal": [
+          43,
+          13
+        ],
+        "vertical": [
+          0,
+          40
+        ]
+      }
+    },
+    {
+      "id": "seat-standard-north-under",
+      "kind": "seat",
+      "direction": "north",
+      "motion": "under",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.55,
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "seat-standard-north-under-0",
+          "source": "supplement6",
+          "sourceRect": [
+            25,
+            953,
+            58,
+            38
+          ],
+          "anchor": [
+            29,
+            38
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "supplement6-mask",
+            "sourceRect": [
+              25,
+              953,
+              58,
+              38
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "variant": "standard",
+      "wallPlane": {
+        "origin": [
+          9,
+          26
+        ],
+        "horizontal": [
+          36,
+          2
+        ],
+        "vertical": [
+          0,
+          -23
+        ]
+      }
+    },
+    {
+      "id": "seat-standard-south-base",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "base",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.55,
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "seat-standard-south-base-0",
+          "source": "supplement6",
+          "sourceRect": [
+            27,
+            770,
+            61,
+            44
+          ],
+          "anchor": [
+            30,
+            44
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "supplement6-mask",
+            "sourceRect": [
+              27,
+              770,
+              61,
+              44
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "variant": "standard",
+      "offsetY": -5,
+      "wallPlane": {
+        "origin": [
+          27,
+          2
+        ],
+        "horizontal": [
+          31,
+          10
+        ],
+        "vertical": [
+          -25,
+          16
+        ]
+      }
+    },
+    {
+      "id": "seat-standard-south-back",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "back",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.55,
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "seat-standard-south-back-0",
+          "source": "supplement6",
+          "sourceRect": [
+            25,
+            883,
+            56,
+            65
+          ],
+          "anchor": [
+            28,
+            65
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "supplement6-mask",
+            "sourceRect": [
+              25,
+              883,
+              56,
+              65
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "variant": "standard",
+      "offsetY": -12,
+      "wallPlane": {
+        "origin": [
+          5,
+          5
+        ],
+        "horizontal": [
+          45,
+          12
+        ],
+        "vertical": [
+          0,
+          42
+        ]
+      }
+    },
+    {
+      "id": "seat-standard-south-under",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "under",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.55,
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "seat-standard-south-under-0",
+          "source": "supplement6",
+          "sourceRect": [
+            25,
+            953,
+            58,
+            38
+          ],
+          "anchor": [
+            29,
+            38
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "supplement6-mask",
+            "sourceRect": [
+              25,
+              953,
+              58,
+              38
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "variant": "standard",
+      "wallPlane": {
+        "origin": [
+          9,
+          26
+        ],
+        "horizontal": [
+          36,
+          2
+        ],
+        "vertical": [
+          0,
+          -23
+        ]
+      }
+    },
+    {
+      "id": "seat-priority-north-base",
+      "kind": "seat",
+      "direction": "north",
+      "motion": "base",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.55,
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "seat-priority-north-base-0",
+          "source": "supplement6",
+          "sourceRect": [
+            755,
+            770,
+            66,
+            44
+          ],
+          "anchor": [
+            33,
+            44
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "supplement6-mask",
+            "sourceRect": [
+              755,
+              770,
+              66,
+              44
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "variant": "priority",
+      "offsetY": -5,
+      "wallPlane": {
+        "origin": [
+          31,
+          3
+        ],
+        "horizontal": [
+          31,
+          10
+        ],
+        "vertical": [
+          -25,
+          16
+        ]
+      }
+    },
+    {
+      "id": "seat-priority-north-back",
+      "kind": "seat",
+      "direction": "north",
+      "motion": "back",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.55,
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "seat-priority-north-back-0",
+          "source": "supplement6",
+          "sourceRect": [
+            754,
+            818,
+            55,
+            64
+          ],
+          "anchor": [
+            27,
+            64
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "supplement6-mask",
+            "sourceRect": [
+              754,
+              818,
+              55,
+              64
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "variant": "priority",
+      "offsetY": -12,
+      "wallPlane": {
+        "origin": [
+          8,
+          4
+        ],
+        "horizontal": [
+          41,
+          13
+        ],
+        "vertical": [
+          0,
+          40
+        ]
+      }
+    },
+    {
+      "id": "seat-priority-north-under",
+      "kind": "seat",
+      "direction": "north",
+      "motion": "under",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.55,
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "seat-priority-north-under-0",
+          "source": "supplement6",
+          "sourceRect": [
+            747,
+            953,
+            58,
+            38
+          ],
+          "anchor": [
+            29,
+            38
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "supplement6-mask",
+            "sourceRect": [
+              747,
+              953,
+              58,
+              38
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "variant": "priority",
+      "wallPlane": {
+        "origin": [
+          9,
+          26
+        ],
+        "horizontal": [
+          35,
+          2
+        ],
+        "vertical": [
+          0,
+          -23
+        ]
+      }
+    },
+    {
+      "id": "seat-priority-south-base",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "base",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.55,
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "seat-priority-south-base-0",
+          "source": "supplement6",
+          "sourceRect": [
+            755,
+            770,
+            66,
+            44
+          ],
+          "anchor": [
+            33,
+            44
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "supplement6-mask",
+            "sourceRect": [
+              755,
+              770,
+              66,
+              44
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "variant": "priority",
+      "offsetY": -5,
+      "wallPlane": {
+        "origin": [
+          31,
+          3
+        ],
+        "horizontal": [
+          31,
+          10
+        ],
+        "vertical": [
+          -25,
+          16
+        ]
+      }
+    },
+    {
+      "id": "seat-priority-south-back",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "back",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.55,
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "seat-priority-south-back-0",
+          "source": "supplement6",
+          "sourceRect": [
+            747,
+            883,
+            58,
+            65
+          ],
+          "anchor": [
+            29,
+            65
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "supplement6-mask",
+            "sourceRect": [
+              747,
+              883,
+              58,
+              65
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "variant": "priority",
+      "offsetY": -12,
+      "wallPlane": {
+        "origin": [
+          6,
+          5
+        ],
+        "horizontal": [
+          46,
+          12
+        ],
+        "vertical": [
+          0,
+          42
+        ]
+      }
+    },
+    {
+      "id": "seat-priority-south-under",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "under",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.55,
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "seat-priority-south-under-0",
+          "source": "supplement6",
+          "sourceRect": [
+            747,
+            953,
+            58,
+            38
+          ],
+          "anchor": [
+            29,
+            38
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "supplement6-mask",
+            "sourceRect": [
+              747,
+              953,
+              58,
+              38
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "variant": "priority",
+      "wallPlane": {
+        "origin": [
+          9,
+          26
+        ],
+        "horizontal": [
+          35,
+          2
+        ],
+        "vertical": [
+          0,
+          -23
+        ]
+      }
+    },
+    {
+      "id": "seat-standard-north-base-span2",
+      "kind": "seat",
+      "direction": "north",
+      "motion": "base",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.55,
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "seat-standard-north-base-span2-0",
+          "source": "supplement6",
+          "sourceRect": [
+            105,
+            769,
+            92,
+            46
+          ],
+          "anchor": [
+            46,
+            46
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "seat-standard-north-base-span2-mask",
+            "sourceRect": [
+              0,
+              0,
+              92,
+              46
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "variant": "standard",
+      "offsetY": -5,
+      "wallPlane": {
+        "origin": [
+          25,
+          3
+        ],
+        "horizontal": [
+          62,
+          14
+        ],
+        "vertical": [
+          -22,
+          16
+        ]
+      },
+      "seatSpan": 2
+    },
+    {
+      "id": "seat-standard-north-back-span2",
+      "kind": "seat",
+      "direction": "north",
+      "motion": "back",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.55,
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "seat-standard-north-back-span2-0",
+          "source": "supplement6",
+          "sourceRect": [
+            101,
+            815,
+            88,
+            68
+          ],
+          "anchor": [
+            44,
+            68
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "seat-standard-north-back-span2-mask",
+            "sourceRect": [
+              0,
+              0,
+              88,
+              68
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "variant": "standard",
+      "offsetY": -12,
+      "wallPlane": {
+        "origin": [
+          9,
+          7
+        ],
+        "horizontal": [
+          67,
+          13
+        ],
+        "vertical": [
+          0,
+          37
+        ]
+      },
+      "seatSpan": 2
+    },
+    {
+      "id": "seat-standard-north-under-span2",
+      "kind": "seat",
+      "direction": "north",
+      "motion": "under",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.55,
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "seat-standard-north-under-span2-0",
+          "source": "supplement6",
+          "sourceRect": [
+            96,
+            951,
+            102,
+            45
+          ],
+          "anchor": [
+            51,
+            45
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "seat-standard-north-under-span2-mask",
+            "sourceRect": [
+              0,
+              0,
+              102,
+              45
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "variant": "standard",
+      "wallPlane": {
+        "origin": [
+          11,
+          30
+        ],
+        "horizontal": [
+          80,
+          7
+        ],
+        "vertical": [
+          0,
+          -29
+        ]
+      },
+      "seatSpan": 2
+    },
+    {
+      "id": "seat-standard-south-base-span2",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "base",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.55,
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "seat-standard-south-base-span2-0",
+          "source": "supplement6",
+          "sourceRect": [
+            105,
+            769,
+            92,
+            46
+          ],
+          "anchor": [
+            46,
+            46
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "seat-standard-south-base-span2-mask",
+            "sourceRect": [
+              0,
+              0,
+              92,
+              46
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "variant": "standard",
+      "offsetY": -5,
+      "wallPlane": {
+        "origin": [
+          25,
+          3
+        ],
+        "horizontal": [
+          62,
+          14
+        ],
+        "vertical": [
+          -22,
+          16
+        ]
+      },
+      "seatSpan": 2
+    },
+    {
+      "id": "seat-standard-south-back-span2",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "back",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.55,
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "seat-standard-south-back-span2-0",
+          "source": "supplement6",
+          "sourceRect": [
+            96,
+            879,
+            91,
+            72
+          ],
+          "anchor": [
+            45,
+            72
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "seat-standard-south-back-span2-mask",
+            "sourceRect": [
+              0,
+              0,
+              91,
+              72
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "variant": "standard",
+      "offsetY": -12,
+      "wallPlane": {
+        "origin": [
+          8,
+          2
+        ],
+        "horizontal": [
+          70,
+          12
+        ],
+        "vertical": [
+          0,
+          49
+        ]
+      },
+      "seatSpan": 2
+    },
+    {
+      "id": "seat-standard-south-under-span2",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "under",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.55,
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "seat-standard-south-under-span2-0",
+          "source": "supplement6",
+          "sourceRect": [
+            96,
+            951,
+            102,
+            45
+          ],
+          "anchor": [
+            51,
+            45
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "seat-standard-south-under-span2-mask",
+            "sourceRect": [
+              0,
+              0,
+              102,
+              45
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "variant": "standard",
+      "wallPlane": {
+        "origin": [
+          11,
+          30
+        ],
+        "horizontal": [
+          80,
+          7
+        ],
+        "vertical": [
+          0,
+          -29
+        ]
+      },
+      "seatSpan": 2
+    },
+    {
+      "id": "seat-standard-north-base-span5",
+      "kind": "seat",
+      "direction": "north",
+      "motion": "base",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.55,
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "seat-standard-north-base-span5-0",
+          "source": "supplement6",
+          "sourceRect": [
+            491,
+            765,
+            214,
+            61
+          ],
+          "anchor": [
+            107,
+            61
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "seat-standard-north-base-span5-mask",
+            "sourceRect": [
+              0,
+              0,
+              214,
+              61
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "variant": "standard",
+      "offsetY": -5,
+      "wallPlane": {
+        "origin": [
+          33,
+          3
+        ],
+        "horizontal": [
+          175,
+          26
+        ],
+        "vertical": [
+          -31,
+          14
+        ]
+      },
+      "seatSpan": 5
+    },
+    {
+      "id": "seat-standard-north-back-span5",
+      "kind": "seat",
+      "direction": "north",
+      "motion": "back",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.55,
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "seat-standard-north-back-span5-0",
+          "source": "supplement6",
+          "sourceRect": [
+            514,
+            812,
+            188,
+            87
+          ],
+          "anchor": [
+            94,
+            87
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "seat-standard-north-back-span5-mask",
+            "sourceRect": [
+              0,
+              0,
+              188,
+              87
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "variant": "standard",
+      "offsetY": -12,
+      "wallPlane": {
+        "origin": [
+          9,
+          9
+        ],
+        "horizontal": [
+          165,
+          24
+        ],
+        "vertical": [
+          0,
+          35
+        ]
+      },
+      "seatSpan": 5
+    },
+    {
+      "id": "seat-standard-north-under-span5",
+      "kind": "seat",
+      "direction": "north",
+      "motion": "under",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.55,
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "seat-standard-north-under-span5-0",
+          "source": "supplement6",
+          "sourceRect": [
+            504,
+            948,
+            200,
+            55
+          ],
+          "anchor": [
+            100,
+            55
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "seat-standard-north-under-span5-mask",
+            "sourceRect": [
+              0,
+              0,
+              200,
+              55
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "variant": "standard",
+      "wallPlane": {
+        "origin": [
+          11,
+          35
+        ],
+        "horizontal": [
+          173,
+          13
+        ],
+        "vertical": [
+          0,
+          -30
+        ]
+      },
+      "seatSpan": 5
+    },
+    {
+      "id": "seat-standard-south-base-span5",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "base",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.55,
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "seat-standard-south-base-span5-0",
+          "source": "supplement6",
+          "sourceRect": [
+            491,
+            765,
+            214,
+            61
+          ],
+          "anchor": [
+            107,
+            61
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "seat-standard-south-base-span5-mask",
+            "sourceRect": [
+              0,
+              0,
+              214,
+              61
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "variant": "standard",
+      "offsetY": -5,
+      "wallPlane": {
+        "origin": [
+          33,
+          3
+        ],
+        "horizontal": [
+          175,
+          26
+        ],
+        "vertical": [
+          -31,
+          14
+        ]
+      },
+      "seatSpan": 5
+    },
+    {
+      "id": "seat-standard-south-back-span5",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "back",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.55,
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "seat-standard-south-back-span5-0",
+          "source": "supplement6",
+          "sourceRect": [
+            502,
+            878,
+            203,
+            78
+          ],
+          "anchor": [
+            101,
+            78
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "seat-standard-south-back-span5-mask",
+            "sourceRect": [
+              0,
+              0,
+              203,
+              78
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "variant": "standard",
+      "offsetY": -12,
+      "wallPlane": {
+        "origin": [
+          9,
+          0
+        ],
+        "horizontal": [
+          181,
+          21
+        ],
+        "vertical": [
+          0,
+          50
+        ]
+      },
+      "seatSpan": 5
+    },
+    {
+      "id": "seat-standard-south-under-span5",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "under",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.55,
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "seat-standard-south-under-span5-0",
+          "source": "supplement6",
+          "sourceRect": [
+            504,
+            948,
+            200,
+            55
+          ],
+          "anchor": [
+            100,
+            55
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "seat-standard-south-under-span5-mask",
+            "sourceRect": [
+              0,
+              0,
+              200,
+              55
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "variant": "standard",
+      "wallPlane": {
+        "origin": [
+          11,
+          35
+        ],
+        "horizontal": [
+          173,
+          13
+        ],
+        "vertical": [
+          0,
+          -30
+        ]
+      },
+      "seatSpan": 5
+    },
+    {
+      "id": "seat-priority-north-base-span2",
+      "kind": "seat",
+      "direction": "north",
+      "motion": "base",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.55,
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "seat-priority-north-base-span2-0",
+          "source": "supplement6",
+          "sourceRect": [
+            831,
+            766,
+            94,
+            48
+          ],
+          "anchor": [
+            47,
+            48
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "seat-priority-north-base-span2-mask",
+            "sourceRect": [
+              0,
+              0,
+              94,
+              48
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "variant": "priority",
+      "offsetY": -5,
+      "wallPlane": {
+        "origin": [
+          30,
+          3
+        ],
+        "horizontal": [
+          61,
+          12
+        ],
+        "vertical": [
+          -26,
+          18
+        ]
+      },
+      "seatSpan": 2
+    },
+    {
+      "id": "seat-priority-north-back-span2",
+      "kind": "seat",
+      "direction": "north",
+      "motion": "back",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.55,
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "seat-priority-north-back-span2-0",
+          "source": "supplement6",
+          "sourceRect": [
+            828,
+            814,
+            91,
+            70
+          ],
+          "anchor": [
+            45,
+            70
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "seat-priority-north-back-span2-mask",
+            "sourceRect": [
+              0,
+              0,
+              91,
+              70
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "variant": "priority",
+      "offsetY": -12,
+      "wallPlane": {
+        "origin": [
+          11,
+          9
+        ],
+        "horizontal": [
+          67,
+          12
+        ],
+        "vertical": [
+          0,
+          35
+        ]
+      },
+      "seatSpan": 2
+    },
+    {
+      "id": "seat-priority-north-under-span2",
+      "kind": "seat",
+      "direction": "north",
+      "motion": "under",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.55,
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "seat-priority-north-under-span2-0",
+          "source": "supplement6",
+          "sourceRect": [
+            817,
+            950,
+            104,
+            48
+          ],
+          "anchor": [
+            52,
+            48
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "seat-priority-north-under-span2-mask",
+            "sourceRect": [
+              0,
+              0,
+              104,
+              48
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "variant": "priority",
+      "wallPlane": {
+        "origin": [
+          12,
+          30
+        ],
+        "horizontal": [
+          78,
+          7
+        ],
+        "vertical": [
+          0,
+          -28
+        ]
+      },
+      "seatSpan": 2
+    },
+    {
+      "id": "seat-priority-south-base-span2",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "base",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.55,
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "seat-priority-south-base-span2-0",
+          "source": "supplement6",
+          "sourceRect": [
+            831,
+            766,
+            94,
+            48
+          ],
+          "anchor": [
+            47,
+            48
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "seat-priority-south-base-span2-mask",
+            "sourceRect": [
+              0,
+              0,
+              94,
+              48
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "variant": "priority",
+      "offsetY": -5,
+      "wallPlane": {
+        "origin": [
+          30,
+          3
+        ],
+        "horizontal": [
+          61,
+          12
+        ],
+        "vertical": [
+          -26,
+          18
+        ]
+      },
+      "seatSpan": 2
+    },
+    {
+      "id": "seat-priority-south-back-span2",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "back",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.55,
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "seat-priority-south-back-span2-0",
+          "source": "supplement6",
+          "sourceRect": [
+            821,
+            877,
+            96,
+            76
+          ],
+          "anchor": [
+            48,
+            76
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "seat-priority-south-back-span2-mask",
+            "sourceRect": [
+              0,
+              0,
+              96,
+              76
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "variant": "priority",
+      "offsetY": -12,
+      "wallPlane": {
+        "origin": [
+          10,
+          4
+        ],
+        "horizontal": [
+          72,
+          12
+        ],
+        "vertical": [
+          0,
+          48
+        ]
+      },
+      "seatSpan": 2
+    },
+    {
+      "id": "seat-priority-south-under-span2",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "under",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.55,
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "seat-priority-south-under-span2-0",
+          "source": "supplement6",
+          "sourceRect": [
+            817,
+            950,
+            104,
+            48
+          ],
+          "anchor": [
+            52,
+            48
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "seat-priority-south-under-span2-mask",
+            "sourceRect": [
+              0,
+              0,
+              104,
+              48
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "variant": "priority",
+      "wallPlane": {
+        "origin": [
+          12,
+          30
+        ],
+        "horizontal": [
+          78,
+          7
+        ],
+        "vertical": [
+          0,
+          -28
+        ]
+      },
+      "seatSpan": 2
+    },
+    {
+      "id": "seat-priority-north-base-span5",
+      "kind": "seat",
+      "direction": "north",
+      "motion": "base",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.55,
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "seat-priority-north-base-span5-0",
+          "source": "supplement6",
+          "sourceRect": [
+            1208,
+            764,
+            218,
+            64
+          ],
+          "anchor": [
+            109,
+            64
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "seat-priority-north-base-span5-mask",
+            "sourceRect": [
+              0,
+              0,
+              218,
+              64
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "variant": "priority",
+      "offsetY": -5,
+      "wallPlane": {
+        "origin": [
+          32,
+          4
+        ],
+        "horizontal": [
+          180,
+          26
+        ],
+        "vertical": [
+          -29,
+          15
+        ]
+      },
+      "seatSpan": 5
+    },
+    {
+      "id": "seat-priority-north-back-span5",
+      "kind": "seat",
+      "direction": "north",
+      "motion": "back",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.55,
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "seat-priority-north-back-span5-0",
+          "source": "supplement6",
+          "sourceRect": [
+            1231,
+            811,
+            195,
+            91
+          ],
+          "anchor": [
+            97,
+            91
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "seat-priority-north-back-span5-mask",
+            "sourceRect": [
+              0,
+              0,
+              195,
+              91
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "variant": "priority",
+      "offsetY": -12,
+      "wallPlane": {
+        "origin": [
+          17,
+          13
+        ],
+        "horizontal": [
+          162,
+          23
+        ],
+        "vertical": [
+          0,
+          33
+        ]
+      },
+      "seatSpan": 5
+    },
+    {
+      "id": "seat-priority-north-under-span5",
+      "kind": "seat",
+      "direction": "north",
+      "motion": "under",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.55,
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "seat-priority-north-under-span5-0",
+          "source": "supplement6",
+          "sourceRect": [
+            1204,
+            946,
+            224,
+            55
+          ],
+          "anchor": [
+            112,
+            55
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "seat-priority-north-under-span5-mask",
+            "sourceRect": [
+              0,
+              0,
+              224,
+              55
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "variant": "priority",
+      "wallPlane": {
+        "origin": [
+          37,
+          35
+        ],
+        "horizontal": [
+          171,
+          13
+        ],
+        "vertical": [
+          0,
+          -28
+        ]
+      },
+      "seatSpan": 5
+    },
+    {
+      "id": "seat-priority-south-base-span5",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "base",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.55,
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "seat-priority-south-base-span5-0",
+          "source": "supplement6",
+          "sourceRect": [
+            1208,
+            764,
+            218,
+            64
+          ],
+          "anchor": [
+            109,
+            64
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "seat-priority-south-base-span5-mask",
+            "sourceRect": [
+              0,
+              0,
+              218,
+              64
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "variant": "priority",
+      "offsetY": -5,
+      "wallPlane": {
+        "origin": [
+          32,
+          4
+        ],
+        "horizontal": [
+          180,
+          26
+        ],
+        "vertical": [
+          -29,
+          15
+        ]
+      },
+      "seatSpan": 5
+    },
+    {
+      "id": "seat-priority-south-back-span5",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "back",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.55,
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "seat-priority-south-back-span5-0",
+          "source": "supplement6",
+          "sourceRect": [
+            1205,
+            875,
+            225,
+            86
+          ],
+          "anchor": [
+            112,
+            86
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "seat-priority-south-back-span5-mask",
+            "sourceRect": [
+              0,
+              0,
+              225,
+              86
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "variant": "priority",
+      "offsetY": -12,
+      "wallPlane": {
+        "origin": [
+          36,
+          5
+        ],
+        "horizontal": [
+          178,
+          21
+        ],
+        "vertical": [
+          0,
+          49
+        ]
+      },
+      "seatSpan": 5
+    },
+    {
+      "id": "seat-priority-south-under-span5",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "under",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.55,
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "seat-priority-south-under-span5-0",
+          "source": "supplement6",
+          "sourceRect": [
+            1204,
+            946,
+            224,
+            55
+          ],
+          "anchor": [
+            112,
+            55
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "seat-priority-south-under-span5-mask",
+            "sourceRect": [
+              0,
+              0,
+              224,
+              55
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "variant": "priority",
+      "wallPlane": {
+        "origin": [
+          37,
+          35
+        ],
+        "horizontal": [
+          171,
+          13
+        ],
+        "vertical": [
+          0,
+          -28
+        ]
+      },
+      "seatSpan": 5
+    },
+    {
+      "id": "seat-standard-south-end-left",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "end-left",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.55,
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "seat-standard-south-end-left-0",
+          "source": "supplement6",
+          "sourceRect": [
+            26,
+            1000,
+            59,
+            86
+          ],
+          "anchor": [
+            29,
+            86
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "supplement6-mask",
+            "sourceRect": [
+              26,
+              1000,
+              59,
+              86
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "variant": "standard",
+      "wallPlane": {
+        "origin": [
+          7,
+          64
+        ],
+        "horizontal": [
+          39,
+          17
+        ],
+        "vertical": [
+          0,
+          -57
+        ]
+      }
+    },
+    {
+      "id": "seat-standard-south-end-right",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "end-right",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.55,
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "seat-standard-south-end-right-0",
+          "source": "supplement6",
+          "sourceRect": [
+            97,
+            1000,
+            53,
+            86
+          ],
+          "anchor": [
+            26,
+            86
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "supplement6-mask",
+            "sourceRect": [
+              97,
+              1000,
+              53,
+              86
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "variant": "standard",
+      "wallPlane": {
+        "origin": [
+          7,
+          64
+        ],
+        "horizontal": [
+          29,
+          17
+        ],
+        "vertical": [
+          2,
+          -57
+        ]
+      }
+    },
+    {
+      "id": "seat-priority-south-end-left",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "end-left",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.55,
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "seat-priority-south-end-left-0",
+          "source": "supplement6",
+          "sourceRect": [
+            26,
+            1000,
+            59,
+            86
+          ],
+          "anchor": [
+            29,
+            86
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "supplement6-mask",
+            "sourceRect": [
+              26,
+              1000,
+              59,
+              86
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "variant": "priority",
+      "wallPlane": {
+        "origin": [
+          7,
+          64
+        ],
+        "horizontal": [
+          39,
+          17
+        ],
+        "vertical": [
+          0,
+          -57
+        ]
+      }
+    },
+    {
+      "id": "seat-priority-south-end-right",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "end-right",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.55,
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "seat-priority-south-end-right-0",
+          "source": "supplement6",
+          "sourceRect": [
+            97,
+            1000,
+            53,
+            86
+          ],
+          "anchor": [
+            26,
+            86
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "supplement6-mask",
+            "sourceRect": [
+              97,
+              1000,
+              53,
+              86
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "variant": "priority",
+      "wallPlane": {
+        "origin": [
+          7,
+          64
+        ],
+        "horizontal": [
+          29,
+          17
+        ],
+        "vertical": [
+          2,
+          -57
+        ]
+      }
+    },
+    {
+      "id": "luggage-backpack-east",
+      "kind": "luggage",
+      "direction": "east",
+      "motion": "idle",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.5,
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "luggage-backpack-east-0",
+          "source": "supplement7",
+          "sourceRect": [
+            38,
+            57,
+            82,
+            100
+          ],
+          "anchor": [
+            41,
+            100
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "supplement7-mask",
+            "sourceRect": [
+              38,
+              57,
+              82,
+              100
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "variant": "backpack"
+    },
+    {
+      "id": "luggage-backpack-west",
+      "kind": "luggage",
+      "direction": "west",
+      "motion": "idle",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.5,
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "luggage-backpack-west-0",
+          "source": "supplement7",
+          "sourceRect": [
+            144,
+            57,
+            82,
+            100
+          ],
+          "anchor": [
+            41,
+            100
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "supplement7-mask",
+            "sourceRect": [
+              144,
+              57,
+              82,
+              100
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "variant": "backpack"
+    },
+    {
+      "id": "luggage-backpack-north",
+      "kind": "luggage",
+      "direction": "north",
+      "motion": "idle",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.5,
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "luggage-backpack-north-0",
+          "source": "supplement7",
+          "sourceRect": [
+            252,
+            57,
+            82,
+            100
+          ],
+          "anchor": [
+            41,
+            100
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "supplement7-mask",
+            "sourceRect": [
+              252,
+              57,
+              82,
+              100
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "variant": "backpack"
+    },
+    {
+      "id": "luggage-backpack-south",
+      "kind": "luggage",
+      "direction": "south",
+      "motion": "idle",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.5,
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "luggage-backpack-south-0",
+          "source": "supplement7",
+          "sourceRect": [
+            354,
+            57,
+            82,
+            100
+          ],
+          "anchor": [
+            41,
+            100
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "supplement7-mask",
+            "sourceRect": [
+              354,
+              57,
+              82,
+              100
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "variant": "backpack"
+    },
+    {
+      "id": "luggage-briefcase-east",
+      "kind": "luggage",
+      "direction": "east",
+      "motion": "idle",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.5,
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "luggage-briefcase-east-0",
+          "source": "supplement7",
+          "sourceRect": [
+            1010,
+            72,
+            77,
+            82
+          ],
+          "anchor": [
+            38,
+            82
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "supplement7-mask",
+            "sourceRect": [
+              1010,
+              72,
+              77,
+              82
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "variant": "briefcase"
+    },
+    {
+      "id": "luggage-briefcase-west",
+      "kind": "luggage",
+      "direction": "west",
+      "motion": "idle",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.5,
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "luggage-briefcase-west-0",
+          "source": "supplement7",
+          "sourceRect": [
+            1115,
+            72,
+            77,
+            82
+          ],
+          "anchor": [
+            38,
+            82
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "supplement7-mask",
+            "sourceRect": [
+              1115,
+              72,
+              77,
+              82
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "variant": "briefcase"
+    },
+    {
+      "id": "luggage-briefcase-north",
+      "kind": "luggage",
+      "direction": "north",
+      "motion": "idle",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.5,
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "luggage-briefcase-north-0",
+          "source": "supplement7",
+          "sourceRect": [
+            1231,
+            72,
+            77,
+            82
+          ],
+          "anchor": [
+            38,
+            82
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "supplement7-mask",
+            "sourceRect": [
+              1231,
+              72,
+              77,
+              82
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "variant": "briefcase"
+    },
+    {
+      "id": "luggage-briefcase-south",
+      "kind": "luggage",
+      "direction": "south",
+      "motion": "idle",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.5,
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "luggage-briefcase-south-0",
+          "source": "supplement7",
+          "sourceRect": [
+            1326,
+            72,
+            77,
+            82
+          ],
+          "anchor": [
+            38,
+            82
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "supplement7-mask",
+            "sourceRect": [
+              1326,
+              72,
+              77,
+              82
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "variant": "briefcase"
+    },
+    {
+      "id": "luggage-tote-east",
+      "kind": "luggage",
+      "direction": "east",
+      "motion": "idle",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.5,
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "luggage-tote-east-0",
+          "source": "supplement7",
+          "sourceRect": [
+            29,
+            207,
+            65,
+            98
+          ],
+          "anchor": [
+            32,
+            98
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "supplement7-mask",
+            "sourceRect": [
+              29,
+              207,
+              65,
+              98
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "variant": "tote"
+    },
+    {
+      "id": "luggage-tote-west",
+      "kind": "luggage",
+      "direction": "west",
+      "motion": "idle",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.5,
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "luggage-tote-west-0",
+          "source": "supplement7",
+          "sourceRect": [
+            119,
+            207,
+            65,
+            98
+          ],
+          "anchor": [
+            32,
+            98
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "supplement7-mask",
+            "sourceRect": [
+              119,
+              207,
+              65,
+              98
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "variant": "tote"
+    },
+    {
+      "id": "luggage-tote-north",
+      "kind": "luggage",
+      "direction": "north",
+      "motion": "idle",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.5,
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "luggage-tote-north-0",
+          "source": "supplement7",
+          "sourceRect": [
+            195,
+            207,
+            65,
+            98
+          ],
+          "anchor": [
+            32,
+            98
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "supplement7-mask",
+            "sourceRect": [
+              195,
+              207,
+              65,
+              98
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "variant": "tote"
+    },
+    {
+      "id": "luggage-tote-south",
+      "kind": "luggage",
+      "direction": "south",
+      "motion": "idle",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.5,
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "luggage-tote-south-0",
+          "source": "supplement7",
+          "sourceRect": [
+            267,
+            207,
+            65,
+            98
+          ],
+          "anchor": [
+            32,
+            98
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "supplement7-mask",
+            "sourceRect": [
+              267,
+              207,
+              65,
+              98
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "variant": "tote"
+    },
+    {
+      "id": "luggage-suitcase-east",
+      "kind": "luggage",
+      "direction": "east",
+      "motion": "idle",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.5,
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "luggage-suitcase-east-0",
+          "source": "supplement7",
+          "sourceRect": [
+            31,
+            343,
+            65,
+            127
+          ],
+          "anchor": [
+            32,
+            127
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "supplement7-mask",
+            "sourceRect": [
+              31,
+              343,
+              65,
+              127
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "variant": "suitcase"
+    },
+    {
+      "id": "luggage-suitcase-west",
+      "kind": "luggage",
+      "direction": "west",
+      "motion": "idle",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.5,
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "luggage-suitcase-west-0",
+          "source": "supplement7",
+          "sourceRect": [
+            116,
+            343,
+            65,
+            127
+          ],
+          "anchor": [
+            32,
+            127
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "supplement7-mask",
+            "sourceRect": [
+              116,
+              343,
+              65,
+              127
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "variant": "suitcase"
+    },
+    {
+      "id": "luggage-suitcase-north",
+      "kind": "luggage",
+      "direction": "north",
+      "motion": "idle",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.5,
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "luggage-suitcase-north-0",
+          "source": "supplement7",
+          "sourceRect": [
+            202,
+            343,
+            65,
+            127
+          ],
+          "anchor": [
+            32,
+            127
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "supplement7-mask",
+            "sourceRect": [
+              202,
+              343,
+              65,
+              127
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "variant": "suitcase"
+    },
+    {
+      "id": "luggage-suitcase-south",
+      "kind": "luggage",
+      "direction": "south",
+      "motion": "idle",
+      "layer": "equipment",
+      "loop": true,
+      "renderScale": 0.5,
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "frames": [
+        {
+          "id": "luggage-suitcase-south-0",
+          "source": "supplement7",
+          "sourceRect": [
+            282,
+            343,
+            65,
+            127
+          ],
+          "anchor": [
+            32,
+            127
+          ],
+          "duration": 160,
+          "mask": {
+            "source": "supplement7-mask",
+            "sourceRect": [
+              282,
+              343,
+              65,
+              127
+            ],
+            "channel": "luminance"
+          }
+        }
+      ],
+      "variant": "suitcase"
     }
   ]
 }

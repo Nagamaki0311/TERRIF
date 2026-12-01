@@ -1,0 +1,595 @@
+[
+  {
+    "id": "person-1-働人-1-north",
+    "kind": "働人",
+    "variant": "1",
+    "direction": "north",
+    "includesLuggage": true,
+    "luggageMode": "hand"
+  },
+  {
+    "id": "person-1-働人-1-east",
+    "kind": "働人",
+    "variant": "1",
+    "direction": "east",
+    "includesLuggage": true,
+    "luggageMode": "hand"
+  },
+  {
+    "id": "person-1-働人-1-west",
+    "kind": "働人",
+    "variant": "1",
+    "direction": "west",
+    "includesLuggage": true,
+    "luggageMode": "hand"
+  },
+  {
+    "id": "person-1-働人-1-south",
+    "kind": "働人",
+    "variant": "1",
+    "direction": "south",
+    "includesLuggage": true,
+    "luggageMode": "hand"
+  },
+  {
+    "id": "person-11-働人-2-north",
+    "kind": "働人",
+    "variant": "2",
+    "direction": "north",
+    "includesLuggage": false
+  },
+  {
+    "id": "person-11-働人-2-east",
+    "kind": "働人",
+    "variant": "2",
+    "direction": "east",
+    "includesLuggage": false
+  },
+  {
+    "id": "person-11-働人-2-west",
+    "kind": "働人",
+    "variant": "2",
+    "direction": "west",
+    "includesLuggage": false
+  },
+  {
+    "id": "person-11-働人-2-south",
+    "kind": "働人",
+    "variant": "2",
+    "direction": "south",
+    "includesLuggage": false
+  },
+  {
+    "id": "person-19-働人-3-north",
+    "kind": "働人",
+    "variant": "3",
+    "direction": "north",
+    "includesLuggage": false
+  },
+  {
+    "id": "person-19-働人-3-east",
+    "kind": "働人",
+    "variant": "3",
+    "direction": "east",
+    "includesLuggage": false
+  },
+  {
+    "id": "person-19-働人-3-west",
+    "kind": "働人",
+    "variant": "3",
+    "direction": "west",
+    "includesLuggage": false
+  },
+  {
+    "id": "person-19-働人-3-south",
+    "kind": "働人",
+    "variant": "3",
+    "direction": "south",
+    "includesLuggage": false
+  },
+  {
+    "id": "person-2-若人-0-north",
+    "kind": "若人",
+    "variant": "0",
+    "direction": "north",
+    "includesLuggage": false
+  },
+  {
+    "id": "person-2-若人-0-east",
+    "kind": "若人",
+    "variant": "0",
+    "direction": "east",
+    "includesLuggage": false
+  },
+  {
+    "id": "person-2-若人-0-west",
+    "kind": "若人",
+    "variant": "0",
+    "direction": "west",
+    "includesLuggage": false
+  },
+  {
+    "id": "person-2-若人-0-south",
+    "kind": "若人",
+    "variant": "0",
+    "direction": "south",
+    "includesLuggage": false
+  },
+  {
+    "id": "person-3-若人-1-north",
+    "kind": "若人",
+    "variant": "1",
+    "direction": "north",
+    "includesLuggage": false
+  },
+  {
+    "id": "person-3-若人-1-east",
+    "kind": "若人",
+    "variant": "1",
+    "direction": "east",
+    "includesLuggage": false
+  },
+  {
+    "id": "person-3-若人-1-west",
+    "kind": "若人",
+    "variant": "1",
+    "direction": "west",
+    "includesLuggage": false
+  },
+  {
+    "id": "person-3-若人-1-south",
+    "kind": "若人",
+    "variant": "1",
+    "direction": "south",
+    "includesLuggage": false
+  },
+  {
+    "id": "person-18-若人-2-north",
+    "kind": "若人",
+    "variant": "2",
+    "direction": "north",
+    "includesLuggage": true,
+    "luggageMode": "back"
+  },
+  {
+    "id": "person-18-若人-2-east",
+    "kind": "若人",
+    "variant": "2",
+    "direction": "east",
+    "includesLuggage": true,
+    "luggageMode": "back"
+  },
+  {
+    "id": "person-18-若人-2-west",
+    "kind": "若人",
+    "variant": "2",
+    "direction": "west",
+    "includesLuggage": true,
+    "luggageMode": "back"
+  },
+  {
+    "id": "person-18-若人-2-south",
+    "kind": "若人",
+    "variant": "2",
+    "direction": "south",
+    "includesLuggage": true,
+    "luggageMode": "back"
+  },
+  {
+    "id": "person-9-若人-3-north",
+    "kind": "若人",
+    "variant": "3",
+    "direction": "north",
+    "includesLuggage": true,
+    "luggageMode": "back"
+  },
+  {
+    "id": "person-9-若人-3-east",
+    "kind": "若人",
+    "variant": "3",
+    "direction": "east",
+    "includesLuggage": true,
+    "luggageMode": "back"
+  },
+  {
+    "id": "person-9-若人-3-west",
+    "kind": "若人",
+    "variant": "3",
+    "direction": "west",
+    "includesLuggage": true,
+    "luggageMode": "back"
+  },
+  {
+    "id": "person-9-若人-3-south",
+    "kind": "若人",
+    "variant": "3",
+    "direction": "south",
+    "includesLuggage": true,
+    "luggageMode": "back"
+  },
+  {
+    "id": "person-4-老人-0-north",
+    "kind": "老人",
+    "variant": "0",
+    "direction": "north",
+    "includesLuggage": false
+  },
+  {
+    "id": "person-4-老人-0-east",
+    "kind": "老人",
+    "variant": "0",
+    "direction": "east",
+    "includesLuggage": false
+  },
+  {
+    "id": "person-4-老人-0-west",
+    "kind": "老人",
+    "variant": "0",
+    "direction": "west",
+    "includesLuggage": false
+  },
+  {
+    "id": "person-4-老人-0-south",
+    "kind": "老人",
+    "variant": "0",
+    "direction": "south",
+    "includesLuggage": false
+  },
+  {
+    "id": "person-5-老人-1-north",
+    "kind": "老人",
+    "variant": "1",
+    "direction": "north",
+    "includesLuggage": false
+  },
+  {
+    "id": "person-5-老人-1-east",
+    "kind": "老人",
+    "variant": "1",
+    "direction": "east",
+    "includesLuggage": false
+  },
+  {
+    "id": "person-5-老人-1-west",
+    "kind": "老人",
+    "variant": "1",
+    "direction": "west",
+    "includesLuggage": false
+  },
+  {
+    "id": "person-5-老人-1-south",
+    "kind": "老人",
+    "variant": "1",
+    "direction": "south",
+    "includesLuggage": false
+  },
+  {
+    "id": "person-14-老人-2-north",
+    "kind": "老人",
+    "variant": "2",
+    "direction": "north",
+    "includesLuggage": false
+  },
+  {
+    "id": "person-14-老人-2-east",
+    "kind": "老人",
+    "variant": "2",
+    "direction": "east",
+    "includesLuggage": false
+  },
+  {
+    "id": "person-14-老人-2-west",
+    "kind": "老人",
+    "variant": "2",
+    "direction": "west",
+    "includesLuggage": false
+  },
+  {
+    "id": "person-14-老人-2-south",
+    "kind": "老人",
+    "variant": "2",
+    "direction": "south",
+    "includesLuggage": false
+  },
+  {
+    "id": "person-15-老人-3-north",
+    "kind": "老人",
+    "variant": "3",
+    "direction": "north",
+    "includesLuggage": false
+  },
+  {
+    "id": "person-15-老人-3-east",
+    "kind": "老人",
+    "variant": "3",
+    "direction": "east",
+    "includesLuggage": false
+  },
+  {
+    "id": "person-15-老人-3-west",
+    "kind": "老人",
+    "variant": "3",
+    "direction": "west",
+    "includesLuggage": false
+  },
+  {
+    "id": "person-15-老人-3-south",
+    "kind": "老人",
+    "variant": "3",
+    "direction": "south",
+    "includesLuggage": false
+  },
+  {
+    "id": "person-6-休人-0-north",
+    "kind": "休人",
+    "variant": "0",
+    "direction": "north",
+    "includesLuggage": true,
+    "luggageMode": "hand"
+  },
+  {
+    "id": "person-6-休人-0-east",
+    "kind": "休人",
+    "variant": "0",
+    "direction": "east",
+    "includesLuggage": true,
+    "luggageMode": "hand"
+  },
+  {
+    "id": "person-6-休人-0-west",
+    "kind": "休人",
+    "variant": "0",
+    "direction": "west",
+    "includesLuggage": true,
+    "luggageMode": "hand"
+  },
+  {
+    "id": "person-6-休人-0-south",
+    "kind": "休人",
+    "variant": "0",
+    "direction": "south",
+    "includesLuggage": true,
+    "luggageMode": "hand"
+  },
+  {
+    "id": "person-10-休人-1-north",
+    "kind": "休人",
+    "variant": "1",
+    "direction": "north",
+    "includesLuggage": true,
+    "luggageMode": "hand"
+  },
+  {
+    "id": "person-10-休人-1-east",
+    "kind": "休人",
+    "variant": "1",
+    "direction": "east",
+    "includesLuggage": false
+  },
+  {
+    "id": "person-10-休人-1-west",
+    "kind": "休人",
+    "variant": "1",
+    "direction": "west",
+    "includesLuggage": false
+  },
+  {
+    "id": "person-10-休人-1-south",
+    "kind": "休人",
+    "variant": "1",
+    "direction": "south",
+    "includesLuggage": false
+  },
+  {
+    "id": "person-13-休人-2-north",
+    "kind": "休人",
+    "variant": "2",
+    "direction": "north",
+    "includesLuggage": false
+  },
+  {
+    "id": "person-13-休人-2-east",
+    "kind": "休人",
+    "variant": "2",
+    "direction": "east",
+    "includesLuggage": false
+  },
+  {
+    "id": "person-13-休人-2-west",
+    "kind": "休人",
+    "variant": "2",
+    "direction": "west",
+    "includesLuggage": false
+  },
+  {
+    "id": "person-13-休人-2-south",
+    "kind": "休人",
+    "variant": "2",
+    "direction": "south",
+    "includesLuggage": false
+  },
+  {
+    "id": "person-16-休人-3-north",
+    "kind": "休人",
+    "variant": "3",
+    "direction": "north",
+    "includesLuggage": true,
+    "luggageMode": "hand"
+  },
+  {
+    "id": "person-16-休人-3-east",
+    "kind": "休人",
+    "variant": "3",
+    "direction": "east",
+    "includesLuggage": true,
+    "luggageMode": "hand"
+  },
+  {
+    "id": "person-16-休人-3-west",
+    "kind": "休人",
+    "variant": "3",
+    "direction": "west",
+    "includesLuggage": true,
+    "luggageMode": "hand"
+  },
+  {
+    "id": "person-16-休人-3-south",
+    "kind": "休人",
+    "variant": "3",
+    "direction": "south",
+    "includesLuggage": true,
+    "luggageMode": "hand"
+  },
+  {
+    "id": "person-7-客人-0-north",
+    "kind": "客人",
+    "variant": "0",
+    "direction": "north",
+    "includesLuggage": true,
+    "luggageMode": "back"
+  },
+  {
+    "id": "person-7-客人-0-east",
+    "kind": "客人",
+    "variant": "0",
+    "direction": "east",
+    "includesLuggage": true,
+    "luggageMode": "back"
+  },
+  {
+    "id": "person-7-客人-0-west",
+    "kind": "客人",
+    "variant": "0",
+    "direction": "west",
+    "includesLuggage": true,
+    "luggageMode": "back"
+  },
+  {
+    "id": "person-7-客人-0-south",
+    "kind": "客人",
+    "variant": "0",
+    "direction": "south",
+    "includesLuggage": true,
+    "luggageMode": "back"
+  },
+  {
+    "id": "person-8-客人-1-north",
+    "kind": "客人",
+    "variant": "1",
+    "direction": "north",
+    "includesLuggage": true,
+    "luggageMode": "hand"
+  },
+  {
+    "id": "person-8-客人-1-east",
+    "kind": "客人",
+    "variant": "1",
+    "direction": "east",
+    "includesLuggage": true,
+    "luggageMode": "hand"
+  },
+  {
+    "id": "person-8-客人-1-west",
+    "kind": "客人",
+    "variant": "1",
+    "direction": "west",
+    "includesLuggage": true,
+    "luggageMode": "hand"
+  },
+  {
+    "id": "person-8-客人-1-south",
+    "kind": "客人",
+    "variant": "1",
+    "direction": "south",
+    "includesLuggage": true,
+    "luggageMode": "hand"
+  },
+  {
+    "id": "person-17-客人-2-north",
+    "kind": "客人",
+    "variant": "2",
+    "direction": "north",
+    "includesLuggage": true,
+    "luggageMode": "hand"
+  },
+  {
+    "id": "person-17-客人-2-east",
+    "kind": "客人",
+    "variant": "2",
+    "direction": "east",
+    "includesLuggage": true,
+    "luggageMode": "hand"
+  },
+  {
+    "id": "person-17-客人-2-west",
+    "kind": "客人",
+    "variant": "2",
+    "direction": "west",
+    "includesLuggage": true,
+    "luggageMode": "hand"
+  },
+  {
+    "id": "person-17-客人-2-south",
+    "kind": "客人",
+    "variant": "2",
+    "direction": "south",
+    "includesLuggage": true,
+    "luggageMode": "hand"
+  },
+  {
+    "id": "person-12-客人-3-north",
+    "kind": "客人",
+    "variant": "3",
+    "direction": "north",
+    "includesLuggage": false
+  },
+  {
+    "id": "person-12-客人-3-east",
+    "kind": "客人",
+    "variant": "3",
+    "direction": "east",
+    "includesLuggage": false
+  },
+  {
+    "id": "person-12-客人-3-west",
+    "kind": "客人",
+    "variant": "3",
+    "direction": "west",
+    "includesLuggage": false
+  },
+  {
+    "id": "person-12-客人-3-south",
+    "kind": "客人",
+    "variant": "3",
+    "direction": "south",
+    "includesLuggage": false
+  },
+  {
+    "id": "business-idle-east",
+    "kind": "働人",
+    "variant": "0",
+    "direction": "east",
+    "includesLuggage": false
+  },
+  {
+    "id": "business-idle-north",
+    "kind": "働人",
+    "variant": "0",
+    "direction": "north",
+    "includesLuggage": false
+  },
+  {
+    "id": "business-idle-west",
+    "kind": "働人",
+    "variant": "0",
+    "direction": "west",
+    "includesLuggage": false
+  },
+  {
+    "id": "business-idle-south",
+    "kind": "働人",
+    "variant": "0",
+    "direction": "south",
+    "includesLuggage": false
+  }
+]

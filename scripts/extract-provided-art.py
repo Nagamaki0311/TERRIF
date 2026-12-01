@@ -100,8 +100,18 @@ def clip(key, kind, direction, motion, boxes, sheet=1, variant=None, posture='st
     for n, box in enumerate(boxes):
         silhouette(sheet, box, posture == 'seated')
         w, h = box[2:]
+        # The rear chair's dark blue top survives the generic color mask.
+        # Its measured first occluding scanline is y30 in these raw cells.
+        # Only visible torso pixels above it are body; no hidden legs exist.
+        rear_occluded = sheet == 2 and direction in ('west', 'south') and posture == 'seated' and (
+            motion in ('seated-idle', 'sleep') or motion == 'sit' and n > 0 or motion == 'rise' and n < 3)
+        if rear_occluded:
+            ImageDraw.Draw(MASKS[1]).rectangle((box[0],box[1]+30,box[0]+w-1,box[1]+h-1),fill=0)
         frames.append({'id': f'{key}-{n}', 'source': f'sheet{sheet}', 'sourceRect': box, 'anchor': anchors[n] if anchors else [w//2, h-2], 'duration': 140,
                        'mask': {'source': maskid or f'mask{sheet}', 'sourceRect': box, 'channel': 'luminance'}})
+    for n, frame in enumerate(frames):
+        if sheet == 2 and direction in ('west', 'south') and posture == 'seated' and (motion in ('seated-idle', 'sleep') or motion == 'sit' and n > 0 or motion == 'rise' and n < 3):
+            frame['seatContact'] = [19,30]
     animation = {'id': key, 'kind': kind, 'direction': direction, 'motion': motion, 'layer': layer, 'loop': loop, 'renderScale': scale,
                  'subjects': 1 if layer == 'body' else 0, 'includesSeat': seat, 'includesLuggage': False, 'frames': frames}
     if variant is not None: animation['variant'] = str(variant)
@@ -120,7 +130,13 @@ for kind, types in mapping.items():
             # Mother has one adult at either side of the separately visible child.
             box = [centres[col]+dx-17, 127+row*210+dy, 35, 73]
             clip(f'person-{appearance}-{kind}-{variant}-{direction}', kind, direction, 'idle', [box], variant=variant)
-            recipe['animations'][-1]['includesLuggage'] = appearance in [0,1,6,7,8,9,16,17]
+            # Audit actual source cells, including straps in front views of the
+            # same integrated backpack. No unmatched bagless identity is used.
+            baked_back = appearance in [7,9,18]
+            baked_hand = appearance in [0,1,6,8,16,17] or appearance == 10 and direction == 'north'
+            recipe['animations'][-1]['includesLuggage'] = baked_back or baked_hand
+            if baked_back or baked_hand:
+                recipe['animations'][-1]['luggageMode'] = 'back' if baked_back else 'hand'
 
 # Actual 4-direction businessman motion cells. No invented motion for other
 # appearances. In the supplied sheet several advertised 6F clips contain 4 cells.
@@ -170,7 +186,17 @@ for kind, box, scale in equipment:
         bin_mask=Image.new('L',(box[2],box[3])); ImageDraw.Draw(bin_mask).polygon([(4,15),(30,1),(65,13),(64,64),(31,73),(4,59)],fill=255)
         MASKS[2].paste(bin_mask,box[:2])
     if kind == 'floor':
+        recipe['animations'][-1]['wallPlane'] = {'origin':[10,41],'horizontal':[40,19],'vertical':[52,-32]}
         floor_mask=Image.new('L',(box[2],box[3])); ImageDraw.Draw(floor_mask).polygon([(4,42),(73,2),(114,21),(53,66)],fill=255)
+        # Floor tiling samples this complete plane. Check the actual explicit
+        # mask independently of source alpha (original floor alpha is <255).
+        interior=Image.new('L',(box[2],box[3]))
+        ImageDraw.Draw(interior).polygon([(10,41),(50,60),(102,28),(62,9)],fill=255)
+        for yy in range(box[3]):
+            for xx in range(box[2]):
+                if interior.getpixel((xx,yy)):
+                    assert floor_mask.getpixel((xx,yy)) == 255, ('floor mask hole',xx,yy)
+                    assert IMAGES[2].getpixel((box[0]+xx,box[1]+yy))[3] >= 220, ('floor source hole',xx,yy)
         MASKS[2].paste(floor_mask,box[:2])
 
 # Split each supplied chair across a measured diagonal. Base/back masks are
@@ -218,6 +244,11 @@ for kind, motion, xs, y, w, h, scale in object_groups:
     clip(f'object-animation-{kind}-{motion}', kind, direction, motion, [[x-w//2,y,w,h] for x in xs], sheet=4, layer='equipment', scale=scale)
     if kind == 'strap': recipe['animations'][-1]['offsetY']=-3
 
+# Supplemental recipes retain the existing extraction and add verified cutouts.
+supplement_spec = importlib.util.spec_from_file_location('supplement', ROOT / 'scripts' / 'extract-supplement-art.py')
+supplement = importlib.util.module_from_spec(supplement_spec); supplement_spec.loader.exec_module(supplement)
+supplement.extend(recipe, ASSETS)
+
 for i, mask in enumerate(MASKS): mask.save(ASSETS / 'masks' / f'sheet{i+1}.png')
 for name, mask in EXTRA_MASKS.items(): mask.save(ASSETS / 'masks' / f'{name}.png')
 path = ASSETS / 'provided-art.recipe.json'
@@ -225,6 +256,7 @@ path.write_text(json.dumps(recipe, ensure_ascii=False, indent=2)+'\n')
 spec = importlib.util.spec_from_file_location('atlas_builder', ROOT / 'scripts' / 'build-atlas.py')
 module = importlib.util.module_from_spec(spec); spec.loader.exec_module(module)
 metadata = module.build(path, ROOT / 'public' / 'art' / 'passengers')
+supplement.qa(metadata, ASSETS, ROOT / 'public' / 'art' / 'passengers')
 # Old generated masks are not provenance inputs for the current pack.
 retained={Path(source['file']).name for source in metadata['sources']}
 for stale in (ROOT/'public/art/passengers/originals').iterdir():
@@ -233,6 +265,7 @@ coverage={'appearances':20,'clips':len(metadata['animations']),'frames':len(meta
     'motionOwner':{'kind':'働人','variant':'0'},
     'missing':['matching motion sets for other 19 appearances','unobscured rear chair base','priority rear chair shell','unoccluded seated rear lower body'],
     'provenance':'Source RGB unchanged; source alpha multiplied by explicit masks; source files preserved byte-exact'}
+coverage.update(supplement.coverage(metadata))
 (ASSETS/'coverage.json').write_text(json.dumps(coverage,ensure_ascii=False,indent=2)+'\n')
 
 # A contact sheet on contrasting backgrounds makes halos and unwanted chair

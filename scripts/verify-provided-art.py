@@ -14,6 +14,10 @@ metadata = json.loads((PACK / 'atlas.json').read_text())
 atlas = Image.open(PACK / 'atlas.png').convert('RGBA')
 sources = {s['id']: Image.open(ROOT / 'assets' / s['file']).convert('RGBA') for s in recipe['sources']}
 frames = {f['id']: f for f in metadata['frames']}
+# Also check preserved source sheets that were deliberately not registered as
+# frames (ambiguous or ghosted candidates must not become fake coverage).
+for name, digest in json.loads((ROOT/'assets/supplement-source-hashes.json').read_text()).items():
+    assert sha256((ROOT/'assets'/name).read_bytes()).hexdigest() == digest, name
 for source in metadata['sources']:
     preserved = PACK / source['file']
     assert sha256(preserved.read_bytes()).hexdigest() == source['sha256'], source['id']

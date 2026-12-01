@@ -120,3 +120,22 @@ dialog section > p { margin: 12px 0; line-height: 1.8; }
 .incident-distribution div { border-top: 2px solid #7ba5ae; padding-top: 6px; }
 .incident-distribution dt { color: var(--muted); font-size: 12px; }
 .incident-distribution dd { margin: 2px 0 0; font-size: 15px; }
+
+/* Short phone viewports keep observation space and a single accessible event entry. */
+@media (max-height: 500px) and (max-width: 1000px) {
+  .topbar { flex-basis: 48px; padding: 2px 12px; }
+  h1 { font-size: 16px; }
+  h1 > span { width: 28px; height: 28px; }
+  .journey { padding: 3px 12px; gap: 3px 12px; font-size: 12px; }
+  .journey strong { font-size: 13px; }
+  #condition { flex-basis: auto; margin-left: auto; }
+  .intervention-panel { padding: 2px 12px 5px; }
+  .intervention-hint { min-height: 20px; font-size: 11px; }
+  .tools button { min-height: 44px; padding: 2px 8px; }
+  .tools small { display: none; }
+  .incident-feed { width: 230px; right: 8px; bottom: 8px; }
+  .incident-feed li { padding: 2px 6px; }
+  .incident-feed li:not(:first-child) { display: none; }
+  .carriage:has(.passenger-card:not([hidden])) .incident-feed { display: none; }
+  .passenger-card { padding: 2px 10px 5px; bottom: 5px; }
+}

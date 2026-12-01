@@ -2,7 +2,7 @@
   "version": 1,
   "image": "atlas.png",
   "width": 2045,
-  "height": 649,
+  "height": 1011,
   "scale": 1,
   "frames": [
     {
@@ -4998,6 +4998,10 @@
         19,
         38
       ],
+      "seatContact": [
+        19,
+        30
+      ],
       "x": 897,
       "y": 230,
       "width": 38,
@@ -5019,6 +5023,10 @@
         19,
         38
       ],
+      "seatContact": [
+        19,
+        30
+      ],
       "x": 936,
       "y": 230,
       "width": 38,
@@ -5039,6 +5047,10 @@
       "sourceAnchor": [
         19,
         38
+      ],
+      "seatContact": [
+        19,
+        30
       ],
       "x": 975,
       "y": 230,
@@ -5082,6 +5094,10 @@
         19,
         38
       ],
+      "seatContact": [
+        19,
+        30
+      ],
       "x": 1053,
       "y": 230,
       "width": 38,
@@ -5103,6 +5119,10 @@
         19,
         38
       ],
+      "seatContact": [
+        19,
+        30
+      ],
       "x": 1092,
       "y": 230,
       "width": 38,
@@ -5123,6 +5143,10 @@
       "sourceAnchor": [
         19,
         38
+      ],
+      "seatContact": [
+        19,
+        30
       ],
       "x": 1131,
       "y": 230,
@@ -5313,6 +5337,10 @@
         19,
         38
       ],
+      "seatContact": [
+        19,
+        30
+      ],
       "x": 1482,
       "y": 230,
       "width": 38,
@@ -5333,6 +5361,10 @@
       "sourceAnchor": [
         19,
         38
+      ],
+      "seatContact": [
+        19,
+        30
       ],
       "x": 1521,
       "y": 230,
@@ -5355,6 +5387,10 @@
         19,
         38
       ],
+      "seatContact": [
+        19,
+        30
+      ],
       "x": 1560,
       "y": 230,
       "width": 38,
@@ -5375,6 +5411,10 @@
       "sourceAnchor": [
         19,
         38
+      ],
+      "seatContact": [
+        19,
+        30
       ],
       "x": 1599,
       "y": 230,
@@ -5397,6 +5437,10 @@
         19,
         38
       ],
+      "seatContact": [
+        19,
+        30
+      ],
       "x": 1638,
       "y": 230,
       "width": 38,
@@ -5417,6 +5461,10 @@
       "sourceAnchor": [
         19,
         38
+      ],
+      "seatContact": [
+        19,
+        30
       ],
       "x": 1677,
       "y": 230,
@@ -5439,6 +5487,10 @@
         19,
         38
       ],
+      "seatContact": [
+        19,
+        30
+      ],
       "x": 1716,
       "y": 230,
       "width": 38,
@@ -5459,6 +5511,10 @@
       "sourceAnchor": [
         19,
         38
+      ],
+      "seatContact": [
+        19,
+        30
       ],
       "x": 1755,
       "y": 230,
@@ -5691,6 +5747,10 @@
         19,
         38
       ],
+      "seatContact": [
+        19,
+        30
+      ],
       "x": 156,
       "y": 271,
       "width": 38,
@@ -5711,6 +5771,10 @@
       "sourceAnchor": [
         19,
         38
+      ],
+      "seatContact": [
+        19,
+        30
       ],
       "x": 195,
       "y": 271,
@@ -5733,6 +5797,10 @@
         19,
         38
       ],
+      "seatContact": [
+        19,
+        30
+      ],
       "x": 234,
       "y": 271,
       "width": 38,
@@ -5753,6 +5821,10 @@
       "sourceAnchor": [
         19,
         38
+      ],
+      "seatContact": [
+        19,
+        30
       ],
       "x": 273,
       "y": 271,
@@ -5775,6 +5847,10 @@
         19,
         38
       ],
+      "seatContact": [
+        19,
+        30
+      ],
       "x": 312,
       "y": 271,
       "width": 38,
@@ -5795,6 +5871,10 @@
       "sourceAnchor": [
         19,
         38
+      ],
+      "seatContact": [
+        19,
+        30
       ],
       "x": 351,
       "y": 271,
@@ -5817,6 +5897,10 @@
         19,
         38
       ],
+      "seatContact": [
+        19,
+        30
+      ],
       "x": 390,
       "y": 271,
       "width": 38,
@@ -5837,6 +5921,10 @@
       "sourceAnchor": [
         19,
         38
+      ],
+      "seatContact": [
+        19,
+        30
       ],
       "x": 429,
       "y": 271,
@@ -5859,6 +5947,10 @@
         19,
         38
       ],
+      "seatContact": [
+        19,
+        30
+      ],
       "x": 468,
       "y": 271,
       "width": 38,
@@ -5879,6 +5971,10 @@
       "sourceAnchor": [
         19,
         38
+      ],
+      "seatContact": [
+        19,
+        30
       ],
       "x": 507,
       "y": 271,
@@ -6069,6 +6165,10 @@
         19,
         38
       ],
+      "seatContact": [
+        19,
+        30
+      ],
       "x": 858,
       "y": 271,
       "width": 38,
@@ -6090,6 +6190,10 @@
         19,
         38
       ],
+      "seatContact": [
+        19,
+        30
+      ],
       "x": 897,
       "y": 271,
       "width": 38,
@@ -6110,6 +6214,10 @@
       "sourceAnchor": [
         19,
         38
+      ],
+      "seatContact": [
+        19,
+        30
       ],
       "x": 936,
       "y": 271,
@@ -6153,6 +6261,10 @@
         19,
         38
       ],
+      "seatContact": [
+        19,
+        30
+      ],
       "x": 1014,
       "y": 271,
       "width": 38,
@@ -6174,6 +6286,10 @@
         19,
         38
       ],
+      "seatContact": [
+        19,
+        30
+      ],
       "x": 1053,
       "y": 271,
       "width": 38,
@@ -6194,6 +6310,10 @@
       "sourceAnchor": [
         19,
         38
+      ],
+      "seatContact": [
+        19,
+        30
       ],
       "x": 1092,
       "y": 271,
@@ -7860,111 +7980,6 @@
       "height": 64
     },
     {
-      "id": "seat-standard-north-base-0",
-      "pivotX": 36,
-      "pivotY": 87,
-      "duration": 140,
-      "source": "sheet3",
-      "sourceRect": [
-        15,
-        115,
-        73,
-        99
-      ],
-      "sourceAnchor": [
-        36,
-        87
-      ],
-      "x": 648,
-      "y": 457,
-      "width": 73,
-      "height": 99
-    },
-    {
-      "id": "seat-standard-north-back-0",
-      "pivotX": 36,
-      "pivotY": 87,
-      "duration": 140,
-      "source": "sheet3",
-      "sourceRect": [
-        15,
-        115,
-        73,
-        99
-      ],
-      "sourceAnchor": [
-        36,
-        87
-      ],
-      "x": 722,
-      "y": 457,
-      "width": 73,
-      "height": 99
-    },
-    {
-      "id": "seat-priority-north-base-0",
-      "pivotX": 47,
-      "pivotY": 98,
-      "duration": 140,
-      "source": "sheet3",
-      "sourceRect": [
-        764,
-        110,
-        94,
-        110
-      ],
-      "sourceAnchor": [
-        47,
-        98
-      ],
-      "x": 796,
-      "y": 457,
-      "width": 94,
-      "height": 110
-    },
-    {
-      "id": "seat-priority-north-back-0",
-      "pivotX": 47,
-      "pivotY": 98,
-      "duration": 140,
-      "source": "sheet3",
-      "sourceRect": [
-        764,
-        110,
-        94,
-        110
-      ],
-      "sourceAnchor": [
-        47,
-        98
-      ],
-      "x": 891,
-      "y": 457,
-      "width": 94,
-      "height": 110
-    },
-    {
-      "id": "seat-standard-south-back-0",
-      "pivotX": 34,
-      "pivotY": 38,
-      "duration": 140,
-      "source": "sheet1",
-      "sourceRect": [
-        1182,
-        572,
-        68,
-        39
-      ],
-      "sourceAnchor": [
-        34,
-        38
-      ],
-      "x": 986,
-      "y": 457,
-      "width": 68,
-      "height": 39
-    },
-    {
       "id": "object-animation-door-open-0",
       "pivotX": 38,
       "pivotY": 65,
@@ -7980,7 +7995,7 @@
         38,
         65
       ],
-      "x": 1055,
+      "x": 648,
       "y": 457,
       "width": 76,
       "height": 67
@@ -8001,7 +8016,7 @@
         38,
         65
       ],
-      "x": 1132,
+      "x": 725,
       "y": 457,
       "width": 76,
       "height": 67
@@ -8022,7 +8037,7 @@
         38,
         65
       ],
-      "x": 1209,
+      "x": 802,
       "y": 457,
       "width": 76,
       "height": 67
@@ -8043,7 +8058,7 @@
         38,
         65
       ],
-      "x": 1286,
+      "x": 879,
       "y": 457,
       "width": 76,
       "height": 67
@@ -8064,7 +8079,7 @@
         38,
         65
       ],
-      "x": 1363,
+      "x": 956,
       "y": 457,
       "width": 76,
       "height": 67
@@ -8085,7 +8100,7 @@
         38,
         65
       ],
-      "x": 1440,
+      "x": 1033,
       "y": 457,
       "width": 76,
       "height": 67
@@ -8106,7 +8121,7 @@
         24,
         59
       ],
-      "x": 1517,
+      "x": 1110,
       "y": 457,
       "width": 49,
       "height": 61
@@ -8127,7 +8142,7 @@
         24,
         59
       ],
-      "x": 1567,
+      "x": 1160,
       "y": 457,
       "width": 49,
       "height": 61
@@ -8148,7 +8163,7 @@
         24,
         59
       ],
-      "x": 1617,
+      "x": 1210,
       "y": 457,
       "width": 49,
       "height": 61
@@ -8169,7 +8184,7 @@
         24,
         59
       ],
-      "x": 1667,
+      "x": 1260,
       "y": 457,
       "width": 49,
       "height": 61
@@ -8190,7 +8205,7 @@
         24,
         59
       ],
-      "x": 1717,
+      "x": 1310,
       "y": 457,
       "width": 49,
       "height": 61
@@ -8211,7 +8226,7 @@
         24,
         59
       ],
-      "x": 1767,
+      "x": 1360,
       "y": 457,
       "width": 49,
       "height": 61
@@ -8232,7 +8247,7 @@
         24,
         59
       ],
-      "x": 1817,
+      "x": 1410,
       "y": 457,
       "width": 49,
       "height": 61
@@ -8253,7 +8268,7 @@
         24,
         59
       ],
-      "x": 1867,
+      "x": 1460,
       "y": 457,
       "width": 49,
       "height": 61
@@ -8274,7 +8289,7 @@
         9,
         66
       ],
-      "x": 1917,
+      "x": 1510,
       "y": 457,
       "width": 18,
       "height": 68
@@ -8295,7 +8310,7 @@
         9,
         66
       ],
-      "x": 1936,
+      "x": 1529,
       "y": 457,
       "width": 18,
       "height": 68
@@ -8316,7 +8331,7 @@
         9,
         66
       ],
-      "x": 1955,
+      "x": 1548,
       "y": 457,
       "width": 18,
       "height": 68
@@ -8337,7 +8352,7 @@
         9,
         66
       ],
-      "x": 1974,
+      "x": 1567,
       "y": 457,
       "width": 18,
       "height": 68
@@ -8358,7 +8373,7 @@
         9,
         66
       ],
-      "x": 1993,
+      "x": 1586,
       "y": 457,
       "width": 18,
       "height": 68
@@ -8379,7 +8394,7 @@
         9,
         66
       ],
-      "x": 2012,
+      "x": 1605,
       "y": 457,
       "width": 18,
       "height": 68
@@ -8400,8 +8415,8 @@
         9,
         66
       ],
-      "x": 0,
-      "y": 581,
+      "x": 1624,
+      "y": 457,
       "width": 18,
       "height": 68
     },
@@ -8421,8 +8436,8 @@
         9,
         66
       ],
-      "x": 19,
-      "y": 581,
+      "x": 1643,
+      "y": 457,
       "width": 18,
       "height": 68
     },
@@ -8442,8 +8457,8 @@
         29,
         58
       ],
-      "x": 38,
-      "y": 581,
+      "x": 1662,
+      "y": 457,
       "width": 59,
       "height": 60
     },
@@ -8463,8 +8478,8 @@
         29,
         58
       ],
-      "x": 98,
-      "y": 581,
+      "x": 1722,
+      "y": 457,
       "width": 59,
       "height": 60
     },
@@ -8484,8 +8499,8 @@
         29,
         58
       ],
-      "x": 158,
-      "y": 581,
+      "x": 1782,
+      "y": 457,
       "width": 59,
       "height": 60
     },
@@ -8505,8 +8520,8 @@
         29,
         58
       ],
-      "x": 218,
-      "y": 581,
+      "x": 1842,
+      "y": 457,
       "width": 59,
       "height": 60
     },
@@ -8526,8 +8541,8 @@
         29,
         58
       ],
-      "x": 278,
-      "y": 581,
+      "x": 1902,
+      "y": 457,
       "width": 59,
       "height": 60
     },
@@ -8547,8 +8562,8 @@
         29,
         58
       ],
-      "x": 338,
-      "y": 581,
+      "x": 1962,
+      "y": 457,
       "width": 59,
       "height": 60
     },
@@ -8568,7 +8583,7 @@
         29,
         58
       ],
-      "x": 398,
+      "x": 0,
       "y": 581,
       "width": 59,
       "height": 60
@@ -8589,7 +8604,7 @@
         29,
         58
       ],
-      "x": 458,
+      "x": 60,
       "y": 581,
       "width": 59,
       "height": 60
@@ -8610,7 +8625,7 @@
         38,
         23
       ],
-      "x": 518,
+      "x": 120,
       "y": 581,
       "width": 76,
       "height": 25
@@ -8631,7 +8646,7 @@
         38,
         23
       ],
-      "x": 595,
+      "x": 197,
       "y": 581,
       "width": 76,
       "height": 25
@@ -8652,7 +8667,7 @@
         38,
         23
       ],
-      "x": 672,
+      "x": 274,
       "y": 581,
       "width": 76,
       "height": 25
@@ -8673,10 +8688,1249 @@
         38,
         23
       ],
-      "x": 749,
+      "x": 351,
       "y": 581,
       "width": 76,
       "height": 25
+    },
+    {
+      "id": "supplement-window-frame-0",
+      "pivotX": 52,
+      "pivotY": 113,
+      "duration": 160,
+      "source": "supplement7",
+      "sourceRect": [
+        25,
+        972,
+        105,
+        113
+      ],
+      "sourceAnchor": [
+        52,
+        113
+      ],
+      "x": 428,
+      "y": 581,
+      "width": 105,
+      "height": 113
+    },
+    {
+      "id": "supplement-window-glass-0",
+      "pivotX": 39,
+      "pivotY": 83,
+      "duration": 160,
+      "source": "supplement7",
+      "sourceRect": [
+        145,
+        991,
+        78,
+        83
+      ],
+      "sourceAnchor": [
+        39,
+        83
+      ],
+      "x": 534,
+      "y": 581,
+      "width": 78,
+      "height": 83
+    },
+    {
+      "id": "supplement-window-scenery-0",
+      "pivotX": 89,
+      "pivotY": 51,
+      "duration": 160,
+      "source": "supplementv2",
+      "sourceRect": [
+        861,
+        250,
+        179,
+        51
+      ],
+      "sourceAnchor": [
+        89,
+        51
+      ],
+      "x": 613,
+      "y": 581,
+      "width": 179,
+      "height": 51
+    },
+    {
+      "id": "seat-standard-north-base-0",
+      "pivotX": 30,
+      "pivotY": 44,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        27,
+        770,
+        61,
+        44
+      ],
+      "sourceAnchor": [
+        30,
+        44
+      ],
+      "x": 793,
+      "y": 581,
+      "width": 61,
+      "height": 44
+    },
+    {
+      "id": "seat-standard-north-back-0",
+      "pivotX": 26,
+      "pivotY": 64,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        29,
+        818,
+        53,
+        64
+      ],
+      "sourceAnchor": [
+        26,
+        64
+      ],
+      "x": 855,
+      "y": 581,
+      "width": 53,
+      "height": 64
+    },
+    {
+      "id": "seat-standard-north-under-0",
+      "pivotX": 29,
+      "pivotY": 38,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        25,
+        953,
+        58,
+        38
+      ],
+      "sourceAnchor": [
+        29,
+        38
+      ],
+      "x": 909,
+      "y": 581,
+      "width": 58,
+      "height": 38
+    },
+    {
+      "id": "seat-standard-south-base-0",
+      "pivotX": 30,
+      "pivotY": 44,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        27,
+        770,
+        61,
+        44
+      ],
+      "sourceAnchor": [
+        30,
+        44
+      ],
+      "x": 968,
+      "y": 581,
+      "width": 61,
+      "height": 44
+    },
+    {
+      "id": "seat-standard-south-back-0",
+      "pivotX": 28,
+      "pivotY": 65,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        25,
+        883,
+        56,
+        65
+      ],
+      "sourceAnchor": [
+        28,
+        65
+      ],
+      "x": 1030,
+      "y": 581,
+      "width": 56,
+      "height": 65
+    },
+    {
+      "id": "seat-standard-south-under-0",
+      "pivotX": 29,
+      "pivotY": 38,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        25,
+        953,
+        58,
+        38
+      ],
+      "sourceAnchor": [
+        29,
+        38
+      ],
+      "x": 1087,
+      "y": 581,
+      "width": 58,
+      "height": 38
+    },
+    {
+      "id": "seat-priority-north-base-0",
+      "pivotX": 33,
+      "pivotY": 44,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        755,
+        770,
+        66,
+        44
+      ],
+      "sourceAnchor": [
+        33,
+        44
+      ],
+      "x": 1146,
+      "y": 581,
+      "width": 66,
+      "height": 44
+    },
+    {
+      "id": "seat-priority-north-back-0",
+      "pivotX": 27,
+      "pivotY": 64,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        754,
+        818,
+        55,
+        64
+      ],
+      "sourceAnchor": [
+        27,
+        64
+      ],
+      "x": 1213,
+      "y": 581,
+      "width": 55,
+      "height": 64
+    },
+    {
+      "id": "seat-priority-north-under-0",
+      "pivotX": 29,
+      "pivotY": 38,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        747,
+        953,
+        58,
+        38
+      ],
+      "sourceAnchor": [
+        29,
+        38
+      ],
+      "x": 1269,
+      "y": 581,
+      "width": 58,
+      "height": 38
+    },
+    {
+      "id": "seat-priority-south-base-0",
+      "pivotX": 33,
+      "pivotY": 44,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        755,
+        770,
+        66,
+        44
+      ],
+      "sourceAnchor": [
+        33,
+        44
+      ],
+      "x": 1328,
+      "y": 581,
+      "width": 66,
+      "height": 44
+    },
+    {
+      "id": "seat-priority-south-back-0",
+      "pivotX": 29,
+      "pivotY": 65,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        747,
+        883,
+        58,
+        65
+      ],
+      "sourceAnchor": [
+        29,
+        65
+      ],
+      "x": 1395,
+      "y": 581,
+      "width": 58,
+      "height": 65
+    },
+    {
+      "id": "seat-priority-south-under-0",
+      "pivotX": 29,
+      "pivotY": 38,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        747,
+        953,
+        58,
+        38
+      ],
+      "sourceAnchor": [
+        29,
+        38
+      ],
+      "x": 1454,
+      "y": 581,
+      "width": 58,
+      "height": 38
+    },
+    {
+      "id": "seat-standard-north-base-span2-0",
+      "pivotX": 46,
+      "pivotY": 46,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        105,
+        769,
+        92,
+        46
+      ],
+      "sourceAnchor": [
+        46,
+        46
+      ],
+      "x": 1513,
+      "y": 581,
+      "width": 92,
+      "height": 46
+    },
+    {
+      "id": "seat-standard-north-back-span2-0",
+      "pivotX": 44,
+      "pivotY": 68,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        101,
+        815,
+        88,
+        68
+      ],
+      "sourceAnchor": [
+        44,
+        68
+      ],
+      "x": 1606,
+      "y": 581,
+      "width": 88,
+      "height": 68
+    },
+    {
+      "id": "seat-standard-north-under-span2-0",
+      "pivotX": 51,
+      "pivotY": 45,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        96,
+        951,
+        102,
+        45
+      ],
+      "sourceAnchor": [
+        51,
+        45
+      ],
+      "x": 1695,
+      "y": 581,
+      "width": 102,
+      "height": 45
+    },
+    {
+      "id": "seat-standard-south-base-span2-0",
+      "pivotX": 46,
+      "pivotY": 46,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        105,
+        769,
+        92,
+        46
+      ],
+      "sourceAnchor": [
+        46,
+        46
+      ],
+      "x": 1798,
+      "y": 581,
+      "width": 92,
+      "height": 46
+    },
+    {
+      "id": "seat-standard-south-back-span2-0",
+      "pivotX": 45,
+      "pivotY": 72,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        96,
+        879,
+        91,
+        72
+      ],
+      "sourceAnchor": [
+        45,
+        72
+      ],
+      "x": 1891,
+      "y": 581,
+      "width": 91,
+      "height": 72
+    },
+    {
+      "id": "seat-standard-south-under-span2-0",
+      "pivotX": 51,
+      "pivotY": 45,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        96,
+        951,
+        102,
+        45
+      ],
+      "sourceAnchor": [
+        51,
+        45
+      ],
+      "x": 0,
+      "y": 695,
+      "width": 102,
+      "height": 45
+    },
+    {
+      "id": "seat-standard-north-base-span5-0",
+      "pivotX": 107,
+      "pivotY": 61,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        491,
+        765,
+        214,
+        61
+      ],
+      "sourceAnchor": [
+        107,
+        61
+      ],
+      "x": 103,
+      "y": 695,
+      "width": 214,
+      "height": 61
+    },
+    {
+      "id": "seat-standard-north-back-span5-0",
+      "pivotX": 94,
+      "pivotY": 87,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        514,
+        812,
+        188,
+        87
+      ],
+      "sourceAnchor": [
+        94,
+        87
+      ],
+      "x": 318,
+      "y": 695,
+      "width": 188,
+      "height": 87
+    },
+    {
+      "id": "seat-standard-north-under-span5-0",
+      "pivotX": 100,
+      "pivotY": 55,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        504,
+        948,
+        200,
+        55
+      ],
+      "sourceAnchor": [
+        100,
+        55
+      ],
+      "x": 507,
+      "y": 695,
+      "width": 200,
+      "height": 55
+    },
+    {
+      "id": "seat-standard-south-base-span5-0",
+      "pivotX": 107,
+      "pivotY": 61,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        491,
+        765,
+        214,
+        61
+      ],
+      "sourceAnchor": [
+        107,
+        61
+      ],
+      "x": 708,
+      "y": 695,
+      "width": 214,
+      "height": 61
+    },
+    {
+      "id": "seat-standard-south-back-span5-0",
+      "pivotX": 101,
+      "pivotY": 78,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        502,
+        878,
+        203,
+        78
+      ],
+      "sourceAnchor": [
+        101,
+        78
+      ],
+      "x": 923,
+      "y": 695,
+      "width": 203,
+      "height": 78
+    },
+    {
+      "id": "seat-standard-south-under-span5-0",
+      "pivotX": 100,
+      "pivotY": 55,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        504,
+        948,
+        200,
+        55
+      ],
+      "sourceAnchor": [
+        100,
+        55
+      ],
+      "x": 1127,
+      "y": 695,
+      "width": 200,
+      "height": 55
+    },
+    {
+      "id": "seat-priority-north-base-span2-0",
+      "pivotX": 47,
+      "pivotY": 48,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        831,
+        766,
+        94,
+        48
+      ],
+      "sourceAnchor": [
+        47,
+        48
+      ],
+      "x": 1328,
+      "y": 695,
+      "width": 94,
+      "height": 48
+    },
+    {
+      "id": "seat-priority-north-back-span2-0",
+      "pivotX": 45,
+      "pivotY": 70,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        828,
+        814,
+        91,
+        70
+      ],
+      "sourceAnchor": [
+        45,
+        70
+      ],
+      "x": 1423,
+      "y": 695,
+      "width": 91,
+      "height": 70
+    },
+    {
+      "id": "seat-priority-north-under-span2-0",
+      "pivotX": 52,
+      "pivotY": 48,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        817,
+        950,
+        104,
+        48
+      ],
+      "sourceAnchor": [
+        52,
+        48
+      ],
+      "x": 1515,
+      "y": 695,
+      "width": 104,
+      "height": 48
+    },
+    {
+      "id": "seat-priority-south-base-span2-0",
+      "pivotX": 47,
+      "pivotY": 48,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        831,
+        766,
+        94,
+        48
+      ],
+      "sourceAnchor": [
+        47,
+        48
+      ],
+      "x": 1620,
+      "y": 695,
+      "width": 94,
+      "height": 48
+    },
+    {
+      "id": "seat-priority-south-back-span2-0",
+      "pivotX": 48,
+      "pivotY": 76,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        821,
+        877,
+        96,
+        76
+      ],
+      "sourceAnchor": [
+        48,
+        76
+      ],
+      "x": 1715,
+      "y": 695,
+      "width": 96,
+      "height": 76
+    },
+    {
+      "id": "seat-priority-south-under-span2-0",
+      "pivotX": 52,
+      "pivotY": 48,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        817,
+        950,
+        104,
+        48
+      ],
+      "sourceAnchor": [
+        52,
+        48
+      ],
+      "x": 1812,
+      "y": 695,
+      "width": 104,
+      "height": 48
+    },
+    {
+      "id": "seat-priority-north-base-span5-0",
+      "pivotX": 109,
+      "pivotY": 64,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        1208,
+        764,
+        218,
+        64
+      ],
+      "sourceAnchor": [
+        109,
+        64
+      ],
+      "x": 0,
+      "y": 783,
+      "width": 218,
+      "height": 64
+    },
+    {
+      "id": "seat-priority-north-back-span5-0",
+      "pivotX": 97,
+      "pivotY": 91,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        1231,
+        811,
+        195,
+        91
+      ],
+      "sourceAnchor": [
+        97,
+        91
+      ],
+      "x": 219,
+      "y": 783,
+      "width": 195,
+      "height": 91
+    },
+    {
+      "id": "seat-priority-north-under-span5-0",
+      "pivotX": 112,
+      "pivotY": 55,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        1204,
+        946,
+        224,
+        55
+      ],
+      "sourceAnchor": [
+        112,
+        55
+      ],
+      "x": 415,
+      "y": 783,
+      "width": 224,
+      "height": 55
+    },
+    {
+      "id": "seat-priority-south-base-span5-0",
+      "pivotX": 109,
+      "pivotY": 64,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        1208,
+        764,
+        218,
+        64
+      ],
+      "sourceAnchor": [
+        109,
+        64
+      ],
+      "x": 640,
+      "y": 783,
+      "width": 218,
+      "height": 64
+    },
+    {
+      "id": "seat-priority-south-back-span5-0",
+      "pivotX": 112,
+      "pivotY": 86,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        1205,
+        875,
+        225,
+        86
+      ],
+      "sourceAnchor": [
+        112,
+        86
+      ],
+      "x": 859,
+      "y": 783,
+      "width": 225,
+      "height": 86
+    },
+    {
+      "id": "seat-priority-south-under-span5-0",
+      "pivotX": 112,
+      "pivotY": 55,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        1204,
+        946,
+        224,
+        55
+      ],
+      "sourceAnchor": [
+        112,
+        55
+      ],
+      "x": 1085,
+      "y": 783,
+      "width": 224,
+      "height": 55
+    },
+    {
+      "id": "seat-standard-south-end-left-0",
+      "pivotX": 29,
+      "pivotY": 86,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        26,
+        1000,
+        59,
+        86
+      ],
+      "sourceAnchor": [
+        29,
+        86
+      ],
+      "x": 1310,
+      "y": 783,
+      "width": 59,
+      "height": 86
+    },
+    {
+      "id": "seat-standard-south-end-right-0",
+      "pivotX": 26,
+      "pivotY": 86,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        97,
+        1000,
+        53,
+        86
+      ],
+      "sourceAnchor": [
+        26,
+        86
+      ],
+      "x": 1370,
+      "y": 783,
+      "width": 53,
+      "height": 86
+    },
+    {
+      "id": "seat-priority-south-end-left-0",
+      "pivotX": 29,
+      "pivotY": 86,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        26,
+        1000,
+        59,
+        86
+      ],
+      "sourceAnchor": [
+        29,
+        86
+      ],
+      "x": 1424,
+      "y": 783,
+      "width": 59,
+      "height": 86
+    },
+    {
+      "id": "seat-priority-south-end-right-0",
+      "pivotX": 26,
+      "pivotY": 86,
+      "duration": 160,
+      "source": "supplement6",
+      "sourceRect": [
+        97,
+        1000,
+        53,
+        86
+      ],
+      "sourceAnchor": [
+        26,
+        86
+      ],
+      "x": 1484,
+      "y": 783,
+      "width": 53,
+      "height": 86
+    },
+    {
+      "id": "luggage-backpack-east-0",
+      "pivotX": 41,
+      "pivotY": 100,
+      "duration": 160,
+      "source": "supplement7",
+      "sourceRect": [
+        38,
+        57,
+        82,
+        100
+      ],
+      "sourceAnchor": [
+        41,
+        100
+      ],
+      "x": 1538,
+      "y": 783,
+      "width": 82,
+      "height": 100
+    },
+    {
+      "id": "luggage-backpack-west-0",
+      "pivotX": 41,
+      "pivotY": 100,
+      "duration": 160,
+      "source": "supplement7",
+      "sourceRect": [
+        144,
+        57,
+        82,
+        100
+      ],
+      "sourceAnchor": [
+        41,
+        100
+      ],
+      "x": 1621,
+      "y": 783,
+      "width": 82,
+      "height": 100
+    },
+    {
+      "id": "luggage-backpack-north-0",
+      "pivotX": 41,
+      "pivotY": 100,
+      "duration": 160,
+      "source": "supplement7",
+      "sourceRect": [
+        252,
+        57,
+        82,
+        100
+      ],
+      "sourceAnchor": [
+        41,
+        100
+      ],
+      "x": 1704,
+      "y": 783,
+      "width": 82,
+      "height": 100
+    },
+    {
+      "id": "luggage-backpack-south-0",
+      "pivotX": 41,
+      "pivotY": 100,
+      "duration": 160,
+      "source": "supplement7",
+      "sourceRect": [
+        354,
+        57,
+        82,
+        100
+      ],
+      "sourceAnchor": [
+        41,
+        100
+      ],
+      "x": 1787,
+      "y": 783,
+      "width": 82,
+      "height": 100
+    },
+    {
+      "id": "luggage-briefcase-east-0",
+      "pivotX": 38,
+      "pivotY": 82,
+      "duration": 160,
+      "source": "supplement7",
+      "sourceRect": [
+        1010,
+        72,
+        77,
+        82
+      ],
+      "sourceAnchor": [
+        38,
+        82
+      ],
+      "x": 1870,
+      "y": 783,
+      "width": 77,
+      "height": 82
+    },
+    {
+      "id": "luggage-briefcase-west-0",
+      "pivotX": 38,
+      "pivotY": 82,
+      "duration": 160,
+      "source": "supplement7",
+      "sourceRect": [
+        1115,
+        72,
+        77,
+        82
+      ],
+      "sourceAnchor": [
+        38,
+        82
+      ],
+      "x": 1948,
+      "y": 783,
+      "width": 77,
+      "height": 82
+    },
+    {
+      "id": "luggage-briefcase-north-0",
+      "pivotX": 38,
+      "pivotY": 82,
+      "duration": 160,
+      "source": "supplement7",
+      "sourceRect": [
+        1231,
+        72,
+        77,
+        82
+      ],
+      "sourceAnchor": [
+        38,
+        82
+      ],
+      "x": 0,
+      "y": 884,
+      "width": 77,
+      "height": 82
+    },
+    {
+      "id": "luggage-briefcase-south-0",
+      "pivotX": 38,
+      "pivotY": 82,
+      "duration": 160,
+      "source": "supplement7",
+      "sourceRect": [
+        1326,
+        72,
+        77,
+        82
+      ],
+      "sourceAnchor": [
+        38,
+        82
+      ],
+      "x": 78,
+      "y": 884,
+      "width": 77,
+      "height": 82
+    },
+    {
+      "id": "luggage-tote-east-0",
+      "pivotX": 32,
+      "pivotY": 98,
+      "duration": 160,
+      "source": "supplement7",
+      "sourceRect": [
+        29,
+        207,
+        65,
+        98
+      ],
+      "sourceAnchor": [
+        32,
+        98
+      ],
+      "x": 156,
+      "y": 884,
+      "width": 65,
+      "height": 98
+    },
+    {
+      "id": "luggage-tote-west-0",
+      "pivotX": 32,
+      "pivotY": 98,
+      "duration": 160,
+      "source": "supplement7",
+      "sourceRect": [
+        119,
+        207,
+        65,
+        98
+      ],
+      "sourceAnchor": [
+        32,
+        98
+      ],
+      "x": 222,
+      "y": 884,
+      "width": 65,
+      "height": 98
+    },
+    {
+      "id": "luggage-tote-north-0",
+      "pivotX": 32,
+      "pivotY": 98,
+      "duration": 160,
+      "source": "supplement7",
+      "sourceRect": [
+        195,
+        207,
+        65,
+        98
+      ],
+      "sourceAnchor": [
+        32,
+        98
+      ],
+      "x": 288,
+      "y": 884,
+      "width": 65,
+      "height": 98
+    },
+    {
+      "id": "luggage-tote-south-0",
+      "pivotX": 32,
+      "pivotY": 98,
+      "duration": 160,
+      "source": "supplement7",
+      "sourceRect": [
+        267,
+        207,
+        65,
+        98
+      ],
+      "sourceAnchor": [
+        32,
+        98
+      ],
+      "x": 354,
+      "y": 884,
+      "width": 65,
+      "height": 98
+    },
+    {
+      "id": "luggage-suitcase-east-0",
+      "pivotX": 32,
+      "pivotY": 127,
+      "duration": 160,
+      "source": "supplement7",
+      "sourceRect": [
+        31,
+        343,
+        65,
+        127
+      ],
+      "sourceAnchor": [
+        32,
+        127
+      ],
+      "x": 420,
+      "y": 884,
+      "width": 65,
+      "height": 127
+    },
+    {
+      "id": "luggage-suitcase-west-0",
+      "pivotX": 32,
+      "pivotY": 127,
+      "duration": 160,
+      "source": "supplement7",
+      "sourceRect": [
+        116,
+        343,
+        65,
+        127
+      ],
+      "sourceAnchor": [
+        32,
+        127
+      ],
+      "x": 486,
+      "y": 884,
+      "width": 65,
+      "height": 127
+    },
+    {
+      "id": "luggage-suitcase-north-0",
+      "pivotX": 32,
+      "pivotY": 127,
+      "duration": 160,
+      "source": "supplement7",
+      "sourceRect": [
+        202,
+        343,
+        65,
+        127
+      ],
+      "sourceAnchor": [
+        32,
+        127
+      ],
+      "x": 552,
+      "y": 884,
+      "width": 65,
+      "height": 127
+    },
+    {
+      "id": "luggage-suitcase-south-0",
+      "pivotX": 32,
+      "pivotY": 127,
+      "duration": 160,
+      "source": "supplement7",
+      "sourceRect": [
+        282,
+        343,
+        65,
+        127
+      ],
+      "sourceAnchor": [
+        32,
+        127
+      ],
+      "x": 618,
+      "y": 884,
+      "width": 65,
+      "height": 127
     }
   ],
   "animations": [
@@ -8695,7 +9949,8 @@
       "subjects": 1,
       "includesSeat": false,
       "includesLuggage": true,
-      "renderScale": 0.65
+      "renderScale": 0.65,
+      "luggageMode": "hand"
     },
     {
       "id": "person-1-働人-1-east",
@@ -8712,7 +9967,8 @@
       "subjects": 1,
       "includesSeat": false,
       "includesLuggage": true,
-      "renderScale": 0.65
+      "renderScale": 0.65,
+      "luggageMode": "hand"
     },
     {
       "id": "person-1-働人-1-west",
@@ -8729,7 +9985,8 @@
       "subjects": 1,
       "includesSeat": false,
       "includesLuggage": true,
-      "renderScale": 0.65
+      "renderScale": 0.65,
+      "luggageMode": "hand"
     },
     {
       "id": "person-1-働人-1-south",
@@ -8746,7 +10003,8 @@
       "subjects": 1,
       "includesSeat": false,
       "includesLuggage": true,
-      "renderScale": 0.65
+      "renderScale": 0.65,
+      "luggageMode": "hand"
     },
     {
       "id": "person-11-働人-2-north",
@@ -9034,8 +10292,9 @@
       "posture": "standing",
       "subjects": 1,
       "includesSeat": false,
-      "includesLuggage": false,
-      "renderScale": 0.65
+      "includesLuggage": true,
+      "renderScale": 0.65,
+      "luggageMode": "back"
     },
     {
       "id": "person-18-若人-2-east",
@@ -9051,8 +10310,9 @@
       "posture": "standing",
       "subjects": 1,
       "includesSeat": false,
-      "includesLuggage": false,
-      "renderScale": 0.65
+      "includesLuggage": true,
+      "renderScale": 0.65,
+      "luggageMode": "back"
     },
     {
       "id": "person-18-若人-2-west",
@@ -9068,8 +10328,9 @@
       "posture": "standing",
       "subjects": 1,
       "includesSeat": false,
-      "includesLuggage": false,
-      "renderScale": 0.65
+      "includesLuggage": true,
+      "renderScale": 0.65,
+      "luggageMode": "back"
     },
     {
       "id": "person-18-若人-2-south",
@@ -9085,8 +10346,9 @@
       "posture": "standing",
       "subjects": 1,
       "includesSeat": false,
-      "includesLuggage": false,
-      "renderScale": 0.65
+      "includesLuggage": true,
+      "renderScale": 0.65,
+      "luggageMode": "back"
     },
     {
       "id": "person-9-若人-3-north",
@@ -9103,7 +10365,8 @@
       "subjects": 1,
       "includesSeat": false,
       "includesLuggage": true,
-      "renderScale": 0.65
+      "renderScale": 0.65,
+      "luggageMode": "back"
     },
     {
       "id": "person-9-若人-3-east",
@@ -9120,7 +10383,8 @@
       "subjects": 1,
       "includesSeat": false,
       "includesLuggage": true,
-      "renderScale": 0.65
+      "renderScale": 0.65,
+      "luggageMode": "back"
     },
     {
       "id": "person-9-若人-3-west",
@@ -9137,7 +10401,8 @@
       "subjects": 1,
       "includesSeat": false,
       "includesLuggage": true,
-      "renderScale": 0.65
+      "renderScale": 0.65,
+      "luggageMode": "back"
     },
     {
       "id": "person-9-若人-3-south",
@@ -9154,7 +10419,8 @@
       "subjects": 1,
       "includesSeat": false,
       "includesLuggage": true,
-      "renderScale": 0.65
+      "renderScale": 0.65,
+      "luggageMode": "back"
     },
     {
       "id": "person-4-老人-0-north",
@@ -9443,7 +10709,8 @@
       "subjects": 1,
       "includesSeat": false,
       "includesLuggage": true,
-      "renderScale": 0.65
+      "renderScale": 0.65,
+      "luggageMode": "hand"
     },
     {
       "id": "person-6-休人-0-east",
@@ -9460,7 +10727,8 @@
       "subjects": 1,
       "includesSeat": false,
       "includesLuggage": true,
-      "renderScale": 0.65
+      "renderScale": 0.65,
+      "luggageMode": "hand"
     },
     {
       "id": "person-6-休人-0-west",
@@ -9477,7 +10745,8 @@
       "subjects": 1,
       "includesSeat": false,
       "includesLuggage": true,
-      "renderScale": 0.65
+      "renderScale": 0.65,
+      "luggageMode": "hand"
     },
     {
       "id": "person-6-休人-0-south",
@@ -9494,7 +10763,8 @@
       "subjects": 1,
       "includesSeat": false,
       "includesLuggage": true,
-      "renderScale": 0.65
+      "renderScale": 0.65,
+      "luggageMode": "hand"
     },
     {
       "id": "person-10-休人-1-north",
@@ -9510,8 +10780,9 @@
       "posture": "standing",
       "subjects": 1,
       "includesSeat": false,
-      "includesLuggage": false,
-      "renderScale": 0.65
+      "includesLuggage": true,
+      "renderScale": 0.65,
+      "luggageMode": "hand"
     },
     {
       "id": "person-10-休人-1-east",
@@ -9647,7 +10918,8 @@
       "subjects": 1,
       "includesSeat": false,
       "includesLuggage": true,
-      "renderScale": 0.65
+      "renderScale": 0.65,
+      "luggageMode": "hand"
     },
     {
       "id": "person-16-休人-3-east",
@@ -9664,7 +10936,8 @@
       "subjects": 1,
       "includesSeat": false,
       "includesLuggage": true,
-      "renderScale": 0.65
+      "renderScale": 0.65,
+      "luggageMode": "hand"
     },
     {
       "id": "person-16-休人-3-west",
@@ -9681,7 +10954,8 @@
       "subjects": 1,
       "includesSeat": false,
       "includesLuggage": true,
-      "renderScale": 0.65
+      "renderScale": 0.65,
+      "luggageMode": "hand"
     },
     {
       "id": "person-16-休人-3-south",
@@ -9698,7 +10972,8 @@
       "subjects": 1,
       "includesSeat": false,
       "includesLuggage": true,
-      "renderScale": 0.65
+      "renderScale": 0.65,
+      "luggageMode": "hand"
     },
     {
       "id": "person-7-客人-0-north",
@@ -9715,7 +10990,8 @@
       "subjects": 1,
       "includesSeat": false,
       "includesLuggage": true,
-      "renderScale": 0.65
+      "renderScale": 0.65,
+      "luggageMode": "back"
     },
     {
       "id": "person-7-客人-0-east",
@@ -9732,7 +11008,8 @@
       "subjects": 1,
       "includesSeat": false,
       "includesLuggage": true,
-      "renderScale": 0.65
+      "renderScale": 0.65,
+      "luggageMode": "back"
     },
     {
       "id": "person-7-客人-0-west",
@@ -9749,7 +11026,8 @@
       "subjects": 1,
       "includesSeat": false,
       "includesLuggage": true,
-      "renderScale": 0.65
+      "renderScale": 0.65,
+      "luggageMode": "back"
     },
     {
       "id": "person-7-客人-0-south",
@@ -9766,7 +11044,8 @@
       "subjects": 1,
       "includesSeat": false,
       "includesLuggage": true,
-      "renderScale": 0.65
+      "renderScale": 0.65,
+      "luggageMode": "back"
     },
     {
       "id": "person-8-客人-1-north",
@@ -9783,7 +11062,8 @@
       "subjects": 1,
       "includesSeat": false,
       "includesLuggage": true,
-      "renderScale": 0.65
+      "renderScale": 0.65,
+      "luggageMode": "hand"
     },
     {
       "id": "person-8-客人-1-east",
@@ -9800,7 +11080,8 @@
       "subjects": 1,
       "includesSeat": false,
       "includesLuggage": true,
-      "renderScale": 0.65
+      "renderScale": 0.65,
+      "luggageMode": "hand"
     },
     {
       "id": "person-8-客人-1-west",
@@ -9817,7 +11098,8 @@
       "subjects": 1,
       "includesSeat": false,
       "includesLuggage": true,
-      "renderScale": 0.65
+      "renderScale": 0.65,
+      "luggageMode": "hand"
     },
     {
       "id": "person-8-客人-1-south",
@@ -9834,7 +11116,8 @@
       "subjects": 1,
       "includesSeat": false,
       "includesLuggage": true,
-      "renderScale": 0.65
+      "renderScale": 0.65,
+      "luggageMode": "hand"
     },
     {
       "id": "person-17-客人-2-north",
@@ -9851,7 +11134,8 @@
       "subjects": 1,
       "includesSeat": false,
       "includesLuggage": true,
-      "renderScale": 0.65
+      "renderScale": 0.65,
+      "luggageMode": "hand"
     },
     {
       "id": "person-17-客人-2-east",
@@ -9868,7 +11152,8 @@
       "subjects": 1,
       "includesSeat": false,
       "includesLuggage": true,
-      "renderScale": 0.65
+      "renderScale": 0.65,
+      "luggageMode": "hand"
     },
     {
       "id": "person-17-客人-2-west",
@@ -9885,7 +11170,8 @@
       "subjects": 1,
       "includesSeat": false,
       "includesLuggage": true,
-      "renderScale": 0.65
+      "renderScale": 0.65,
+      "luggageMode": "hand"
     },
     {
       "id": "person-17-客人-2-south",
@@ -9902,7 +11188,8 @@
       "subjects": 1,
       "includesSeat": false,
       "includesLuggage": true,
-      "renderScale": 0.65
+      "renderScale": 0.65,
+      "luggageMode": "hand"
     },
     {
       "id": "person-12-客人-3-north",
@@ -11357,7 +12644,21 @@
       "subjects": 0,
       "includesSeat": false,
       "includesLuggage": false,
-      "renderScale": 0.5
+      "renderScale": 0.5,
+      "wallPlane": {
+        "origin": [
+          10,
+          41
+        ],
+        "horizontal": [
+          40,
+          19
+        ],
+        "vertical": [
+          52,
+          -32
+        ]
+      }
     },
     {
       "id": "object-window",
@@ -11555,87 +12856,6 @@
       "renderScale": 0.65
     },
     {
-      "id": "seat-standard-north-base",
-      "kind": "seat",
-      "direction": "north",
-      "motion": "base",
-      "loop": true,
-      "layer": "equipment",
-      "frames": [
-        "seat-standard-north-base-0"
-      ],
-      "variant": "standard",
-      "subjects": 0,
-      "includesSeat": true,
-      "includesLuggage": false,
-      "renderScale": 0.48
-    },
-    {
-      "id": "seat-standard-north-back",
-      "kind": "seat",
-      "direction": "north",
-      "motion": "back",
-      "loop": true,
-      "layer": "equipment",
-      "frames": [
-        "seat-standard-north-back-0"
-      ],
-      "variant": "standard",
-      "subjects": 0,
-      "includesSeat": true,
-      "includesLuggage": false,
-      "renderScale": 0.48
-    },
-    {
-      "id": "seat-priority-north-base",
-      "kind": "seat",
-      "direction": "north",
-      "motion": "base",
-      "loop": true,
-      "layer": "equipment",
-      "frames": [
-        "seat-priority-north-base-0"
-      ],
-      "variant": "priority",
-      "subjects": 0,
-      "includesSeat": true,
-      "includesLuggage": false,
-      "renderScale": 0.48
-    },
-    {
-      "id": "seat-priority-north-back",
-      "kind": "seat",
-      "direction": "north",
-      "motion": "back",
-      "loop": true,
-      "layer": "equipment",
-      "frames": [
-        "seat-priority-north-back-0"
-      ],
-      "variant": "priority",
-      "subjects": 0,
-      "includesSeat": true,
-      "includesLuggage": false,
-      "renderScale": 0.48
-    },
-    {
-      "id": "seat-standard-south-back",
-      "kind": "seat",
-      "direction": "south",
-      "motion": "back",
-      "loop": true,
-      "layer": "equipment",
-      "frames": [
-        "seat-standard-south-back-0"
-      ],
-      "variant": "standard",
-      "subjects": 0,
-      "includesSeat": true,
-      "includesLuggage": false,
-      "renderScale": 0.42,
-      "offsetY": -10
-    },
-    {
       "id": "object-animation-door-open",
       "kind": "door",
       "direction": "north",
@@ -11739,6 +12959,1597 @@
       "includesSeat": false,
       "includesLuggage": false,
       "renderScale": 0.65
+    },
+    {
+      "id": "supplement-window-frame",
+      "kind": "window-frame",
+      "direction": "north",
+      "motion": "idle",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "supplement-window-frame-0"
+      ],
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "renderScale": 0.45,
+      "wallPlane": {
+        "origin": [
+          18,
+          18
+        ],
+        "horizontal": [
+          67,
+          26
+        ],
+        "vertical": [
+          0,
+          51
+        ]
+      }
+    },
+    {
+      "id": "supplement-window-glass",
+      "kind": "window-glass",
+      "direction": "north",
+      "motion": "idle",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "supplement-window-glass-0"
+      ],
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "renderScale": 0.45,
+      "wallPlane": {
+        "origin": [
+          5,
+          5
+        ],
+        "horizontal": [
+          66,
+          25
+        ],
+        "vertical": [
+          0,
+          46
+        ]
+      }
+    },
+    {
+      "id": "supplement-window-scenery",
+      "kind": "window-scenery",
+      "direction": "north",
+      "motion": "idle",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "supplement-window-scenery-0"
+      ],
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "renderScale": 0.45,
+      "wallPlane": {
+        "origin": [
+          0,
+          0
+        ],
+        "horizontal": [
+          179,
+          0
+        ],
+        "vertical": [
+          0,
+          51
+        ]
+      }
+    },
+    {
+      "id": "seat-standard-north-base",
+      "kind": "seat",
+      "direction": "north",
+      "motion": "base",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-standard-north-base-0"
+      ],
+      "variant": "standard",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "offsetY": -5,
+      "wallPlane": {
+        "origin": [
+          27,
+          2
+        ],
+        "horizontal": [
+          31,
+          10
+        ],
+        "vertical": [
+          -25,
+          16
+        ]
+      }
+    },
+    {
+      "id": "seat-standard-north-back",
+      "kind": "seat",
+      "direction": "north",
+      "motion": "back",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-standard-north-back-0"
+      ],
+      "variant": "standard",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "offsetY": -12,
+      "wallPlane": {
+        "origin": [
+          4,
+          4
+        ],
+        "horizontal": [
+          43,
+          13
+        ],
+        "vertical": [
+          0,
+          40
+        ]
+      }
+    },
+    {
+      "id": "seat-standard-north-under",
+      "kind": "seat",
+      "direction": "north",
+      "motion": "under",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-standard-north-under-0"
+      ],
+      "variant": "standard",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "wallPlane": {
+        "origin": [
+          9,
+          26
+        ],
+        "horizontal": [
+          36,
+          2
+        ],
+        "vertical": [
+          0,
+          -23
+        ]
+      }
+    },
+    {
+      "id": "seat-standard-south-base",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "base",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-standard-south-base-0"
+      ],
+      "variant": "standard",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "offsetY": -5,
+      "wallPlane": {
+        "origin": [
+          27,
+          2
+        ],
+        "horizontal": [
+          31,
+          10
+        ],
+        "vertical": [
+          -25,
+          16
+        ]
+      }
+    },
+    {
+      "id": "seat-standard-south-back",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "back",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-standard-south-back-0"
+      ],
+      "variant": "standard",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "offsetY": -12,
+      "wallPlane": {
+        "origin": [
+          5,
+          5
+        ],
+        "horizontal": [
+          45,
+          12
+        ],
+        "vertical": [
+          0,
+          42
+        ]
+      }
+    },
+    {
+      "id": "seat-standard-south-under",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "under",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-standard-south-under-0"
+      ],
+      "variant": "standard",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "wallPlane": {
+        "origin": [
+          9,
+          26
+        ],
+        "horizontal": [
+          36,
+          2
+        ],
+        "vertical": [
+          0,
+          -23
+        ]
+      }
+    },
+    {
+      "id": "seat-priority-north-base",
+      "kind": "seat",
+      "direction": "north",
+      "motion": "base",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-priority-north-base-0"
+      ],
+      "variant": "priority",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "offsetY": -5,
+      "wallPlane": {
+        "origin": [
+          31,
+          3
+        ],
+        "horizontal": [
+          31,
+          10
+        ],
+        "vertical": [
+          -25,
+          16
+        ]
+      }
+    },
+    {
+      "id": "seat-priority-north-back",
+      "kind": "seat",
+      "direction": "north",
+      "motion": "back",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-priority-north-back-0"
+      ],
+      "variant": "priority",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "offsetY": -12,
+      "wallPlane": {
+        "origin": [
+          8,
+          4
+        ],
+        "horizontal": [
+          41,
+          13
+        ],
+        "vertical": [
+          0,
+          40
+        ]
+      }
+    },
+    {
+      "id": "seat-priority-north-under",
+      "kind": "seat",
+      "direction": "north",
+      "motion": "under",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-priority-north-under-0"
+      ],
+      "variant": "priority",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "wallPlane": {
+        "origin": [
+          9,
+          26
+        ],
+        "horizontal": [
+          35,
+          2
+        ],
+        "vertical": [
+          0,
+          -23
+        ]
+      }
+    },
+    {
+      "id": "seat-priority-south-base",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "base",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-priority-south-base-0"
+      ],
+      "variant": "priority",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "offsetY": -5,
+      "wallPlane": {
+        "origin": [
+          31,
+          3
+        ],
+        "horizontal": [
+          31,
+          10
+        ],
+        "vertical": [
+          -25,
+          16
+        ]
+      }
+    },
+    {
+      "id": "seat-priority-south-back",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "back",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-priority-south-back-0"
+      ],
+      "variant": "priority",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "offsetY": -12,
+      "wallPlane": {
+        "origin": [
+          6,
+          5
+        ],
+        "horizontal": [
+          46,
+          12
+        ],
+        "vertical": [
+          0,
+          42
+        ]
+      }
+    },
+    {
+      "id": "seat-priority-south-under",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "under",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-priority-south-under-0"
+      ],
+      "variant": "priority",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "wallPlane": {
+        "origin": [
+          9,
+          26
+        ],
+        "horizontal": [
+          35,
+          2
+        ],
+        "vertical": [
+          0,
+          -23
+        ]
+      }
+    },
+    {
+      "id": "seat-standard-north-base-span2",
+      "kind": "seat",
+      "direction": "north",
+      "motion": "base",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-standard-north-base-span2-0"
+      ],
+      "variant": "standard",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "offsetY": -5,
+      "wallPlane": {
+        "origin": [
+          25,
+          3
+        ],
+        "horizontal": [
+          62,
+          14
+        ],
+        "vertical": [
+          -22,
+          16
+        ]
+      },
+      "seatSpan": 2
+    },
+    {
+      "id": "seat-standard-north-back-span2",
+      "kind": "seat",
+      "direction": "north",
+      "motion": "back",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-standard-north-back-span2-0"
+      ],
+      "variant": "standard",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "offsetY": -12,
+      "wallPlane": {
+        "origin": [
+          9,
+          7
+        ],
+        "horizontal": [
+          67,
+          13
+        ],
+        "vertical": [
+          0,
+          37
+        ]
+      },
+      "seatSpan": 2
+    },
+    {
+      "id": "seat-standard-north-under-span2",
+      "kind": "seat",
+      "direction": "north",
+      "motion": "under",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-standard-north-under-span2-0"
+      ],
+      "variant": "standard",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "wallPlane": {
+        "origin": [
+          11,
+          30
+        ],
+        "horizontal": [
+          80,
+          7
+        ],
+        "vertical": [
+          0,
+          -29
+        ]
+      },
+      "seatSpan": 2
+    },
+    {
+      "id": "seat-standard-south-base-span2",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "base",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-standard-south-base-span2-0"
+      ],
+      "variant": "standard",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "offsetY": -5,
+      "wallPlane": {
+        "origin": [
+          25,
+          3
+        ],
+        "horizontal": [
+          62,
+          14
+        ],
+        "vertical": [
+          -22,
+          16
+        ]
+      },
+      "seatSpan": 2
+    },
+    {
+      "id": "seat-standard-south-back-span2",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "back",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-standard-south-back-span2-0"
+      ],
+      "variant": "standard",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "offsetY": -12,
+      "wallPlane": {
+        "origin": [
+          8,
+          2
+        ],
+        "horizontal": [
+          70,
+          12
+        ],
+        "vertical": [
+          0,
+          49
+        ]
+      },
+      "seatSpan": 2
+    },
+    {
+      "id": "seat-standard-south-under-span2",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "under",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-standard-south-under-span2-0"
+      ],
+      "variant": "standard",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "wallPlane": {
+        "origin": [
+          11,
+          30
+        ],
+        "horizontal": [
+          80,
+          7
+        ],
+        "vertical": [
+          0,
+          -29
+        ]
+      },
+      "seatSpan": 2
+    },
+    {
+      "id": "seat-standard-north-base-span5",
+      "kind": "seat",
+      "direction": "north",
+      "motion": "base",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-standard-north-base-span5-0"
+      ],
+      "variant": "standard",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "offsetY": -5,
+      "wallPlane": {
+        "origin": [
+          33,
+          3
+        ],
+        "horizontal": [
+          175,
+          26
+        ],
+        "vertical": [
+          -31,
+          14
+        ]
+      },
+      "seatSpan": 5
+    },
+    {
+      "id": "seat-standard-north-back-span5",
+      "kind": "seat",
+      "direction": "north",
+      "motion": "back",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-standard-north-back-span5-0"
+      ],
+      "variant": "standard",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "offsetY": -12,
+      "wallPlane": {
+        "origin": [
+          9,
+          9
+        ],
+        "horizontal": [
+          165,
+          24
+        ],
+        "vertical": [
+          0,
+          35
+        ]
+      },
+      "seatSpan": 5
+    },
+    {
+      "id": "seat-standard-north-under-span5",
+      "kind": "seat",
+      "direction": "north",
+      "motion": "under",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-standard-north-under-span5-0"
+      ],
+      "variant": "standard",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "wallPlane": {
+        "origin": [
+          11,
+          35
+        ],
+        "horizontal": [
+          173,
+          13
+        ],
+        "vertical": [
+          0,
+          -30
+        ]
+      },
+      "seatSpan": 5
+    },
+    {
+      "id": "seat-standard-south-base-span5",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "base",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-standard-south-base-span5-0"
+      ],
+      "variant": "standard",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "offsetY": -5,
+      "wallPlane": {
+        "origin": [
+          33,
+          3
+        ],
+        "horizontal": [
+          175,
+          26
+        ],
+        "vertical": [
+          -31,
+          14
+        ]
+      },
+      "seatSpan": 5
+    },
+    {
+      "id": "seat-standard-south-back-span5",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "back",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-standard-south-back-span5-0"
+      ],
+      "variant": "standard",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "offsetY": -12,
+      "wallPlane": {
+        "origin": [
+          9,
+          0
+        ],
+        "horizontal": [
+          181,
+          21
+        ],
+        "vertical": [
+          0,
+          50
+        ]
+      },
+      "seatSpan": 5
+    },
+    {
+      "id": "seat-standard-south-under-span5",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "under",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-standard-south-under-span5-0"
+      ],
+      "variant": "standard",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "wallPlane": {
+        "origin": [
+          11,
+          35
+        ],
+        "horizontal": [
+          173,
+          13
+        ],
+        "vertical": [
+          0,
+          -30
+        ]
+      },
+      "seatSpan": 5
+    },
+    {
+      "id": "seat-priority-north-base-span2",
+      "kind": "seat",
+      "direction": "north",
+      "motion": "base",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-priority-north-base-span2-0"
+      ],
+      "variant": "priority",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "offsetY": -5,
+      "wallPlane": {
+        "origin": [
+          30,
+          3
+        ],
+        "horizontal": [
+          61,
+          12
+        ],
+        "vertical": [
+          -26,
+          18
+        ]
+      },
+      "seatSpan": 2
+    },
+    {
+      "id": "seat-priority-north-back-span2",
+      "kind": "seat",
+      "direction": "north",
+      "motion": "back",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-priority-north-back-span2-0"
+      ],
+      "variant": "priority",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "offsetY": -12,
+      "wallPlane": {
+        "origin": [
+          11,
+          9
+        ],
+        "horizontal": [
+          67,
+          12
+        ],
+        "vertical": [
+          0,
+          35
+        ]
+      },
+      "seatSpan": 2
+    },
+    {
+      "id": "seat-priority-north-under-span2",
+      "kind": "seat",
+      "direction": "north",
+      "motion": "under",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-priority-north-under-span2-0"
+      ],
+      "variant": "priority",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "wallPlane": {
+        "origin": [
+          12,
+          30
+        ],
+        "horizontal": [
+          78,
+          7
+        ],
+        "vertical": [
+          0,
+          -28
+        ]
+      },
+      "seatSpan": 2
+    },
+    {
+      "id": "seat-priority-south-base-span2",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "base",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-priority-south-base-span2-0"
+      ],
+      "variant": "priority",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "offsetY": -5,
+      "wallPlane": {
+        "origin": [
+          30,
+          3
+        ],
+        "horizontal": [
+          61,
+          12
+        ],
+        "vertical": [
+          -26,
+          18
+        ]
+      },
+      "seatSpan": 2
+    },
+    {
+      "id": "seat-priority-south-back-span2",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "back",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-priority-south-back-span2-0"
+      ],
+      "variant": "priority",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "offsetY": -12,
+      "wallPlane": {
+        "origin": [
+          10,
+          4
+        ],
+        "horizontal": [
+          72,
+          12
+        ],
+        "vertical": [
+          0,
+          48
+        ]
+      },
+      "seatSpan": 2
+    },
+    {
+      "id": "seat-priority-south-under-span2",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "under",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-priority-south-under-span2-0"
+      ],
+      "variant": "priority",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "wallPlane": {
+        "origin": [
+          12,
+          30
+        ],
+        "horizontal": [
+          78,
+          7
+        ],
+        "vertical": [
+          0,
+          -28
+        ]
+      },
+      "seatSpan": 2
+    },
+    {
+      "id": "seat-priority-north-base-span5",
+      "kind": "seat",
+      "direction": "north",
+      "motion": "base",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-priority-north-base-span5-0"
+      ],
+      "variant": "priority",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "offsetY": -5,
+      "wallPlane": {
+        "origin": [
+          32,
+          4
+        ],
+        "horizontal": [
+          180,
+          26
+        ],
+        "vertical": [
+          -29,
+          15
+        ]
+      },
+      "seatSpan": 5
+    },
+    {
+      "id": "seat-priority-north-back-span5",
+      "kind": "seat",
+      "direction": "north",
+      "motion": "back",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-priority-north-back-span5-0"
+      ],
+      "variant": "priority",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "offsetY": -12,
+      "wallPlane": {
+        "origin": [
+          17,
+          13
+        ],
+        "horizontal": [
+          162,
+          23
+        ],
+        "vertical": [
+          0,
+          33
+        ]
+      },
+      "seatSpan": 5
+    },
+    {
+      "id": "seat-priority-north-under-span5",
+      "kind": "seat",
+      "direction": "north",
+      "motion": "under",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-priority-north-under-span5-0"
+      ],
+      "variant": "priority",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "wallPlane": {
+        "origin": [
+          37,
+          35
+        ],
+        "horizontal": [
+          171,
+          13
+        ],
+        "vertical": [
+          0,
+          -28
+        ]
+      },
+      "seatSpan": 5
+    },
+    {
+      "id": "seat-priority-south-base-span5",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "base",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-priority-south-base-span5-0"
+      ],
+      "variant": "priority",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "offsetY": -5,
+      "wallPlane": {
+        "origin": [
+          32,
+          4
+        ],
+        "horizontal": [
+          180,
+          26
+        ],
+        "vertical": [
+          -29,
+          15
+        ]
+      },
+      "seatSpan": 5
+    },
+    {
+      "id": "seat-priority-south-back-span5",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "back",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-priority-south-back-span5-0"
+      ],
+      "variant": "priority",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "offsetY": -12,
+      "wallPlane": {
+        "origin": [
+          36,
+          5
+        ],
+        "horizontal": [
+          178,
+          21
+        ],
+        "vertical": [
+          0,
+          49
+        ]
+      },
+      "seatSpan": 5
+    },
+    {
+      "id": "seat-priority-south-under-span5",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "under",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-priority-south-under-span5-0"
+      ],
+      "variant": "priority",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "wallPlane": {
+        "origin": [
+          37,
+          35
+        ],
+        "horizontal": [
+          171,
+          13
+        ],
+        "vertical": [
+          0,
+          -28
+        ]
+      },
+      "seatSpan": 5
+    },
+    {
+      "id": "seat-standard-south-end-left",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "end-left",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-standard-south-end-left-0"
+      ],
+      "variant": "standard",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "wallPlane": {
+        "origin": [
+          7,
+          64
+        ],
+        "horizontal": [
+          39,
+          17
+        ],
+        "vertical": [
+          0,
+          -57
+        ]
+      }
+    },
+    {
+      "id": "seat-standard-south-end-right",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "end-right",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-standard-south-end-right-0"
+      ],
+      "variant": "standard",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "wallPlane": {
+        "origin": [
+          7,
+          64
+        ],
+        "horizontal": [
+          29,
+          17
+        ],
+        "vertical": [
+          2,
+          -57
+        ]
+      }
+    },
+    {
+      "id": "seat-priority-south-end-left",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "end-left",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-priority-south-end-left-0"
+      ],
+      "variant": "priority",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "wallPlane": {
+        "origin": [
+          7,
+          64
+        ],
+        "horizontal": [
+          39,
+          17
+        ],
+        "vertical": [
+          0,
+          -57
+        ]
+      }
+    },
+    {
+      "id": "seat-priority-south-end-right",
+      "kind": "seat",
+      "direction": "south",
+      "motion": "end-right",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "seat-priority-south-end-right-0"
+      ],
+      "variant": "priority",
+      "subjects": 0,
+      "includesSeat": true,
+      "includesLuggage": false,
+      "renderScale": 0.55,
+      "wallPlane": {
+        "origin": [
+          7,
+          64
+        ],
+        "horizontal": [
+          29,
+          17
+        ],
+        "vertical": [
+          2,
+          -57
+        ]
+      }
+    },
+    {
+      "id": "luggage-backpack-east",
+      "kind": "luggage",
+      "direction": "east",
+      "motion": "idle",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "luggage-backpack-east-0"
+      ],
+      "variant": "backpack",
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "renderScale": 0.5
+    },
+    {
+      "id": "luggage-backpack-west",
+      "kind": "luggage",
+      "direction": "west",
+      "motion": "idle",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "luggage-backpack-west-0"
+      ],
+      "variant": "backpack",
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "renderScale": 0.5
+    },
+    {
+      "id": "luggage-backpack-north",
+      "kind": "luggage",
+      "direction": "north",
+      "motion": "idle",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "luggage-backpack-north-0"
+      ],
+      "variant": "backpack",
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "renderScale": 0.5
+    },
+    {
+      "id": "luggage-backpack-south",
+      "kind": "luggage",
+      "direction": "south",
+      "motion": "idle",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "luggage-backpack-south-0"
+      ],
+      "variant": "backpack",
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "renderScale": 0.5
+    },
+    {
+      "id": "luggage-briefcase-east",
+      "kind": "luggage",
+      "direction": "east",
+      "motion": "idle",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "luggage-briefcase-east-0"
+      ],
+      "variant": "briefcase",
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "renderScale": 0.5
+    },
+    {
+      "id": "luggage-briefcase-west",
+      "kind": "luggage",
+      "direction": "west",
+      "motion": "idle",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "luggage-briefcase-west-0"
+      ],
+      "variant": "briefcase",
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "renderScale": 0.5
+    },
+    {
+      "id": "luggage-briefcase-north",
+      "kind": "luggage",
+      "direction": "north",
+      "motion": "idle",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "luggage-briefcase-north-0"
+      ],
+      "variant": "briefcase",
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "renderScale": 0.5
+    },
+    {
+      "id": "luggage-briefcase-south",
+      "kind": "luggage",
+      "direction": "south",
+      "motion": "idle",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "luggage-briefcase-south-0"
+      ],
+      "variant": "briefcase",
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "renderScale": 0.5
+    },
+    {
+      "id": "luggage-tote-east",
+      "kind": "luggage",
+      "direction": "east",
+      "motion": "idle",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "luggage-tote-east-0"
+      ],
+      "variant": "tote",
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "renderScale": 0.5
+    },
+    {
+      "id": "luggage-tote-west",
+      "kind": "luggage",
+      "direction": "west",
+      "motion": "idle",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "luggage-tote-west-0"
+      ],
+      "variant": "tote",
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "renderScale": 0.5
+    },
+    {
+      "id": "luggage-tote-north",
+      "kind": "luggage",
+      "direction": "north",
+      "motion": "idle",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "luggage-tote-north-0"
+      ],
+      "variant": "tote",
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "renderScale": 0.5
+    },
+    {
+      "id": "luggage-tote-south",
+      "kind": "luggage",
+      "direction": "south",
+      "motion": "idle",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "luggage-tote-south-0"
+      ],
+      "variant": "tote",
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "renderScale": 0.5
+    },
+    {
+      "id": "luggage-suitcase-east",
+      "kind": "luggage",
+      "direction": "east",
+      "motion": "idle",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "luggage-suitcase-east-0"
+      ],
+      "variant": "suitcase",
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "renderScale": 0.5
+    },
+    {
+      "id": "luggage-suitcase-west",
+      "kind": "luggage",
+      "direction": "west",
+      "motion": "idle",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "luggage-suitcase-west-0"
+      ],
+      "variant": "suitcase",
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "renderScale": 0.5
+    },
+    {
+      "id": "luggage-suitcase-north",
+      "kind": "luggage",
+      "direction": "north",
+      "motion": "idle",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "luggage-suitcase-north-0"
+      ],
+      "variant": "suitcase",
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "renderScale": 0.5
+    },
+    {
+      "id": "luggage-suitcase-south",
+      "kind": "luggage",
+      "direction": "south",
+      "motion": "idle",
+      "loop": true,
+      "layer": "equipment",
+      "frames": [
+        "luggage-suitcase-south-0"
+      ],
+      "variant": "suitcase",
+      "subjects": 0,
+      "includesSeat": false,
+      "includesLuggage": false,
+      "renderScale": 0.5
     }
   ],
   "sources": [
@@ -11765,8 +14576,8 @@
     },
     {
       "id": "mask2",
-      "file": "originals/e8e07045dca3df4531b9f1aa8f41cb9369f3410120dc5d785779baadc5877fa1.png",
-      "sha256": "e8e07045dca3df4531b9f1aa8f41cb9369f3410120dc5d785779baadc5877fa1",
+      "file": "originals/1895d506cc35a2c17c9de20e303801012667199df419a91f1697b5ae17e061a0.png",
+      "sha256": "1895d506cc35a2c17c9de20e303801012667199df419a91f1697b5ae17e061a0",
       "width": 1536,
       "height": 1024
     },
@@ -11832,6 +14643,216 @@
       "sha256": "66d7c6c80e4b6a446dc3ea7c15a782dbd9f678d0696e270b8d74e34da6423963",
       "width": 1536,
       "height": 1024
+    },
+    {
+      "id": "supplement6",
+      "file": "originals/ffd206cbfae19be5e525ca479fcf837154fe6c7995e82fcb1b85e165d3eb4ed3.png",
+      "sha256": "ffd206cbfae19be5e525ca479fcf837154fe6c7995e82fcb1b85e165d3eb4ed3",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "id": "supplement6-mask",
+      "file": "originals/1b80cc3bd0df07db00eb04631d4c6f31f3d925184f0692f51bb19598fe6160c9.png",
+      "sha256": "1b80cc3bd0df07db00eb04631d4c6f31f3d925184f0692f51bb19598fe6160c9",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "id": "supplement7",
+      "file": "originals/9bfde55c927ebcebc609fe0434857fab7dcf78fff42ac77ba50bd1db32516378.png",
+      "sha256": "9bfde55c927ebcebc609fe0434857fab7dcf78fff42ac77ba50bd1db32516378",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "id": "supplement7-mask",
+      "file": "originals/cc2ea01470de2242704d605814909a36b098c5ec16b25eeb5c8929809aab34c0.png",
+      "sha256": "cc2ea01470de2242704d605814909a36b098c5ec16b25eeb5c8929809aab34c0",
+      "width": 1448,
+      "height": 1086
+    },
+    {
+      "id": "supplementv2",
+      "file": "originals/710a4f501d99b13a264170f693c40eca1b267875adec6a9e79cf4d5dc6df2d43.png",
+      "sha256": "710a4f501d99b13a264170f693c40eca1b267875adec6a9e79cf4d5dc6df2d43",
+      "width": 1536,
+      "height": 1024
+    },
+    {
+      "id": "supplementv2-mask",
+      "file": "originals/3775b6c143eac3e3dc29a79f8d1737c595af3d2abf7793dd7f8bf69764f2e684.png",
+      "sha256": "3775b6c143eac3e3dc29a79f8d1737c595af3d2abf7793dd7f8bf69764f2e684",
+      "width": 1536,
+      "height": 1024
+    },
+    {
+      "id": "seat-standard-north-base-span2-mask",
+      "file": "originals/2cdc4b9181394eac99da8212959cbebc32c2618d81af7f302fbb3a2d6ebc54fb.png",
+      "sha256": "2cdc4b9181394eac99da8212959cbebc32c2618d81af7f302fbb3a2d6ebc54fb",
+      "width": 92,
+      "height": 46
+    },
+    {
+      "id": "seat-standard-north-back-span2-mask",
+      "file": "originals/024aeacb185609e694d9347c57ef345ff587461f4edaf14844a9181b8b3de65c.png",
+      "sha256": "024aeacb185609e694d9347c57ef345ff587461f4edaf14844a9181b8b3de65c",
+      "width": 88,
+      "height": 68
+    },
+    {
+      "id": "seat-standard-north-under-span2-mask",
+      "file": "originals/c6de7c9c907650ec4e7d0ef0bceafe20b3732fa80e37ad0510ba3ac73a6a20f0.png",
+      "sha256": "c6de7c9c907650ec4e7d0ef0bceafe20b3732fa80e37ad0510ba3ac73a6a20f0",
+      "width": 102,
+      "height": 45
+    },
+    {
+      "id": "seat-standard-south-base-span2-mask",
+      "file": "originals/2cdc4b9181394eac99da8212959cbebc32c2618d81af7f302fbb3a2d6ebc54fb.png",
+      "sha256": "2cdc4b9181394eac99da8212959cbebc32c2618d81af7f302fbb3a2d6ebc54fb",
+      "width": 92,
+      "height": 46
+    },
+    {
+      "id": "seat-standard-south-back-span2-mask",
+      "file": "originals/5a80fe98c1a4eae9184b5d3c706490a2236706e69e6ba4b9f71d461276c4d10e.png",
+      "sha256": "5a80fe98c1a4eae9184b5d3c706490a2236706e69e6ba4b9f71d461276c4d10e",
+      "width": 91,
+      "height": 72
+    },
+    {
+      "id": "seat-standard-south-under-span2-mask",
+      "file": "originals/c6de7c9c907650ec4e7d0ef0bceafe20b3732fa80e37ad0510ba3ac73a6a20f0.png",
+      "sha256": "c6de7c9c907650ec4e7d0ef0bceafe20b3732fa80e37ad0510ba3ac73a6a20f0",
+      "width": 102,
+      "height": 45
+    },
+    {
+      "id": "seat-standard-north-base-span5-mask",
+      "file": "originals/d4ea39c719708bbba620aca0a04a42a2182167641ea85c4bcfe33aada97beaa3.png",
+      "sha256": "d4ea39c719708bbba620aca0a04a42a2182167641ea85c4bcfe33aada97beaa3",
+      "width": 214,
+      "height": 61
+    },
+    {
+      "id": "seat-standard-north-back-span5-mask",
+      "file": "originals/31281e3ad222c042e6dfdb3e582a194434d12ff1f7b413f1922f42e075ece573.png",
+      "sha256": "31281e3ad222c042e6dfdb3e582a194434d12ff1f7b413f1922f42e075ece573",
+      "width": 188,
+      "height": 87
+    },
+    {
+      "id": "seat-standard-north-under-span5-mask",
+      "file": "originals/18e5324bf75f342a88321bf592a8465deb92ab0047614e4712700e3fd10f4500.png",
+      "sha256": "18e5324bf75f342a88321bf592a8465deb92ab0047614e4712700e3fd10f4500",
+      "width": 200,
+      "height": 55
+    },
+    {
+      "id": "seat-standard-south-base-span5-mask",
+      "file": "originals/d4ea39c719708bbba620aca0a04a42a2182167641ea85c4bcfe33aada97beaa3.png",
+      "sha256": "d4ea39c719708bbba620aca0a04a42a2182167641ea85c4bcfe33aada97beaa3",
+      "width": 214,
+      "height": 61
+    },
+    {
+      "id": "seat-standard-south-back-span5-mask",
+      "file": "originals/61d3dd7a3ee3eeeca7ef9023dbabf47714643ee97c3d9a2681cc1b527b822e3d.png",
+      "sha256": "61d3dd7a3ee3eeeca7ef9023dbabf47714643ee97c3d9a2681cc1b527b822e3d",
+      "width": 203,
+      "height": 78
+    },
+    {
+      "id": "seat-standard-south-under-span5-mask",
+      "file": "originals/18e5324bf75f342a88321bf592a8465deb92ab0047614e4712700e3fd10f4500.png",
+      "sha256": "18e5324bf75f342a88321bf592a8465deb92ab0047614e4712700e3fd10f4500",
+      "width": 200,
+      "height": 55
+    },
+    {
+      "id": "seat-priority-north-base-span2-mask",
+      "file": "originals/f1ccbfa9d6d399031f22eb0d1ec85a67f1aab7590c26fa63c6421959bc1c4b4b.png",
+      "sha256": "f1ccbfa9d6d399031f22eb0d1ec85a67f1aab7590c26fa63c6421959bc1c4b4b",
+      "width": 94,
+      "height": 48
+    },
+    {
+      "id": "seat-priority-north-back-span2-mask",
+      "file": "originals/7d4e37b70a348e4895609c4825f3532db6f843f9e6482b51c65f974559bd983d.png",
+      "sha256": "7d4e37b70a348e4895609c4825f3532db6f843f9e6482b51c65f974559bd983d",
+      "width": 91,
+      "height": 70
+    },
+    {
+      "id": "seat-priority-north-under-span2-mask",
+      "file": "originals/bcfba243df7fbcefddbda2fd965f7407fe344d91e278b3ae7d0bf789b257f503.png",
+      "sha256": "bcfba243df7fbcefddbda2fd965f7407fe344d91e278b3ae7d0bf789b257f503",
+      "width": 104,
+      "height": 48
+    },
+    {
+      "id": "seat-priority-south-base-span2-mask",
+      "file": "originals/f1ccbfa9d6d399031f22eb0d1ec85a67f1aab7590c26fa63c6421959bc1c4b4b.png",
+      "sha256": "f1ccbfa9d6d399031f22eb0d1ec85a67f1aab7590c26fa63c6421959bc1c4b4b",
+      "width": 94,
+      "height": 48
+    },
+    {
+      "id": "seat-priority-south-back-span2-mask",
+      "file": "originals/f64b85a7ea119e8380cb4eaa07d3b6778e69fda893dfd8c9efe3d68dcfc21621.png",
+      "sha256": "f64b85a7ea119e8380cb4eaa07d3b6778e69fda893dfd8c9efe3d68dcfc21621",
+      "width": 96,
+      "height": 76
+    },
+    {
+      "id": "seat-priority-south-under-span2-mask",
+      "file": "originals/bcfba243df7fbcefddbda2fd965f7407fe344d91e278b3ae7d0bf789b257f503.png",
+      "sha256": "bcfba243df7fbcefddbda2fd965f7407fe344d91e278b3ae7d0bf789b257f503",
+      "width": 104,
+      "height": 48
+    },
+    {
+      "id": "seat-priority-north-base-span5-mask",
+      "file": "originals/a5bf9f0462e70667730e2b941b638370b581736b0a7985490e3fd9d833914a2c.png",
+      "sha256": "a5bf9f0462e70667730e2b941b638370b581736b0a7985490e3fd9d833914a2c",
+      "width": 218,
+      "height": 64
+    },
+    {
+      "id": "seat-priority-north-back-span5-mask",
+      "file": "originals/8b0b0402cc4e34feb6ca9b56681ba4b77088006be687b8f3b70944bb70aeedcc.png",
+      "sha256": "8b0b0402cc4e34feb6ca9b56681ba4b77088006be687b8f3b70944bb70aeedcc",
+      "width": 195,
+      "height": 91
+    },
+    {
+      "id": "seat-priority-north-under-span5-mask",
+      "file": "originals/ae828179831564f2d108cd4c55025745491720734e28906b6a9a656b13c82e86.png",
+      "sha256": "ae828179831564f2d108cd4c55025745491720734e28906b6a9a656b13c82e86",
+      "width": 224,
+      "height": 55
+    },
+    {
+      "id": "seat-priority-south-base-span5-mask",
+      "file": "originals/a5bf9f0462e70667730e2b941b638370b581736b0a7985490e3fd9d833914a2c.png",
+      "sha256": "a5bf9f0462e70667730e2b941b638370b581736b0a7985490e3fd9d833914a2c",
+      "width": 218,
+      "height": 64
+    },
+    {
+      "id": "seat-priority-south-back-span5-mask",
+      "file": "originals/cc4e5505146f51ecd959d9e4b90db5f0f452c4a4dfd401d00ae52c7b047bd6a1.png",
+      "sha256": "cc4e5505146f51ecd959d9e4b90db5f0f452c4a4dfd401d00ae52c7b047bd6a1",
+      "width": 225,
+      "height": 86
+    },
+    {
+      "id": "seat-priority-south-under-span5-mask",
+      "file": "originals/ae828179831564f2d108cd4c55025745491720734e28906b6a9a656b13c82e86.png",
+      "sha256": "ae828179831564f2d108cd4c55025745491720734e28906b6a9a656b13c82e86",
+      "width": 224,
+      "height": 55
     }
   ]
 }

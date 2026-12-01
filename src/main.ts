@@ -43,7 +43,7 @@ app.innerHTML = `<main class="sim-app">
   <section class="journey" aria-label="運行状況"><strong id="route"></strong><span id="phase"></span><span id="condition"></span></section>
   <div id="resume-banner" class="resume-banner" ${restored ? '' : 'hidden'}><span>中断した運行があります</span><button id="resume-run">再開</button><button id="fresh-run">新規</button></div>
   <section class="carriage" aria-label="リアルタイムの車内"><canvas id="train-scene" tabindex="0" aria-label="車内。ドラッグで移動、乗客をタップして選択。キーボード操作はメニューの乗客一覧から利用できます。">車内の乗客を観察します。メニューから乗客一覧を開けます。</canvas>
-    <div class="view-controls" aria-label="カメラ操作"><button id="zoom-in" aria-label="拡大">＋</button><button id="zoom-out" aria-label="縮小">−</button><button id="view-reset">全体</button></div>
+    <div class="view-controls" role="group" aria-label="表示倍率"><button id="zoom-in" aria-label="拡大">＋</button><button id="zoom-out" aria-label="縮小">−</button><button id="view-close" aria-pressed="false">近く</button><button id="view-reset" aria-pressed="false">全体</button></div>
     <ol id="incident-feed" class="incident-feed" aria-label="最近の出来事"></ol>
     <section id="passenger-card" class="passenger-card" aria-label="選択した乗客" hidden><div class="passenger-heading"><strong id="passenger-name"></strong><button id="clear-passenger" aria-label="乗客の選択を解除">×</button></div><p id="passenger-intent"></p><p id="passenger-reaction"></p><button id="follow-passenger" aria-pressed="false">追う</button></section>
     <p id="notice" class="notice" role="status" hidden></p>
@@ -62,9 +62,14 @@ const canvas = element<HTMLCanvasElement>('train-scene');
 const scene = new TrainScene(canvas, {
   onSelect(id) { selectedId = id; if (id) operation('select'); else operation('cancel'); updateHud(); },
   onPoint(point, id) { applyTool(point, id); },
-  onViewChange() { followId = null; },
+  onViewChange() { followId = null; updateViewControls(); },
 });
 void scene.loadAtlas('art/passengers/atlas.json');
+function updateViewControls(): void {
+  element('view-close').setAttribute('aria-pressed', String(scene.getViewMode() === 'close'));
+  element('view-reset').setAttribute('aria-pressed', String(scene.getViewMode() === 'overview'));
+}
+updateViewControls();
 function unlock(): void { void audio.unlock().catch(() => notify('音を読み込めませんでした。設定から再度お試しください。')); }
 function operation(kind: AudioOperation): void { unlock(); audio.playOperation(kind); }
 function notify(message: string): void { element('notice').textContent = message; element('notice').hidden = false; noticeUntil = performance.now() + 3500; }
@@ -197,6 +202,7 @@ element('clear-passenger').addEventListener('click', () => { selectedId = null; 
 element('follow-passenger').addEventListener('click', () => { const passenger = selected(); if (passenger) { followId = followId === passenger.id ? null : passenger.id; operation('navigate'); updateHud(); } });
 element('zoom-in').addEventListener('click', () => { operation('navigate'); scene.zoomBy(1.2); });
 element('zoom-out').addEventListener('click', () => { operation('navigate'); scene.zoomBy(1 / 1.2); });
+element('view-close').addEventListener('click', () => { operation('navigate'); scene.resetView(); });
 element('view-reset').addEventListener('click', () => { operation('navigate'); scene.resetView(true); });
 element('passenger-list').addEventListener('change', () => { selectedId = element<HTMLSelectElement>('passenger-list').value || null; operation('select'); updatePeople(); });
 element('show-passenger').addEventListener('click', () => { selectedId = element<HTMLSelectElement>('passenger-list').value || null; const passenger = selected(); if (passenger) { scene.focus({ x: passenger.x, z: passenger.z }); operation('confirm'); closeMenu(); updateHud(); } });
