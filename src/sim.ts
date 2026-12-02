@@ -595,6 +595,17 @@ function startSpecial(w:World,kind:SpecialKind,people:Passenger[],parent?:Incide
  const event:Incident={id:`e${w.nextIncidentId++}`,type:`special:${kind}`,title:definition.title,detail:definition.detail,time:w.time,until:w.time+48,point:{x:participants[0].x,z:participants[0].z},participants:participants.map(p=>p.id),affectedIds:[],exposures:{},sourceRefs:[...definition.refs],status:'active',parentId:parent?.id??null,cause:parent?.title??'乗客それぞれの目的が重なった',interventionId:parent?.interventionId,observedAt:w.time,earned:0,repeatIndex:w.metrics[`repeat_special:${kind}`]??0,special:{kind,stage:'omen',roles:Object.fromEntries(participants.map((p,i)=>[p.id,i===0?'initiator':kind==='offer-wave'&&i===1?'responder':p.patience>.6?'mediator':i%2?'responder':'observer'])),nextAt:w.time+3,expiresAt:w.time+48,steps:0,origin,evidence:0,actions:{},carrierId:carrier?.id}};
  if(carrier && parent){event.interventionId??=carrier.interventionId;event.cause=carrier.title+'から移動した乗客';}
  if(parent)event.lineage=[...parent.lineage??[],{id:parent.id,title:parent.title,type:parent.type,time:parent.time,sourceRefs:parent.sourceRefs}].slice(-8);
+ // A rider may already be seeking a replacement by the time the seat-loss
+ // incident creates this special. Track that causal plan as pending movement;
+ // evolveSpecials still requires physical displacement before counting it.
+ if(kind==='seat-rush'){
+  for(const person of participants){
+   const replacement=w.seats.find(seat=>seat.id===person.targetSeatId);
+   if(parent?.participants.includes(person.id)&&!person.seatId&&person.intent==='seat'&&person.goal&&replacement&&!replacement.occupantId){
+    event.special!.actions![person.id]='move';
+   }
+  }
+ }
  w.incidents.push(event);if(w.incidents.length>240){const archived=w.incidents.shift()!;if(archived.special||TROUBLE_TYPES.has(archived.type))w.highlights=[...(w.highlights??[]),archived].sort((a,b)=>(b.earned??0)-(a.earned??0)).slice(0,6);}
  w.metrics.incidents++;
  return event;
