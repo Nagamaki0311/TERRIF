@@ -1,6 +1,7 @@
 // ===== SECTION: Shared realtime model contract =====
 export type Vec = { x: number; z: number };
-export type Tool = 'guide' | 'spark' | 'draft';
+export type Tool = 'guide' | 'spark' | 'draft' | 'attention';
+export const TOOL_RADIUS: Readonly<Record<Tool, number>> = {guide:3, spark:2.3, draft:2.4, attention:2.5};
 export type PassengerKind = '若人' | '働人' | '老人' | '客人' | '休人';
 export type Activity = 'idle' | 'phone' | 'read' | 'chat' | 'sleep' | 'bagadjust' | 'yield';
 export type Intent = 'seat' | 'stand' | 'exit' | 'friend' | 'avoid';
@@ -17,6 +18,8 @@ export interface Passenger extends Vec {
   boardedAt: number; walked: number; avoidPoint: Vec | null; avoidUntil: number;
   helpedPassengerIds: string[]; seatSeekingAfter: number;
   causalFieldId?: string;
+  guideOrigin?: Vec;
+  cue?: {kind: ReactionKind; target: Vec; until: number; promptedAt?:number};
   lastStimulus: number; lastIncident: number; lastSparkAt: number; sparkExposure: number;
 }
 export interface Seat extends Vec {
@@ -26,16 +29,20 @@ export interface Seat extends Vec {
 export interface Field extends Vec {
   id: string; tool: Tool; radius: number; strength: number; startsAt: number; expiresAt: number;
 }
+export type ReactionKind = 'look'|'surprise'|'complain'|'reply'|'calm'|'decline'|'shrug'|'bag'|'wake'|'withdraw';
+export type SpecialKind = 'seat-rush'|'offer-wave'|'bag-wave'|'chat-circle'|'debate'|'heads-turn'|'faceoff'|'migration'|'climate'|'exit-rush'|'friends'|'silence'|'chaos';
+export interface SpecialState {kind:SpecialKind;stage:'omen'|'developing'|'peak'|'settling';roles:Record<string,string>;nextAt:number;expiresAt:number;steps:number;origin:Record<string,Vec>;evidence:number; actions?:Record<string,string>; links?:string[]; carrierId?:string;}
 export interface Incident {
   id: string; type: string; title: string; detail: string; time: number; until: number;
   point: Vec; participants: string[]; sourceRefs: string[];
   status: 'active' | 'resolved'; parentId: string | null;
+  special?: SpecialState;
   lineage?: {id:string;title:string;time:number;type:string;sourceRefs:string[]}[]; exposures?: Record<string,Vec>; affectedIds?: string[]; cause?: string; interventionId?: string; peakLevel?: number; radius?: number; earned?: number; repeatIndex?: number; countedLevel?:number; observedAt?:number;
 }
 export interface Metrics {
   stress: number; crowding: number; noise: number; flow: number; incidents: number;
   affected: number; blockedSeconds: number; boarded: number; alighted: number; missed: number;
-  chaosScore?: number; interventionScore?: number; troubleCount?: number; maxChain?: number; maxAffected?: number; level1?:number;level2?:number;level3?:number;level4?:number;level5?:number; [counter: `repeat_${string}`]: number | undefined;
+  specialCount?:number;specialScore?:number;normalScore?:number; specialKinds?:number; chaosScore?: number; interventionScore?: number; troubleCount?: number; maxChain?: number; maxAffected?: number; level1?:number;level2?:number;level3?:number;level4?:number;level5?:number; [counter: `repeat_${string}`]: number | undefined;
 }
 export interface Outcome {
   label: string; summary: string; totalIncidents: number; distinctTypes: number;
@@ -180,9 +187,9 @@ function react(w: World, p: Passenger, text: string, duration = 3): void {
 }
 function incident(w: World, type: string, title: string, detail: string, p: Passenger, others: Passenger[], refs: string[], duration = 10, parentId: string | null = null): void {
   if(!parentId && type==='blocked' && p.intent==='avoid')parentId=w.incidents.find(e=>['avoid','draft'].includes(e.type)&&e.status==='active'&&e.participants.includes(p.id))?.id??null;
-  const group = ['blocked','bag-touch','front-tight'].includes(type) ? w.incidents.find(e=>e.type===type&&e.status==='active'&&distance(e.point,p)<1.3&&e.parentId===parentId) : undefined;
+  const group = TROUBLE_TYPES.has(type) ? w.incidents.find(e=>e.type===type&&!e.special&&w.time-e.time<76&&w.time-e.until<18&&distance(e.point,p)<2.2&&e.parentId===parentId) : undefined;
   if(group){
-    if(type==='blocked')group.until=Math.max(group.until,w.time+2);
+    group.status='active';group.until=Math.max(group.until,Math.min(group.time+90,w.time+8));
     for(const person of [p,...others])if(!(group.affectedIds??group.participants).includes(person.id)){(group.affectedIds??(group.affectedIds=[...group.participants])).push(person.id);(group.exposures??={})[person.id]={x:person.x,z:person.z};group.radius=Math.max(group.radius??0,distance(group.point,person));}
     for(const id of group.affectedIds??group.participants)if(!w.affectedIds.includes(id))w.affectedIds.push(id);
     p.lastIncident=w.time;return;
@@ -192,12 +199,12 @@ function incident(w: World, type: string, title: string, detail: string, p: Pass
   w.incidents.push({ id: `e${w.nextIncidentId++}`, type, title, detail, time: w.time, until: w.time + duration,
     point: { x: p.x, z: p.z }, participants: [p.id, ...others.map(other => other.id)], sourceRefs: refs,
     status: 'active', parentId, exposures: Object.fromEntries([p,...others].map(o=>[o.id,{x:o.x,z:o.z}])), affectedIds: [p.id, ...others.map(other => other.id)], cause: parentId ? '乗客の反応による波及' : type,
-    interventionId: type==='blocked' && p.causalFieldId ? p.causalFieldId : type==='draft' ? w.fields.find(f=>f.tool==='draft'&&distance(f,p)<f.radius)?.id : type==='noise-request' && others.some(o=>w.time-o.lastSparkAt<22&&o.activity==='chat') ? `spark-${others.find(o=>w.time-o.lastSparkAt<22&&o.activity==='chat')!.id}-${others.find(o=>w.time-o.lastSparkAt<22&&o.activity==='chat')!.lastSparkAt}` : undefined, observedAt: w.time, peakLevel: 1, radius: Math.max(0,...others.map(o=>distance(p,o))) });
-  if (w.incidents.length > 240) {const archived=w.incidents.shift()!;if(TROUBLE_TYPES.has(archived.type)){w.highlights=[...(w.highlights??[]),archived].sort((a,b)=>(b.earned??0)-(a.earned??0)).slice(0,6);}}
+    interventionId: type==='blocked' && (p.causalFieldId||others.some(o=>o.causalFieldId)) ? p.causalFieldId??others.find(o=>o.causalFieldId)?.causalFieldId : type==='draft' ? w.fields.find(f=>f.tool==='draft'&&distance(f,p)<f.radius)?.id : type==='noise-request' && others.some(o=>w.time-o.lastSparkAt<22&&o.activity==='chat') ? `spark-${others.find(o=>w.time-o.lastSparkAt<22&&o.activity==='chat')!.id}-${others.find(o=>w.time-o.lastSparkAt<22&&o.activity==='chat')!.lastSparkAt}` : undefined, observedAt: w.time, peakLevel: 1, radius: Math.max(0,...others.map(o=>distance(p,o))) });
+  if (w.incidents.length > 240) {const archived=w.incidents.shift()!;if(TROUBLE_TYPES.has(archived.type)||archived.special&&archived.special.stage!=='omen'){w.highlights=[...(w.highlights??[]),archived].sort((a,b)=>(b.earned??0)-(a.earned??0)).slice(0,6);}}
   const created=w.incidents.at(-1)!;
   if(parentId){const parent=w.incidents.find(e=>e.id===parentId);if(parent){created.lineage=[...parent.lineage??[],{id:parent.id,title:parent.title,time:parent.time,type:parent.type,sourceRefs:[...parent.sourceRefs]}].slice(-8);parent.until=Math.max(parent.until,Math.min(2500,parent.time+120,created.until));created.interventionId??=parent.interventionId;}}
   if(TROUBLE_TYPES.has(type)){created.repeatIndex=w.metrics[`repeat_${type}`]??0;w.metrics[`repeat_${type}`]=(created.repeatIndex??0)+1;w.metrics.troubleCount=(w.metrics.troubleCount??0)+1;}
-  refreshScores(w);
+  refreshScores(w,[created]);
   w.metrics.incidents++;
   for (const id of [p.id, ...others.map(other => other.id)]) if (!w.affectedIds.includes(id)) w.affectedIds.push(id);
   if (!w.incidentTypes.includes(type)) w.incidentTypes.push(type);
@@ -214,7 +221,7 @@ function releaseSeat(w: World, p: Passenger): void {
 function plan(w: World, p: Passenger, goal: Vec, intent: Intent): void {
   if (p.seatId) releaseSeat(w, p);
   if (intent !== 'seat') p.targetSeatId = null;
-  p.causalFieldId=undefined;
+  p.causalFieldId=undefined;p.guideOrigin=undefined;
   p.goal = { x: goal.x, z: goal.z }; p.intent = intent; p.goalUntil = w.time + 24; p.blockedFor = 0;
   p.state = intent === 'exit' ? 'exiting' : 'walking';
   const lane = p.z < 0 ? -.35 : .35;
@@ -223,7 +230,7 @@ function plan(w: World, p: Passenger, goal: Vec, intent: Intent): void {
     // Once a rider reaches a door approach, keep moving outward. Sending them
     // back to the central aisle on every replan reverses the head of the queue.
     if (Math.abs(goal.x - p.x) > .9) {
-      const exitLane = goal.x > p.x ? -.6 : .15;
+      const exitLane = w.phase==='boarding'&&w.stationIndex===TERMINAL ? (p.z<-.12?-.48:.32) : goal.x>p.x?-.6:.15;
       if (Math.abs(p.z - exitLane) > .2) p.path.push({ x: p.x, z: exitLane });
       p.path.push({ x: goal.x, z: exitLane });
     }
@@ -235,24 +242,30 @@ function plan(w: World, p: Passenger, goal: Vec, intent: Intent): void {
   if (intent === 'seat') p.path.push({ x: goal.x, z: Math.sign(goal.z) * .9 });
   p.path.push({ x: goal.x, z: goal.z });
 }
-function standGoal(w: World, p: Passenger, grid: Grid, away?: Vec): Vec {
+function standGoal(w: World, p: Passenger, grid: Grid, away?: Vec, choice?: {field: Field; changed?: boolean}): Vec {
   const candidates: Vec[] = [{ x: p.x, z: clamp(p.z, -AISLE_HALF_WIDTH, AISLE_HALF_WIDTH) }];
   for (let i = 0; i < 8; i++) {
     const angle = i * Math.PI / 4;
     candidates.push({ x: clamp(p.x + Math.cos(angle) * 1.3, -11.4, 11.4), z: clamp(p.z + Math.sin(angle) * .7, -AISLE_HALF_WIDTH, AISLE_HALF_WIDTH) });
   }
   let best = candidates[0], bestValue = -Infinity;
+  let withoutField = best, withoutFieldValue = -Infinity;
   for (const point of candidates) {
     let value = -near(w, grid, point, .85, p.id).length * 2 - distance(point, p) * .3;
     if (away) value += Math.min(3, distance(point, away)) * 1.6;
+    let selectedInfluence=0;
     for (const field of w.fields) {
       const influence = Math.max(0, 1 - distance(point, field) / field.radius);
-      value += influence * (field.tool === 'guide' ? 3.3 : -4);
+      const preference=influence*(field.tool==='guide'?2.6+p.sociability*2:field.tool==='draft'?-4:0);
+      if(field===choice?.field)selectedInfluence=preference;
+      value+=preference;
     }
     if (p.avoidPoint && p.avoidUntil > w.time) value += Math.min(3, distance(point, p.avoidPoint));
     value += random(w) * .08;
     if (value > bestValue) { best = point; bestValue = value; }
+    if(value-selectedInfluence>withoutFieldValue){withoutField=point;withoutFieldValue=value-selectedInfluence;}
   }
+  if(choice)choice.changed=distance(best,withoutField)>.2;
   return best;
 }
 
@@ -281,7 +294,16 @@ function decide(w: World, p: Passenger, grid: Grid): void {
     }
     if (p.intent !== 'exit' || !p.goal || p.blockedFor > 3) {
       p.targetSeatId = null;
-      const door = [...DOORS].sort((a, b) => distance(a, p) + near(w, grid, a, 1.5).length * .5 - distance(b, p) - near(w, grid, b, 1.5).length * .5)[0];
+      const terminal=w.phase==='boarding'&&w.stationIndex===TERMINAL;
+      const cost=(door:Vec)=>{
+        const nearby=near(w,grid,door,1.5).length*.5;
+        // A queue extends well beyond the doorway. Count assigned riders
+        // before admitting another from the rear of a stalled terminal queue.
+        const queued=terminal?w.passengers.filter(rider=>rider.id!==p.id&&rider.intent==='exit'&&rider.goal?.x===door.x).length*.62:0;
+        const committed=terminal&&p.goal?.x===door.x&&p.intent==='exit' ? .7 : 0;
+        return distance(door,p)+nearby+queued-committed;
+      };
+      const door=[...DOORS].map(door=>({door,cost:cost(door)})).sort((a,b)=>a.cost-b.cost)[0].door;
       plan(w, p, { x: door.x, z: w.phase === 'boarding' ? EXIT_Z : -1.05 }, 'exit');
       react(w, p, '出口へ');
     }
@@ -289,6 +311,17 @@ function decide(w: World, p: Passenger, grid: Grid): void {
     return;
   }
   if (p.intent === 'exit') { p.goal = null; p.path = []; p.state = 'standing'; p.intent = 'stand'; }
+  const focus=p.cue;
+  if(focus?.promptedAt!==undefined&&focus.until>w.time&&(p.activity==='read'||p.activity==='phone')&&!p.goal&&p.patience<.76){
+    // The old incident is unchanged. A newly interrupted reader gives others
+    // an actual new stimulus to notice and an independent causal record.
+    p.activity='idle';p.activityUntil=w.time+6;
+    incident(w,'watch','読んでいた手が止まる','周囲の様子に気づき、手元から視線を上げた。',p,[],['T312'],8);
+    const noticed=w.incidents.at(-1);
+    if(noticed?.type==='watch'&&noticed.participants[0]===p.id&&noticed.time===w.time)noticed.interventionId=`attention-${p.id}-${focus.promptedAt}`;
+    p.cue={kind:'look',target:focus.target,until:focus.until};
+    return;
+  }
   const draft = w.fields.find(field => field.tool === 'draft' && distance(field, p) < field.radius);
   const disturbance = w.incidents.find(event => event.status === 'active' && event.type === 'complaint' && distance(event.point, p) < 2.4 && !event.participants.includes(p.id));
   if ((draft || disturbance || p.blockedFor > 3) && (!p.goal || p.intent !== 'avoid' || p.blockedFor > 3)) {
@@ -377,7 +410,7 @@ function walk(w: World, p: Passenger, grid: Grid, dt: number): void {
   if (p.targetSeatId) {
     const seat = w.seats.find(seat => seat.id === p.targetSeatId)!;
     if (seat.occupantId && seat.occupantId !== p.id) {
-      incident(w, 'seat-taken', '先に座られた', '目指した空席は、近くの乗客が先に確保していた。', p, [], ['T030']);
+      incident(w, 'seat-taken', '先に座られた', '目指した空席は、近くの乗客が先に確保していた。', p, w.passengers.filter(other=>other.id===seat.occupantId||other.id!==p.id&&other.targetSeatId===seat.id).slice(0,4), ['T030']);
       p.goal = null; p.path = []; p.targetSeatId = null; p.state = 'waiting'; p.nextDecision = w.time + .15; react(w, p, '別の場所にしよう'); return;
     }
     if (distance(p, seat) < .7 && !seat.reservedBy) { seat.reservedBy = p.id; seat.reservedUntil = w.time + 2.5; }
@@ -399,7 +432,15 @@ function walk(w: World, p: Passenger, grid: Grid, dt: number): void {
           if (seat.end) incident(w, 'end-seat', '端の席へ', '隣との距離を取りやすい、端の席が選ばれた。', p, [], ['T025']);
         } else { p.state = 'waiting'; react(w, p, '先にどうぞ'); }
       } else if (p.intent !== 'exit') p.state = 'standing';
-      p.goal = null; p.targetSeatId = null;p.causalFieldId=undefined;
+      if(p.guideOrigin&&p.causalFieldId&&distance(p,p.guideOrigin)>.55){
+        const nearby=near(w,grid,p,.9,p.id);
+        if(nearby.length){
+          incident(w,'guided-flow','居場所が重なる','目に留まった場所へ歩いた人が、先にいた人の近くへ着いた。',p,nearby.slice(0,2),['T100'],12);
+          const arrived=w.incidents.at(-1);
+          if(arrived?.type==='guided-flow'&&arrived.time===w.time&&arrived.participants[0]===p.id)arrived.interventionId=p.causalFieldId;
+        }
+      }
+      p.goal=null;p.targetSeatId=null;p.causalFieldId=undefined;p.guideOrigin=undefined;
     }
     return;
   }
@@ -432,7 +473,7 @@ function walk(w: World, p: Passenger, grid: Grid, dt: number): void {
     else {
       p.blockedFor += dt; p.state = 'waiting';
       if (p.blockedFor > 2) { p.activity = 'yield'; p.nextDecision = Math.min(p.nextDecision, w.time + .3); }
-      if (p.blockedFor > 4) incident(w, 'blocked', '足元の渋滞', '進みたい方向に人が重なり、立ち止まって進路を探している。', p, nearby.slice(0, 2), ['T081']);
+      if (p.blockedFor > 4) incident(w, 'blocked', '足元の渋滞', '進みたい方向に人が重なり、立ち止まって進路を探している。', p, nearby.filter(other=>distance(proposed,other)<clearance(p,other)+clearance(other,proposed)).slice(0,2), ['T081']);
       return;
     }
   }
@@ -475,30 +516,33 @@ function stimulus(w: World, p: Passenger, grid: Grid, dt: number): void {
 // ===== SECTION: Causal reactions, measured scale and bounded score =====
 const TROUBLE_TYPES = new Set(['bag-touch','front-tight','blocked','complaint','avoid','noise-request','seat-taken']);
 export function incidentLevel(event: Incident): number {
+  if(event.special?.kind==='chaos'&&event.special.evidence>=3&&event.peakLevel===5)return 5;
+  if(event.special&&['peak','settling'].includes(event.special.stage)&&event.special.evidence>=4&&(event.affectedIds??event.participants).length>=6)return 4;
   const count = new Set(event.affectedIds ?? event.participants).size;
   const radius = event.radius ?? 0;
   const duration=Math.max(0,(event.observedAt??event.time)-event.time);
-  return count >= 24 && radius >= 8 && duration>=40 ? 5 : count >= 12 && radius >= 3 && duration>=20 ? 4 : count >= 5 ? 3 : count >= 2 ? 2 : 1;
+  return count >= 12 && radius >= 3 && duration>=20 ? 4 : count >= 5 ? 3 : count >= 2 ? 2 : 1;
 }
-function refreshScores(w:World):void {
-  for(const e of w.incidents){
-    if(!TROUBLE_TYPES.has(e.type))continue;
+function refreshScores(w:World, events: Incident[] = w.incidents):void {
+  for(const e of events){
+    if((!TROUBLE_TYPES.has(e.type)&&!e.special)||e.special?.stage==='omen'||e.status==='resolved'&&e.countedLevel&&e.observedAt===e.until)continue;
     e.observedAt=Math.min(w.time,e.until);
-    const level=incidentLevel(e);
+    const level=Math.max(e.countedLevel??1,incidentLevel(e));
     if(e.countedLevel!==level){if(e.countedLevel){const key=`level${e.countedLevel}` as 'level1';w.metrics[key]=Math.max(0,(w.metrics[key]??0)-1);}const key=`level${level}` as 'level1';w.metrics[key]=(w.metrics[key]??0)+1;e.countedLevel=level;}
     const count=new Set(e.affectedIds??e.participants).size;
     let depth=0,parent=e.parentId;const visited=new Set([e.id]);let attributed=Boolean(e.interventionId);
     while(parent && depth<8 && !visited.has(parent)){visited.add(parent);const source=w.incidents.find(e=>e.id===parent);if(!source)break;attributed ||= Boolean(source.interventionId);parent=source.parentId;depth++;}
-    const value=Math.round([10,30,80,180,400][level-1]*(1+Math.min(count,40)*.04)*(1+Math.min(Math.max(0,Math.min(w.time,e.until)-e.time),120)*.005)*(1+depth*.1)/Math.sqrt(1+(e.repeatIndex??0)));
+    const value=e.special ? (Math.round((e.special.kind==='chaos'?450:120)*(e.special.stage==='peak'?2.2:e.special.stage==='settling'?1.3:1)*(1+Math.min(count,30)*.035)/Math.sqrt(1+(e.repeatIndex??0)))) : Math.round([1,2,5,12,28][level-1]*(1+Math.min(count,40)*.02)/Math.sqrt(1+(e.repeatIndex??0)));
     const delta=Math.max(0,value-(e.earned??0));e.earned=(e.earned??0)+delta;
     w.metrics.chaosScore=(w.metrics.chaosScore??0)+delta;
+    if(e.special){w.metrics.specialScore=(w.metrics.specialScore??0)+delta;}else w.metrics.normalScore=(w.metrics.normalScore??((w.metrics.chaosScore??0)-delta-(w.metrics.specialScore??0)))+delta;
     if(attributed)w.metrics.interventionScore=(w.metrics.interventionScore??0)+delta;
     w.metrics.maxChain=Math.max(w.metrics.maxChain??0,depth);w.metrics.maxAffected=Math.max(w.metrics.maxAffected??0,count);
   }
 }
-export function journeyScore(w: World): {score:number; troubles:number; levels:number[]; maxAffected:number; chain:number; interventionScore:number; types:number} {
+export function journeyScore(w: World): {score:number; troubles:number; levels:number[]; maxAffected:number; chain:number; interventionScore:number; types:number;specials:number;specialTypes:number;specialScore:number;normalScore:number} {
  const levels=[1,2,3,4,5].map(n=>w.metrics[`level${n}` as 'level1']??0);
- return {score:Math.round(w.metrics.chaosScore??0),troubles:w.metrics.troubleCount??0,levels,maxAffected:w.metrics.maxAffected??0,chain:w.metrics.maxChain??0,interventionScore:Math.round(w.metrics.interventionScore??0),types:w.incidentTypes.filter(t=>TROUBLE_TYPES.has(t)).length};
+ return {score:Math.round(w.metrics.chaosScore??0),troubles:w.metrics.troubleCount??0,levels,maxAffected:w.metrics.maxAffected??0,chain:w.metrics.maxChain??0,interventionScore:Math.round(w.metrics.interventionScore??0),types:w.incidentTypes.filter(t=>TROUBLE_TYPES.has(t)||t.startsWith('special:')).length,specials:w.metrics.specialCount??0,specialTypes:w.incidentTypes.filter(t=>t.startsWith('special:')).length,specialScore:w.metrics.specialScore??0,normalScore:w.metrics.normalScore??Math.max(0,(w.metrics.chaosScore??0)-(w.metrics.specialScore??0))};
 }
 function evolveIncidents(w:World,grid:Grid):void {
   for(const event of w.incidents){
@@ -520,6 +564,242 @@ function evolveIncidents(w:World,grid:Grid):void {
     event.peakLevel=Math.max(event.peakLevel??1,incidentLevel(event));
   }
   refreshScores(w);
+}
+
+// ===== SECTION: Observable special episodes, roles and autonomous outcomes =====
+export const SPECIAL_EVENTS: Readonly<Record<SpecialKind,{title:string;detail:string;refs:string[]}>> = {
+ 'seat-rush':{title:'空席争奪戦',detail:'同じ空席へ向かった人たちが、着席と次の席探しを繰り返す。',refs:['T030']},
+ 'offer-wave':{title:'席譲りの連鎖',detail:'譲る人、遠慮する人、座る人。その周りでも姿勢が変わる。',refs:['T140']},
+ 'bag-wave':{title:'荷物持ち替えラッシュ',detail:'荷物を抱え直すたび、隣の人も居場所を探す。',refs:['T111','T123']},
+ 'chat-circle':{title:'車内井戸端会議',detail:'話す人、聞く人、抜ける人。会話の輪が通路へ広がる。',refs:['T185','T189']},
+ debate:{title:'大論争',detail:'注意への返答に、仲裁と傍観が入り交じる。',refs:['T189','T338']},
+ 'heads-turn':{title:'一斉振り向き',detail:'何があった？　視線が次の人へ順に伝わる。',refs:['T312','T407']},
+ faceoff:{title:'お見合い状態',detail:'反対から来た二人が同じ側へよけ、後ろの人も立ち止まる。',refs:['T081','T140']},
+ migration:{title:'車内の大移動',detail:'居場所を変える流れが重なり、通路の分布が変わる。',refs:['T100','T407']},
+ climate:{title:'空調を巡る攻防',detail:'風が気になる人と、その先にいた人の居場所が競合する。',refs:['T230','T100']},
+ 'exit-rush':{title:'慌ただしい降車準備',detail:'立つ、荷物を整える、道を空ける。出口へ動きが集まる。',refs:['T017','T158','T170']},
+ friends:{title:'同行者のすれ違い',detail:'合流したい人と、その間を通る人の目的が交差する。',refs:['T313']},
+ silence:{title:'気まずい沈黙',detail:'注意のあと、会話が止まり、視線だけが行き来する。',refs:['T189','T192']},
+ chaos:{title:'車内カオス',detail:'別々の混乱をつないだ人の流れが、車両の複数区画へ波及する。',refs:['T407','T418']},
+};
+function cue(w:World,p:Passenger,kind:ReactionKind,target:Vec,seconds=4):void {p.cue={kind,target:{x:target.x,z:target.z},until:w.time+seconds};}
+function affect(w:World,event:Incident,p:Passenger):void {
+ const affected=event.affectedIds??(event.affectedIds=[...event.participants]);if(!affected.includes(p.id))affected.push(p.id);
+ (event.exposures??={})[p.id]??={x:p.x,z:p.z};event.radius=Math.max(event.radius??0,distance(event.point,p));if(!w.affectedIds.includes(p.id))w.affectedIds.push(p.id);
+}
+function startSpecial(w:World,kind:SpecialKind,people:Passenger[],parent?:Incident):Incident | undefined {
+ if(people.length<2||kind!=='chaos'&&!parent?.special&&w.incidents.some(e=>e.special&&e.special.stage!=='omen'&&w.time-e.time<(parent?.interventionId?80:210))||w.incidents.some(e=>e.special?.kind===kind&&
+   (parent?.special?e.parentId===parent.id||e.status==='active'&&distance(e.point,people[0])<2:w.time-e.time<(e.special.stage==='omen'?40:210))))return;
+ const carrier=parent&&w.incidents.find(e=>e.special?.stage!=='omen'&&e.special&&e.special.kind!==kind&&e.status==='active'&&e.time<parent!.time&&parent!.participants.some(id=>{const pos=e.exposures?.[id],start=e.special!.origin[id];return pos&&start&&distance(start,pos)>.32&&distance(parent!.point,pos)<1.4;}));
+ const definition=SPECIAL_EVENTS[kind],participants=[...new Map(people.map(p=>[p.id,p])).values()].slice(0,32),origin=Object.fromEntries(participants.map(p=>[p.id,{x:p.x,z:p.z}]));
+ const event:Incident={id:`e${w.nextIncidentId++}`,type:`special:${kind}`,title:definition.title,detail:definition.detail,time:w.time,until:w.time+48,point:{x:participants[0].x,z:participants[0].z},participants:participants.map(p=>p.id),affectedIds:[],exposures:{},sourceRefs:[...definition.refs],status:'active',parentId:parent?.id??null,cause:parent?.title??'乗客それぞれの目的が重なった',interventionId:parent?.interventionId,observedAt:w.time,earned:0,repeatIndex:w.metrics[`repeat_special:${kind}`]??0,special:{kind,stage:'omen',roles:Object.fromEntries(participants.map((p,i)=>[p.id,i===0?'initiator':kind==='offer-wave'&&i===1?'responder':p.patience>.6?'mediator':i%2?'responder':'observer'])),nextAt:w.time+3,expiresAt:w.time+48,steps:0,origin,evidence:0,actions:{},carrierId:carrier?.id}};
+ if(carrier && parent){event.interventionId??=carrier.interventionId;event.cause=carrier.title+'から移動した乗客';}
+ if(parent)event.lineage=[...parent.lineage??[],{id:parent.id,title:parent.title,type:parent.type,time:parent.time,sourceRefs:parent.sourceRefs}].slice(-8);
+ w.incidents.push(event);if(w.incidents.length>240){const archived=w.incidents.shift()!;if(archived.special||TROUBLE_TYPES.has(archived.type))w.highlights=[...(w.highlights??[]),archived].sort((a,b)=>(b.earned??0)-(a.earned??0)).slice(0,6);}
+ w.metrics.incidents++;
+ return event;
+}
+
+function respondToSpecial(w:World,event:Incident,p:Passenger,people:Passenger[],grid:Grid):boolean {
+ const state=event.special!, role=state.roles[p.id], target=event.point;
+ if(p.intent==='exit'&&state.kind!=='exit-rush') return false;
+ switch(state.kind){
+  case 'seat-rush':
+    if(p.seatId||p.goal||p.fatigue<28||!seekSeat(w,p,grid))return false;
+    cue(w,p,'look',p.goal??target);return true;
+  case 'offer-wave':
+    // The reserved recipient completes the existing handoff. Witnesses make
+    // room only after the seat is actually occupied by that recipient.
+    if(role==='responder'&&p.seatId){cue(w,p,'look',target);return true;}
+    if(p.seatId||p.goal||p.activity==='yield'||!people.some(o=>state.roles[o.id]==='responder'&&o.seatId))return false;
+    p.activity='yield';p.activityUntil=w.time+4;cue(w,p,'decline',target);return true;
+  case 'bag-wave':
+    if(!p.luggage||p.bagMode!=='back'||p.activity==='bagadjust'||p.activity==='sleep')return false;
+    p.activity='bagadjust';p.activityUntil=w.time+2;cue(w,p,'bag',target);return true;
+  case 'chat-circle':
+    if(p.sociability<.48||p.activity==='chat'||p.activity==='sleep'||p.goal)return false;
+    p.activity='chat';p.activityUntil=w.time+13;cue(w,p,'reply',target);return true;
+  case 'debate':
+    if(p.activity==='sleep'||p.goal)return false;
+    if(role==='mediator'&&p.stress>2){p.stress-=2;cue(w,p,'calm',target);return true;}
+    if(role==='observer'||p.activity!=='chat')return false;
+    p.activityUntil=w.time+8;cue(w,p,'complain',target);return true;
+  case 'heads-turn': {
+    if(p.activity==='sleep'||p.goal||p.patience>.83||p.cue?.kind==='look'&&p.cue.until>w.time)return false;
+    const prior=people.find(o=>state.actions?.[o.id]&&distance(o,p)<2.6);
+    if(state.evidence>0&&!prior)return false;
+    if(p.activity==='phone'||p.activity==='read'){p.activity='idle';p.activityUntil=w.time+5;}
+    cue(w,p,'look',prior??target);return true;
+  }
+  case 'faceoff': {
+    if(!p.goal||!p.path.length||p.seatId||p.blockedFor<1)return false;
+    const opposing=people.find(o=>o.id!==p.id&&o.goal&&distance(o,p)<1.4&&(p.goal!.x-p.x)*(o.goal.x-o.x)<0);
+    if(!opposing)return false;
+    const side=p.id.localeCompare(opposing.id)<0?-.53:.53;
+    if(Math.abs(p.z-side)<.22||p.path.length>=8)return false;
+    p.path.unshift({x:p.x,z:side});p.activity='yield';p.activityUntil=w.time+3;
+    cue(w,p,'decline',opposing);return true;
+  }
+  case 'migration': {
+    if(p.goal||p.seatId||p.activity==='sleep'||p.personalSpace<.75)return false;
+    // After repeated local detours, choose a genuinely quieter bay.
+    const direction=p.x>=target.x?1:-1;
+    const options=[1.3,2.6,3.9].map(offset=>({x:clamp(p.x+direction*offset,-11.3,11.3),z:p.z<0?-.45:.45}));
+    const goal=options.map(point=>({point,load:near(w,grid,point,1.4,p.id).length+distance(p,point)*.38}))
+     .sort((a,b)=>a.load-b.load)[0].point;
+    if(distance(goal,p)<.55)return false;
+    plan(w,p,goal,'avoid');cue(w,p,'withdraw',target);return true;
+  }
+  case 'climate': {
+    if(p.seatId||p.goal||p.activity==='sleep')return false;
+    const field=w.fields.find(f=>f.id===event.interventionId&&f.tool==='draft');
+    if(!field||distance(p,field)>=field.radius)return false;
+    const leave=p.personalSpace>.74||p.patience<.55;
+    const goal=leave?standGoal(w,p,grid,field):{x:field.x,z:clamp(field.z,-.55,.55)};
+    if(distance(goal,p)<.5)return false;
+    plan(w,p,goal,leave?'avoid':'stand');p.causalFieldId=field.id;
+    cue(w,p,leave?'withdraw':'shrug',field);return true;
+  }
+  case 'exit-rush':
+    if(p.destination!==w.stationIndex+1||w.phase!=='arriving')return false;
+    if(p.activity==='sleep'||p.activity==='phone'){
+     p.activity='idle';p.nextDecision=w.time;cue(w,p,'wake',target);return true;
+    }
+    if(p.intent==='exit'&&p.luggage&&p.bagMode==='back'){
+     p.bagMode='front';cue(w,p,'bag',target);return true;
+    }
+    return false;
+  case 'friends': {
+    if(p.seatId||p.goal||!p.friendGroup||p.sociability<.35)return false;
+    const friend=people.find(o=>o.id!==p.id&&o.friendGroup===p.friendGroup);
+    if(!friend||distance(p,friend)<2)return false;
+    const goal={x:clamp(friend.x+(p.x<friend.x?-.8:.8),-11.4,11.4),z:clamp(friend.z,-.55,.55)};
+    plan(w,p,goal,'friend');cue(w,p,'look',friend);return true;
+  }
+  case 'silence':
+    if(p.activity!=='chat')return false;
+    p.activity='idle';p.activityUntil=w.time+10;cue(w,p,'decline',target);return true;
+  case 'chaos': {
+    if(p.seatId||p.goal||p.activity==='sleep'||p.patience>.75)return false;
+    const linked=w.incidents.filter(e=>state.links?.includes(e.id));
+    const local=linked.find(e=>distance(e.point,p)<2.7);
+    if(!local)return false;
+    if(p.activity==='phone'||p.activity==='read'){
+      p.activity='idle';p.activityUntil=w.time+6;cue(w,p,'surprise',local.point);return true;
+    }
+    const goal=standGoal(w,p,grid,local.point);if(distance(goal,p)<.55)return false;
+    plan(w,p,goal,'avoid');cue(w,p,'withdraw',local.point);return true;
+  }
+ }
+}
+
+function evolveSpecials(w:World,grid:Grid):void {
+ for(const event of w.incidents.filter(e=>e.special&&e.status==='active')){
+  const state=event.special!;
+  if(w.time<state.nextAt)continue;
+  state.nextAt=w.time+3;state.steps++;
+  const people=event.participants.map(id=>w.passengers.find(p=>p.id===id)).filter((p):p is Passenger=>Boolean(p));
+  if(people.length<2||w.time>=state.expiresAt||state.steps>=10){
+   event.status='resolved';event.until=w.time;
+   if(state.stage!=='omen')state.stage='settling';
+   continue;
+  }
+  const actions=state.actions??={};
+  // Confirm observable results for physical actions. A requested plan or
+  // an animation cue alone never counts as a moved or re-equipped rider.
+  for(const p of people){
+   if(actions[p.id]==='move'&&state.origin[p.id]&&distance(state.origin[p.id],p)>.32||actions[p.id]==='bag'&&p.bagMode==='front'){
+    actions[p.id]='done';affect(w,event,p);
+   }
+  }
+  let responses=0;
+  for(const p of people){
+   if(actions[p.id]||responses>=2||!respondToSpecial(w,event,p,people,grid))continue;
+   responses++;state.origin[p.id]={x:p.x,z:p.z};
+   if(state.kind==='bag-wave')actions[p.id]='bag';
+   else if(['seat-rush','faceoff','migration','climate','friends','chaos'].includes(state.kind)&&p.goal)actions[p.id]='move';
+   else {actions[p.id]='done';affect(w,event,p);}
+  }
+  state.evidence=Object.values(actions).filter(action=>action==='done').length;
+  if(state.stage==='omen'&&state.evidence>=2){
+   const directHandoff=Boolean(state.carrierId)||state.kind==='chaos';
+   const sharedCooldown=w.incidents.some(other=>other.id!==event.id&&other.special&&other.special.stage!=='omen'&&
+    w.time-other.time<(event.interventionId?80:210));
+   if(sharedCooldown&&!directHandoff){event.status='resolved';event.until=w.time;continue;}
+   state.stage='developing';
+   w.metrics.specialCount=(w.metrics.specialCount??0)+1;
+   w.metrics.troubleCount=(w.metrics.troubleCount??0)+1;
+   w.metrics[`repeat_special:${state.kind}`]=(event.repeatIndex??0)+1;
+   if(!w.incidentTypes.includes(event.type))w.incidentTypes.push(event.type);
+  }
+  if(state.stage==='developing'&&state.evidence>=Math.min(people.length,4)&&state.steps>=3){
+   state.stage='peak';
+   if(state.kind==='chaos'){
+    const spread=Object.values(event.exposures??{}).map(point=>point.x);
+    if(Math.max(...spread)-Math.min(...spread)>=5)event.peakLevel=5;
+   }
+  }
+  if(state.stage==='omen'&&state.steps>=5){event.status='resolved';event.until=w.time;}
+  if(state.kind==='chaos'&&state.stage==='peak'&&state.evidence>=4){
+   const spread=Object.values(event.exposures??{}).map(point=>point.x);
+   if(Math.max(...spread)-Math.min(...spread)>=4.8)event.peakLevel=5;
+  }
+  if(state.stage==='peak'&&state.steps>=7){state.stage='settling';event.until=Math.min(event.until,w.time+5);}
+ }
+ if(w.step%30!==0||w.phase==='finished'||w.stationIndex===0&&w.phase==='boarding')return;
+ const recent=w.incidents.filter(e=>!e.special&&e.status==='active'&&w.time-e.time<20);
+ for(const base of recent.slice(-12)){
+  const p=w.passengers.find(p=>p.id===base.participants[0]);if(!p)continue;
+  const local=near(w,grid,p,3.2).filter(p=>p.intent!=='exit');
+  const related=w.passengers.filter(o=>base.participants.includes(o.id));
+  const bags=local.filter(p=>p.luggage),chat=local.filter(p=>p.activity==='chat'),moving=local.filter(p=>p.goal);
+  const conditions:[SpecialKind,boolean,Passenger[]][]=[
+   ['seat-rush',base.type==='seat-taken'&&related.length>=2,[...related,...local.filter(o=>!related.includes(o)&&!o.goal&&!o.seatId&&o.fatigue>40)].slice(0,5)],
+   ['offer-wave',base.type==='offer'&&local.filter(p=>p.age>=60||p.activity==='yield').length>=2,[...related,...local.filter(p=>!p.seatId&&!related.includes(p))].slice(0,6)],
+   ['bag-wave',['bag-touch','front-tight','bag-front'].includes(base.type)&&bags.length>=3,bags.slice(0,8)],
+   ['chat-circle',['chat','attention','noise-request'].includes(base.type)&&chat.length>=3,local.filter(p=>p.sociability>.35).slice(0,10)],
+   ['debate',['noise-request','complaint'].includes(base.type)&&chat.length>=2&&local.some(p=>p.patience>.6),local.slice(0,10)],
+   ['heads-turn',base.type==='watch'||['complaint','noise-request'].includes(base.type)&&(base.affectedIds?.length??0)>=5,local.slice(0,10)],
+   ['faceoff',base.type==='blocked'&&moving.length>=2&&moving.some(a=>moving.some(b=>a.id!==b.id&&distance(a,b)<1.4&&(a.goal!.x-a.x)*(b.goal!.x-b.x)<0)),moving.slice(0,6)],
+   ['migration',base.type==='guided-flow'&&local.length>=5||moving.filter(p=>p.intent==='avoid').length>=3,[...related,...local.filter(o=>!related.includes(o))].slice(0,10)],
+   ['climate',base.type==='draft'&&local.filter(p=>p.intent==='avoid').length>=2,local.filter(p=>p.intent==='avoid'||p.blockedFor>1).slice(0,8)],
+   ['friends',base.type==='apart'&&local.some(p=>p.blockedFor>1),local.filter(o=>o.friendGroup&&related.some(p=>p.friendGroup===o.friendGroup)).slice(0,6)],
+   ['silence',base.type==='noise-request'&&chat.length>=2&&local.filter(p=>p.patience>.6).length>=2,local.slice(0,8)],
+  ];
+  for(const [kind,valid,people]of conditions)if(valid)startSpecial(w,kind,people,base);
+ }
+ if(w.phase==='arriving'){
+  const exiting=w.passengers.filter(p=>p.destination===w.stationIndex+1&&p.intent==='exit');if(exiting.length>=4)startSpecial(w,'exit-rush',exiting.slice(0,16),recent.find(e=>e.type==='notice'));
+ }
+ // Two developed episodes can meet when a rider whose movement we
+ // confirmed in one carries the change into the other episode's site.
+ const developed=w.incidents.filter(e=>e.special&&e.special.kind!=='chaos'&&e.special.stage!=='omen'&&w.time-e.until<8);
+ for(const b of developed){
+  const a=developed.find(e=>e.id===b.special!.carrierId)??developed.find(e=>e.time<b.time&&e.special!.kind!==b.special!.kind&&b.affectedIds?.some(id=>{
+   const entry=e.special!.origin[id], exit=e.exposures?.[id];
+   return entry&&exit&&distance(entry,exit)>.34&&distance(exit,b.point)<2.6&&distance(entry,b.point)>distance(exit,b.point)+.3;
+  }));
+  if(!a||Math.abs(a.point.x-b.point.x)<2.45||w.incidents.some(e=>e.special?.kind==='chaos'&&w.time-e.time<260))continue;
+  const area=w.passengers.filter(p=>distance(p,a.point)<2.7||distance(p,b.point)<2.7);
+  if(area.length<8)continue;
+  const event=startSpecial(w,'chaos',area,b);
+  if(event){event.special!.links=[a.id,b.id];event.interventionId??=a.interventionId;}
+  break;
+ }
+ for(const source of developed){
+  if(!['migration','climate','friends','seat-rush'].includes(source.special!.kind))continue;
+  for(const [id,from] of Object.entries(source.special!.origin)){
+   const carrier=w.passengers.find(p=>p.id===id);
+   if(!carrier||source.special!.actions?.[id]!=='done'||distance(from,carrier)<1.4
+       ||Math.abs(carrier.x-source.point.x)<2.7)continue;
+   const others=near(w,grid,carrier,2.6,carrier.id).filter(p=>!source.participants.includes(p.id)&&!p.goal&&p.intent!=='exit');
+   if(others.length<2||!others.some(p=>['read','phone'].includes(p.activity)))continue;
+   const next=startSpecial(w,'heads-turn',[carrier,...others],source);
+   if(next){next.special!.carrierId=source.id;next.cause=source.title+'から近づいた乗客';}
+   break;
+  }
+ }
+ refreshScores(w);
 }
 
 // ===== SECTION: Automatic route, fixed-step clock and intervention =====
@@ -590,7 +870,7 @@ function stepWorld(w: World): void {
   const grid = buildGrid(w);
   w.fields = w.fields.filter(field => field.expiresAt > w.time);
   for (const event of w.incidents) if (event.until <= w.time) event.status = 'resolved';
-  if (w.step % 10 === 0) evolveIncidents(w, grid);
+  if (w.step % 10 === 0) {evolveIncidents(w, grid);evolveSpecials(w,grid);}
   for (const seat of w.seats) if (seat.reservedBy && seat.reservedUntil <= w.time) { seat.reservedBy = null; seat.reservedUntil = 0; }
   route(w, grid);
   if (w.phase === 'finished') return;
@@ -617,18 +897,24 @@ export function tick(world: World, dt: number): void {
 }
 export function intervene(w: World, tool: Tool, point: Vec, targetId?: string): { applied: boolean; message: string } {
   if (w.paused || w.phase === 'finished') return { applied: false, message: '停止中は介入できません。' };
-  if (!['guide', 'spark', 'draft'].includes(tool) || !point || !Number.isFinite(point.x) || !Number.isFinite(point.z)
+  if (!['guide', 'spark', 'draft','attention'].includes(tool) || !point || !Number.isFinite(point.x) || !Number.isFinite(point.z)
     || Math.abs(point.x) > 11.7 || Math.abs(point.z) > INTERIOR_Z) return { applied: false, message: '車内の場所を選んでください。' };
   if (w.time < w.nextInterventionAt) return { applied: false, message: '周囲の反応を少し待ちましょう。' };
   const selected = targetId ? w.passengers.find(p => p.id === targetId) : undefined;
   if (targetId && !selected) return { applied: false, message: 'その乗客はすでに降車しています。' };
   const location = selected ? { x: selected.x, z: selected.z } : { x: point.x, z: point.z };
-  const locals = near(w, buildGrid(w), location, tool === 'spark' ? 2.3 : 2.5);
+  const grid=buildGrid(w);
+  const locals = near(w, grid, location, TOOL_RADIUS[tool]);
   if (tool === 'spark' && !locals.length) return { applied: false, message: '近くに乗客がいません。' };
   w.nextInterventionAt = w.time + 3;
+  if (tool === 'attention') {
+    const source=w.incidents.filter(e=>e.status==='active'&&distance(e.point,location)<3).sort((a,b)=>Number(Boolean(b.special))-Number(Boolean(a.special)))[0];
+    let reacted=0;for(const p of locals){if(p.intent==='exit'||p.activity==='sleep'||p.patience>.85||p.cue?.kind==='look'&&p.cue.until>w.time)continue;cue(w,p,'look',source?.point??location,5);p.cue!.promptedAt=w.time;reacted++;}
+    return {applied:reacted>0,message:reacted?`${reacted}人が周囲の様子に気づきました。`:'今は周囲を見る余裕がありません。'};
+  }
   if (tool === 'spark') {
     for (const p of locals) {
-      if (p.state === 'exiting' || p.activity === 'sleep' || p.stress > 85) continue;
+      if (p.intent === 'exit' || p.state === 'exiting' || p.activity === 'sleep' || p.stress > 85) continue;
       p.sparkExposure = w.time - p.lastSparkAt < 40 ? p.sparkExposure + 1 : 0; p.lastSparkAt = w.time;
       if (p.sparkExposure > 2 || p.sociability < .2) { react(w, p, '今はちょっと'); continue; }
       p.activity = p.sociability > .45 ? 'chat' : 'idle'; p.activityUntil = w.time + 10 + p.sociability * 10;
@@ -640,11 +926,17 @@ export function intervene(w: World, tool: Tool, point: Vec, targetId?: string): 
     const repeated = w.fields.find(f => f.tool === tool && distance(f,location)<1.5);
     if (repeated) return {applied:false,message:'同じ場所の反応が続いています。別の様子を観察しましょう。'};
     if (w.fields.length >= 8) w.fields.shift();
-    w.fields.push({ id: `f${w.nextFieldId++}`, tool, ...location, radius: tool === 'guide' ? 3 : 2.4,
+    w.fields.push({ id: `f${w.nextFieldId++}`, tool, ...location, radius: TOOL_RADIUS[tool],
       strength: 1, startsAt: w.time, expiresAt: w.time + (tool === 'guide' ? 18 : 24) });
-    for (const p of locals) if (p.intent !== 'exit' && !p.seatId && p.activity !== 'sleep') {
-      p.goal = null; p.path = []; p.nextDecision = w.time + .3 + random(w) * .8;
-      if (tool === 'guide') {plan(w, p, standGoal(w, p, buildGrid(w)), 'stand');p.causalFieldId=w.fields.at(-1)!.id;}
+    const field=w.fields.at(-1)!;
+    for (const p of locals) {
+      if(p.intent==='exit'||p.intent==='seat'||p.seatId||p.activity==='sleep'||p.activity==='bagadjust')continue;
+      if(tool==='guide'){
+        if(p.goal||p.sociability<.32)continue;
+        const choice:{field:Field;changed?:boolean}={field};
+        const goal=standGoal(w,p,grid,undefined,choice);
+        if(choice.changed&&distance(goal,p)>.35){plan(w,p,goal,'stand');p.causalFieldId=field.id;p.guideOrigin={x:p.x,z:p.z};cue(w,p,'look',goal);}
+      }else if(!p.goal) p.nextDecision=Math.min(p.nextDecision,w.time+.5);
     }
   }
   return { applied: true, message: tool === 'guide' ? '周囲の移動先を目立たせました。' : tool === 'spark' ? '話題のきっかけを作りました。' : '局所的な風が生まれました。' };
@@ -725,8 +1017,9 @@ function decodeWorld(raw: string, legacy = false, oldRoute = false): World | nul
       || !Array.isArray(event.participants) || event.participants.length > 180 || !event.participants.every(id => /^p\d+$/.test(id))
       || !Array.isArray(event.sourceRefs) || event.sourceRefs.length > 8 || !event.sourceRefs.every(ref => /^T\d{3}$/.test(ref))
       || !['active', 'resolved'].includes(event.status) || !(event.parentId === null || /^e\d+$/.test(event.parentId))) return null;
-    for(const p of w.passengers)if(p.causalFieldId!==undefined&&!/^f\d+$/.test(p.causalFieldId))return null;
+    for(const p of w.passengers){if(p.causalFieldId!==undefined&&!/^f\d+$/.test(p.causalFieldId)||p.guideOrigin!==undefined&&!point(p.guideOrigin))return null;if(p.cue!==undefined&&(!p.cue||!['look','surprise','complain','reply','calm','decline','shrug','bag','wake','withdraw'].includes(p.cue.kind)||!point(p.cue.target)||!finite(p.cue.until,0,2500)||p.cue.promptedAt!==undefined&&!finite(p.cue.promptedAt,0,w.time)))return null;}
     for (const event of [...w.incidents,...w.highlights??[]]) {
+      if(event.special!==undefined){const st=event.special;if(st?.carrierId!==undefined&&(!/^e\d+$/.test(st.carrierId)||Number(st.carrierId.slice(1))>=Number(event.id.slice(1))))return null;if(st?.actions!==undefined&&(!st.actions||typeof st.actions!=='object'||Array.isArray(st.actions)||Object.keys(st.actions).length>32||!Object.entries(st.actions).every(([id,action])=>event.participants.includes(id)&&['move','bag','done'].includes(action)&&(action!=='move'||!!st.origin?.[id]))))return null;if(st?.links!==undefined&&(!Array.isArray(st.links)||st.links.length!==2||new Set(st.links).size!==2||!st.links.every(id=>/^e\d+$/.test(id)&&Number(id.slice(1))<Number(event.id.slice(1)))))return null;if(!st||!Object.hasOwn(SPECIAL_EVENTS,st.kind)||!['omen','developing','peak','settling'].includes(st.stage)||!finite(st.nextAt,event.time,2500)||!finite(st.expiresAt,event.time,2500)||!integer(st.steps,0,100)||!integer(st.evidence,0,180)||!st.roles||typeof st.roles!=='object'||Array.isArray(st.roles)||Object.keys(st.roles).length>180||!Object.entries(st.roles).every(([id,role])=>/^p\d+$/.test(id)&&typeof role==='string'&&['initiator','mediator','responder','observer'].includes(role))||!st.origin||typeof st.origin!=='object'||Array.isArray(st.origin)||Object.keys(st.origin).length>180||!Object.entries(st.origin).every(([id,pos])=>/^p\d+$/.test(id)&&point(pos)))return null;}
       if(event.observedAt!==undefined&&!finite(event.observedAt,event.time,Math.min(w.time,event.until)))return null;
       if(event.lineage!==undefined&&(!Array.isArray(event.lineage)||event.lineage.length>8||!event.lineage.every(e=>!!e&&/^e\d+$/.test(e.id)&&text(e.title,80)&&text(e.type,40)&&finite(e.time,0,event.time)&&Array.isArray(e.sourceRefs)&&e.sourceRefs.length<=8&&e.sourceRefs.every(ref=>/^T\d{3}$/.test(ref)))))return null;
       if(event.exposures!==undefined&&(typeof event.exposures!=='object'||event.exposures===null||Array.isArray(event.exposures)||Object.keys(event.exposures).length>180||!Object.entries(event.exposures).every(([id,pos])=>/^p\d+$/.test(id)&&point(pos))))return null;
@@ -745,10 +1038,19 @@ function decodeWorld(raw: string, legacy = false, oldRoute = false): World | nul
         || w.outcome.affected !== w.metrics.affected || w.outcome.delay !== w.delay || w.outcome.blockedSeconds !== w.metrics.blockedSeconds) return null;
     } else if (w.outcome !== null || w.stationIndex === terminal && w.phase !== 'boarding' || w.time < times[w.stationIndex]) return null;
     if(w.scoreHistoryStartsAt!==undefined&&!finite(w.scoreHistoryStartsAt,0,w.time))return null;
-    if(w.metrics.troubleCount===undefined&&w.incidents.some(e=>TROUBLE_TYPES.has(e.type))){
-      w.metrics.troubleCount=0;w.scoreHistoryStartsAt=w.incidents[0]?.time??w.time;
-      for(const e of w.incidents)if(TROUBLE_TYPES.has(e.type)){e.earned=0;e.countedLevel=undefined;e.repeatIndex=w.metrics[`repeat_${e.type}`]??0;w.metrics[`repeat_${e.type}`]=(e.repeatIndex??0)+1;w.metrics.troubleCount++;}
-      refreshScores(w);
+    if(w.metrics.troubleCount===undefined){
+      const retained=w.incidents.filter(e=>TROUBLE_TYPES.has(e.type)||e.special&&e.special.stage!=='omen');
+      if(retained.length){
+        w.metrics.troubleCount=retained.length;
+        w.metrics.specialCount=retained.filter(e=>e.special).length;
+        w.scoreHistoryStartsAt=retained[0].time;
+        for(const e of retained){
+          e.earned=0;e.countedLevel=undefined;
+          e.repeatIndex=w.metrics[`repeat_${e.type}`]??0;
+          w.metrics[`repeat_${e.type}`]=e.repeatIndex+1;
+        }
+        refreshScores(w,retained);
+      }
     }
     return w;
   } catch { return null; }

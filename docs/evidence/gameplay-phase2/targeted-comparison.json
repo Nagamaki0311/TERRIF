@@ -1,0 +1,965 @@
+[
+  {
+    "codeHash": "3eacf326eca3e4f6e41d791c32c409685a67c258a80769948507ce7a83df30bb",
+    "strategies": {
+      "A": "無介入",
+      "B": "同じ場所候補で誘導のみ",
+      "C": "現在行動から介入を選択",
+      "D": "同じ対象へ話題を連打",
+      "E": "4介入を固定順に選択",
+      "F": "同じ対象を使い、実際の局所状況と予兆に応じて介入を選択"
+    },
+    "rows": [
+      {
+        "seed": "commute-1",
+        "policy": "E",
+        "score": 6758,
+        "troubles": 604,
+        "levels": [
+          23,
+          220,
+          345,
+          14,
+          2
+        ],
+        "maxAffected": 35,
+        "chain": 5,
+        "interventionScore": 6131,
+        "types": 13,
+        "specials": 27,
+        "specialTypes": 7,
+        "specialScore": 6373,
+        "normalScore": 385,
+        "opportunities": 107,
+        "attempts": 106,
+        "applied": 106,
+        "maxCrowd": 82,
+        "peakChecks": 5743,
+        "longestActivityGap16sBinned": 54,
+        "meanActivityInterval16sBinned": 16.830708661417322,
+        "longestRawGap": 64,
+        "meanRawIncidentInterval": 3.5389072847682117,
+        "earnedPerApplied": 57.839622641509436,
+        "duration": 2137.5,
+        "remaining": 0,
+        "missed": 4,
+        "blockedSeconds": 25028.799999916275,
+        "saveRoundtrip": true,
+        "specialEvents": [
+          {
+            "kind": "chat-circle",
+            "peak": 3,
+            "time": 102
+          },
+          {
+            "kind": "debate",
+            "peak": 4,
+            "intervention": "spark-p0-180",
+            "time": 183
+          },
+          {
+            "kind": "heads-turn",
+            "peak": 4,
+            "intervention": "spark-p0-260",
+            "time": 264
+          },
+          {
+            "kind": "silence",
+            "peak": 2,
+            "intervention": "spark-p21-340",
+            "time": 345
+          },
+          {
+            "kind": "chat-circle",
+            "peak": 4,
+            "intervention": "spark-p49-420",
+            "time": 426
+          },
+          {
+            "kind": "debate",
+            "peak": 3,
+            "intervention": "spark-p0-500",
+            "time": 507
+          },
+          {
+            "kind": "heads-turn",
+            "peak": 4,
+            "intervention": "spark-p6-580",
+            "time": 588
+          },
+          {
+            "kind": "silence",
+            "peak": 2,
+            "intervention": "spark-p6-660",
+            "time": 669
+          },
+          {
+            "kind": "migration",
+            "peak": 2,
+            "intervention": "spark-p6-660",
+            "time": 750
+          },
+          {
+            "kind": "heads-turn",
+            "peak": 4,
+            "intervention": "spark-p6-660",
+            "time": 759
+          },
+          {
+            "kind": "chaos",
+            "peak": 4,
+            "intervention": "spark-p6-660",
+            "time": 762
+          },
+          {
+            "kind": "debate",
+            "peak": 2,
+            "intervention": "spark-p6-900",
+            "time": 903
+          },
+          {
+            "kind": "heads-turn",
+            "peak": 4,
+            "intervention": "spark-p6-980",
+            "time": 984
+          },
+          {
+            "kind": "migration",
+            "peak": 2,
+            "intervention": "f27",
+            "time": 1083
+          },
+          {
+            "kind": "heads-turn",
+            "peak": 3,
+            "intervention": "f27",
+            "time": 1095
+          },
+          {
+            "kind": "chaos",
+            "peak": 5,
+            "intervention": "f27",
+            "time": 1098
+          },
+          {
+            "kind": "migration",
+            "peak": 2,
+            "intervention": "f32",
+            "time": 1293
+          },
+          {
+            "kind": "heads-turn",
+            "peak": 2,
+            "intervention": "f32",
+            "time": 1302
+          },
+          {
+            "kind": "climate",
+            "peak": 2,
+            "intervention": "f35",
+            "time": 1401
+          },
+          {
+            "kind": "heads-turn",
+            "peak": 4,
+            "intervention": "attention-p37-1580",
+            "time": 1581
+          },
+          {
+            "kind": "migration",
+            "peak": 3,
+            "intervention": "f43",
+            "time": 1722
+          },
+          {
+            "kind": "heads-turn",
+            "peak": 2,
+            "intervention": "f43",
+            "time": 1731
+          },
+          {
+            "kind": "chaos",
+            "peak": 5,
+            "intervention": "f43",
+            "time": 1734
+          },
+          {
+            "kind": "climate",
+            "peak": 2,
+            "intervention": "f45",
+            "time": 1815
+          },
+          {
+            "kind": "heads-turn",
+            "peak": 4,
+            "intervention": "f45",
+            "time": 1827
+          },
+          {
+            "kind": "migration",
+            "peak": 2,
+            "intervention": "f49",
+            "time": 1962
+          },
+          {
+            "kind": "heads-turn",
+            "peak": 3,
+            "intervention": "f49",
+            "time": 1998
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "codeHash": "3eacf326eca3e4f6e41d791c32c409685a67c258a80769948507ce7a83df30bb",
+    "strategies": {
+      "A": "無介入",
+      "B": "同じ場所候補で誘導のみ",
+      "C": "現在行動から介入を選択",
+      "D": "同じ対象へ話題を連打",
+      "E": "4介入を固定順に選択",
+      "F": "同じ対象を使い、実際の局所状況と予兆に応じて介入を選択"
+    },
+    "rows": [
+      {
+        "seed": "commute-1",
+        "policy": "F",
+        "score": 7640,
+        "troubles": 602,
+        "levels": [
+          31,
+          194,
+          357,
+          15,
+          5
+        ],
+        "maxAffected": 32,
+        "chain": 3,
+        "interventionScore": 6986,
+        "types": 12,
+        "specials": 26,
+        "specialTypes": 6,
+        "specialScore": 7244,
+        "normalScore": 396,
+        "opportunities": 107,
+        "attempts": 105,
+        "applied": 104,
+        "maxCrowd": 82,
+        "peakChecks": 6674,
+        "longestActivityGap16sBinned": 278,
+        "meanActivityInterval16sBinned": 18.73859649122807,
+        "longestRawGap": 282,
+        "meanRawIncidentInterval": 3.548504983388704,
+        "earnedPerApplied": 67.17307692307692,
+        "duration": 2136.2,
+        "remaining": 0,
+        "missed": 2,
+        "blockedSeconds": 28387.099999867405,
+        "saveRoundtrip": true,
+        "specialEvents": [
+          {
+            "kind": "migration",
+            "peak": 2,
+            "intervention": "f0",
+            "time": 123
+          },
+          {
+            "kind": "heads-turn",
+            "peak": 2,
+            "intervention": "f0",
+            "time": 132
+          },
+          {
+            "kind": "chaos",
+            "peak": 5,
+            "intervention": "f0",
+            "time": 135
+          },
+          {
+            "kind": "chat-circle",
+            "peak": 2,
+            "time": 477
+          },
+          {
+            "kind": "migration",
+            "peak": 2,
+            "intervention": "f2",
+            "time": 561
+          },
+          {
+            "kind": "heads-turn",
+            "peak": 4,
+            "intervention": "f2",
+            "time": 573
+          },
+          {
+            "kind": "chaos",
+            "peak": 5,
+            "intervention": "f2",
+            "time": 576
+          },
+          {
+            "kind": "chat-circle",
+            "peak": 4,
+            "intervention": "spark-p0-720",
+            "time": 723
+          },
+          {
+            "kind": "migration",
+            "peak": 2,
+            "intervention": "f9",
+            "time": 804
+          },
+          {
+            "kind": "heads-turn",
+            "peak": 4,
+            "intervention": "f9",
+            "time": 813
+          },
+          {
+            "kind": "chaos",
+            "peak": 5,
+            "intervention": "f9",
+            "time": 837
+          },
+          {
+            "kind": "silence",
+            "peak": 2,
+            "intervention": "spark-p20-920",
+            "time": 924
+          },
+          {
+            "kind": "migration",
+            "peak": 3,
+            "intervention": "f13",
+            "time": 1014
+          },
+          {
+            "kind": "heads-turn",
+            "peak": 2,
+            "intervention": "f13",
+            "time": 1035
+          },
+          {
+            "kind": "climate",
+            "peak": 2,
+            "intervention": "f15",
+            "time": 1242
+          },
+          {
+            "kind": "heads-turn",
+            "peak": 4,
+            "intervention": "f15",
+            "time": 1260
+          },
+          {
+            "kind": "chaos",
+            "peak": 4,
+            "intervention": "f15",
+            "time": 1263
+          },
+          {
+            "kind": "heads-turn",
+            "peak": 4,
+            "time": 1476
+          },
+          {
+            "kind": "migration",
+            "peak": 4,
+            "intervention": "f18",
+            "time": 1557
+          },
+          {
+            "kind": "heads-turn",
+            "peak": 4,
+            "intervention": "f18",
+            "time": 1569
+          },
+          {
+            "kind": "chaos",
+            "peak": 5,
+            "intervention": "f18",
+            "time": 1572
+          },
+          {
+            "kind": "heads-turn",
+            "peak": 4,
+            "intervention": "attention-p29-1780",
+            "time": 1782
+          },
+          {
+            "kind": "migration",
+            "peak": 2,
+            "intervention": "f21",
+            "time": 1863
+          },
+          {
+            "kind": "heads-turn",
+            "peak": 2,
+            "intervention": "f21",
+            "time": 1872
+          },
+          {
+            "kind": "chaos",
+            "peak": 5,
+            "intervention": "f21",
+            "time": 1875
+          },
+          {
+            "kind": "heads-turn",
+            "peak": 2,
+            "time": 2091
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "codeHash": "3eacf326eca3e4f6e41d791c32c409685a67c258a80769948507ce7a83df30bb",
+    "strategies": {
+      "A": "無介入",
+      "B": "同じ場所候補で誘導のみ",
+      "C": "現在行動から介入を選択",
+      "D": "同じ対象へ話題を連打",
+      "E": "4介入を固定順に選択",
+      "F": "同じ対象を使い、実際の局所状況と予兆に応じて介入を選択"
+    },
+    "rows": [
+      {
+        "seed": "commute-2",
+        "policy": "B",
+        "score": 2066,
+        "troubles": 434,
+        "levels": [
+          18,
+          155,
+          251,
+          10,
+          0
+        ],
+        "maxAffected": 28,
+        "chain": 2,
+        "interventionScore": 133,
+        "types": 10,
+        "specials": 8,
+        "specialTypes": 4,
+        "specialScore": 1693,
+        "normalScore": 373,
+        "opportunities": 107,
+        "attempts": 105,
+        "applied": 105,
+        "maxCrowd": 80,
+        "peakChecks": 5423,
+        "longestActivityGap16sBinned": 399,
+        "meanActivityInterval16sBinned": 19.902803738317758,
+        "longestRawGap": 399,
+        "meanRawIncidentInterval": 4.9069124423963135,
+        "earnedPerApplied": 1.2666666666666666,
+        "duration": 2129.6,
+        "remaining": 0,
+        "missed": 2,
+        "blockedSeconds": 19570.599999995702,
+        "saveRoundtrip": true,
+        "specialEvents": [
+          {
+            "kind": "chat-circle",
+            "peak": 2,
+            "time": 477
+          },
+          {
+            "kind": "debate",
+            "peak": 3,
+            "time": 708
+          },
+          {
+            "kind": "migration",
+            "peak": 2,
+            "intervention": "f44",
+            "time": 885
+          },
+          {
+            "kind": "debate",
+            "peak": 4,
+            "time": 1095
+          },
+          {
+            "kind": "debate",
+            "peak": 2,
+            "time": 1305
+          },
+          {
+            "kind": "heads-turn",
+            "peak": 2,
+            "time": 1518
+          },
+          {
+            "kind": "heads-turn",
+            "peak": 4,
+            "time": 1728
+          },
+          {
+            "kind": "heads-turn",
+            "peak": 4,
+            "time": 1938
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "codeHash": "3eacf326eca3e4f6e41d791c32c409685a67c258a80769948507ce7a83df30bb",
+    "strategies": {
+      "A": "無介入",
+      "B": "同じ場所候補で誘導のみ",
+      "C": "現在行動から介入を選択",
+      "D": "同じ対象へ話題を連打",
+      "E": "4介入を固定順に選択",
+      "F": "同じ対象を使い、実際の局所状況と予兆に応じて介入を選択"
+    },
+    "rows": [
+      {
+        "seed": "commute-2",
+        "policy": "F",
+        "score": 4417,
+        "troubles": 593,
+        "levels": [
+          34,
+          231,
+          312,
+          15,
+          1
+        ],
+        "maxAffected": 30,
+        "chain": 3,
+        "interventionScore": 3087,
+        "types": 12,
+        "specials": 16,
+        "specialTypes": 6,
+        "specialScore": 4038,
+        "normalScore": 379,
+        "opportunities": 107,
+        "attempts": 106,
+        "applied": 106,
+        "maxCrowd": 81,
+        "peakChecks": 5964,
+        "longestActivityGap16sBinned": 35,
+        "meanActivityInterval16sBinned": 17.200806451612905,
+        "longestRawGap": 36,
+        "meanRawIncidentInterval": 3.596795952782462,
+        "earnedPerApplied": 29.12264150943396,
+        "duration": 2132.9,
+        "remaining": 0,
+        "missed": 1,
+        "blockedSeconds": 24157.399999928955,
+        "saveRoundtrip": true,
+        "specialEvents": [
+          {
+            "kind": "debate",
+            "peak": 2,
+            "intervention": "spark-p12-120",
+            "time": 123
+          },
+          {
+            "kind": "heads-turn",
+            "peak": 4,
+            "time": 333
+          },
+          {
+            "kind": "debate",
+            "peak": 3,
+            "time": 543
+          },
+          {
+            "kind": "heads-turn",
+            "peak": 4,
+            "time": 753
+          },
+          {
+            "kind": "migration",
+            "peak": 3,
+            "intervention": "f4",
+            "time": 843
+          },
+          {
+            "kind": "heads-turn",
+            "peak": 4,
+            "intervention": "f4",
+            "time": 852
+          },
+          {
+            "kind": "chaos",
+            "peak": 5,
+            "intervention": "f4",
+            "time": 855
+          },
+          {
+            "kind": "climate",
+            "peak": 2,
+            "intervention": "f9",
+            "time": 1002
+          },
+          {
+            "kind": "heads-turn",
+            "peak": 4,
+            "intervention": "f9",
+            "time": 1032
+          },
+          {
+            "kind": "debate",
+            "peak": 3,
+            "intervention": "spark-p37-1180",
+            "time": 1185
+          },
+          {
+            "kind": "heads-turn",
+            "peak": 4,
+            "intervention": "attention-p48-1260",
+            "time": 1266
+          },
+          {
+            "kind": "chat-circle",
+            "peak": 2,
+            "intervention": "spark-p26-1340",
+            "time": 1353
+          },
+          {
+            "kind": "debate",
+            "peak": 4,
+            "intervention": "spark-p37-1420",
+            "time": 1434
+          },
+          {
+            "kind": "heads-turn",
+            "peak": 2,
+            "time": 1644
+          },
+          {
+            "kind": "heads-turn",
+            "peak": 4,
+            "time": 1854
+          },
+          {
+            "kind": "migration",
+            "peak": 2,
+            "intervention": "f21",
+            "time": 1962
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "codeHash": "3eacf326eca3e4f6e41d791c32c409685a67c258a80769948507ce7a83df30bb",
+    "strategies": {
+      "A": "無介入",
+      "B": "同じ場所候補で誘導のみ",
+      "C": "現在行動から介入を選択",
+      "D": "同じ対象へ話題を連打",
+      "E": "4介入を固定順に選択",
+      "F": "同じ対象を使い、実際の局所状況と予兆に応じて介入を選択"
+    },
+    "rows": [
+      {
+        "seed": "commute-3",
+        "policy": "F",
+        "score": 7620,
+        "troubles": 448,
+        "levels": [
+          28,
+          166,
+          239,
+          11,
+          4
+        ],
+        "maxAffected": 30,
+        "chain": 4,
+        "interventionScore": 4381,
+        "types": 13,
+        "specials": 24,
+        "specialTypes": 7,
+        "specialScore": 7264,
+        "normalScore": 356,
+        "opportunities": 107,
+        "attempts": 105,
+        "applied": 105,
+        "maxCrowd": 77,
+        "peakChecks": 5120,
+        "longestActivityGap16sBinned": 81,
+        "meanActivityInterval16sBinned": 19.37090909090909,
+        "longestRawGap": 95,
+        "meanRawIncidentInterval": 4.7562500000000005,
+        "earnedPerApplied": 41.72380952380952,
+        "duration": 2130.8,
+        "remaining": 0,
+        "missed": 1,
+        "blockedSeconds": 18321.900000013873,
+        "saveRoundtrip": true,
+        "specialEvents": [
+          {
+            "kind": "chat-circle",
+            "peak": 4,
+            "time": 123
+          },
+          {
+            "kind": "chat-circle",
+            "peak": 4,
+            "time": 342
+          },
+          {
+            "kind": "friends",
+            "peak": 2,
+            "time": 585
+          },
+          {
+            "kind": "heads-turn",
+            "peak": 4,
+            "time": 597
+          },
+          {
+            "kind": "chaos",
+            "peak": 3,
+            "time": 600
+          },
+          {
+            "kind": "chat-circle",
+            "peak": 3,
+            "intervention": "spark-p2-800",
+            "time": 801
+          },
+          {
+            "kind": "debate",
+            "peak": 4,
+            "intervention": "spark-p4-860",
+            "time": 882
+          },
+          {
+            "kind": "migration",
+            "peak": 2,
+            "intervention": "f1",
+            "time": 963
+          },
+          {
+            "kind": "heads-turn",
+            "peak": 2,
+            "intervention": "f1",
+            "time": 987
+          },
+          {
+            "kind": "chaos",
+            "peak": 5,
+            "intervention": "f1",
+            "time": 990
+          },
+          {
+            "kind": "chat-circle",
+            "peak": 3,
+            "intervention": "spark-p47-1080",
+            "time": 1083
+          },
+          {
+            "kind": "debate",
+            "peak": 4,
+            "intervention": "spark-p47-1160",
+            "time": 1164
+          },
+          {
+            "kind": "heads-turn",
+            "peak": 4,
+            "intervention": "spark-p19-1240",
+            "time": 1245
+          },
+          {
+            "kind": "migration",
+            "peak": 3,
+            "intervention": "f7",
+            "time": 1326
+          },
+          {
+            "kind": "heads-turn",
+            "peak": 2,
+            "intervention": "f7",
+            "time": 1338
+          },
+          {
+            "kind": "chaos",
+            "peak": 5,
+            "intervention": "f7",
+            "time": 1353
+          },
+          {
+            "kind": "climate",
+            "peak": 2,
+            "intervention": "f9",
+            "time": 1443
+          },
+          {
+            "kind": "migration",
+            "peak": 2,
+            "intervention": "f12",
+            "time": 1581
+          },
+          {
+            "kind": "heads-turn",
+            "peak": 2,
+            "intervention": "f12",
+            "time": 1587
+          },
+          {
+            "kind": "chaos",
+            "peak": 5,
+            "intervention": "f12",
+            "time": 1614
+          },
+          {
+            "kind": "chat-circle",
+            "peak": 4,
+            "intervention": "spark-p10-1700",
+            "time": 1722
+          },
+          {
+            "kind": "migration",
+            "peak": 2,
+            "time": 1932
+          },
+          {
+            "kind": "heads-turn",
+            "peak": 2,
+            "time": 1938
+          },
+          {
+            "kind": "chaos",
+            "peak": 5,
+            "time": 1941
+          }
+        ]
+      }
+    ]
+  },
+  {
+    "codeHash": "3eacf326eca3e4f6e41d791c32c409685a67c258a80769948507ce7a83df30bb",
+    "strategies": {
+      "A": "無介入",
+      "B": "同じ場所候補で誘導のみ",
+      "C": "現在行動から介入を選択",
+      "D": "同じ対象へ話題を連打",
+      "E": "4介入を固定順に選択",
+      "F": "同じ対象を使い、実際の局所状況と予兆に応じて介入を選択"
+    },
+    "rows": [
+      {
+        "seed": "evening-holdout-27",
+        "policy": "F",
+        "score": 4463,
+        "troubles": 428,
+        "levels": [
+          22,
+          153,
+          236,
+          15,
+          2
+        ],
+        "maxAffected": 33,
+        "chain": 5,
+        "interventionScore": 1327,
+        "types": 11,
+        "specials": 14,
+        "specialTypes": 5,
+        "specialScore": 4113,
+        "normalScore": 350,
+        "opportunities": 107,
+        "attempts": 106,
+        "applied": 106,
+        "maxCrowd": 78,
+        "peakChecks": 5466,
+        "longestActivityGap16sBinned": 155,
+        "meanActivityInterval16sBinned": 19.091964285714287,
+        "longestRawGap": 168,
+        "meanRawIncidentInterval": 4.996028037383178,
+        "earnedPerApplied": 12.518867924528301,
+        "duration": 2138.3,
+        "remaining": 0,
+        "missed": 5,
+        "blockedSeconds": 19828.39999999195,
+        "saveRoundtrip": true,
+        "specialEvents": [
+          {
+            "kind": "heads-turn",
+            "peak": 4,
+            "time": 189
+          },
+          {
+            "kind": "heads-turn",
+            "peak": 4,
+            "time": 498
+          },
+          {
+            "kind": "debate",
+            "peak": 2,
+            "intervention": "spark-p24-720",
+            "time": 723
+          },
+          {
+            "kind": "migration",
+            "peak": 2,
+            "intervention": "spark-p24-720",
+            "time": 804
+          },
+          {
+            "kind": "offer-wave",
+            "peak": 3,
+            "time": 1014
+          },
+          {
+            "kind": "heads-turn",
+            "peak": 4,
+            "time": 1224
+          },
+          {
+            "kind": "migration",
+            "peak": 2,
+            "time": 1434
+          },
+          {
+            "kind": "heads-turn",
+            "peak": 4,
+            "time": 1440
+          },
+          {
+            "kind": "chaos",
+            "peak": 5,
+            "time": 1443
+          },
+          {
+            "kind": "heads-turn",
+            "peak": 4,
+            "time": 1653
+          },
+          {
+            "kind": "migration",
+            "peak": 2,
+            "intervention": "spark-p32-1680",
+            "time": 1764
+          },
+          {
+            "kind": "heads-turn",
+            "peak": 2,
+            "intervention": "spark-p32-1680",
+            "time": 1794
+          },
+          {
+            "kind": "chaos",
+            "peak": 5,
+            "intervention": "spark-p32-1680",
+            "time": 1797
+          },
+          {
+            "kind": "heads-turn",
+            "peak": 4,
+            "time": 2007
+          }
+        ]
+      }
+    ]
+  }
+]

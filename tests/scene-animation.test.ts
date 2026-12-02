@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createWorld, serializeWorld } from '../src/sim.ts';
-import { SceneAnimation, parseSceneAtlas, atlasFrame } from '../src/scene-animation.ts';
+import { SceneAnimation, headTurnToward, parseSceneAtlas, atlasFrame } from '../src/scene-animation.ts';
 
 test('visual poses quantize four model directions without changing the world and restore seated actors already settled', () => {
   const world = createWorld('visual-state');
@@ -208,4 +208,18 @@ test('bench artwork grouping retains all 38 independent seats and splits door ga
     assert.equal(run[i].z, run[0].z); assert.equal(run[i].priority, run[0].priority);
   }
   assert.equal(serializeWorld(world), before);
+});
+
+test('head turns toward cue targets without rotating the seated body', () => {
+  const world = createWorld('head-target');
+  const animation = new SceneAnimation();
+  const person = world.passengers.find(p => p.state === 'seated')!;
+  const pose = animation.update(person, false, 0, true, false);
+  const prior = structuredClone(pose);
+  const left = headTurnToward(pose, person, { x: person.x - 1, z: person.z });
+  const right = headTurnToward(pose, person, { x: person.x + 1, z: person.z });
+  assert.equal(left, -right);
+  assert.notEqual(left, 0);
+  assert.equal(headTurnToward(pose, person, person), 0);
+  assert.deepEqual(pose, prior);
 });

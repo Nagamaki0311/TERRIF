@@ -1,8 +1,18 @@
-import type { Passenger, Seat } from './sim';
+import type { Passenger, ReactionKind, Seat, Vec } from './sim';
 
 export type Direction = 'north' | 'east' | 'south' | 'west';
 export type Motion = 'idle' | 'walk' | 'sit' | 'stand' | Passenger['activity'];
-export type RenderPose = { direction: Direction; motion: Motion; posture: 'standing' | 'seated'; seconds: number; phase: number; seated: number; transitioning: boolean; heading?: number };
+export type RenderPose = { direction: Direction; motion: Motion; posture: 'standing' | 'seated'; seconds: number; phase: number; seated: number; transitioning: boolean; heading?: number; cue?: ReactionKind; headTurn?: -1 | 0 | 1 };
+/** Limit cached head turns to three angles while keeping the torso aligned with the aisle or seat. */
+export function headTurnToward(pose: RenderPose, position: Vec, target: Vec): -1 | 0 | 1 {
+  const x = target.x - position.x;
+  const z = target.z - position.z;
+  if (Math.hypot(x, z) < .08) return 0;
+  const directionHeading = { north: Math.PI, east: Math.PI / 2, south: 0, west: -Math.PI / 2 };
+  const difference = Math.atan2(x, z) - (pose.heading ?? directionHeading[pose.direction]);
+  const turn = Math.atan2(Math.sin(difference), Math.cos(difference));
+  return turn > .35 ? 1 : turn < -.35 ? -1 : 0;
+}
 type Actor = { pose: RenderPose; desiredSeat: boolean; fromSeat: number; transitionTime: number; transitionDuration: number };
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 

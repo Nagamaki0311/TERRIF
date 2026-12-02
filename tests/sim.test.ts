@@ -233,20 +233,23 @@ test('wide-car v1 saves are validated before coordinate migration and retain the
   assert.equal(restoreWorld(JSON.stringify(badCounter)), null);
 });
 
-test('changing from a seat intention to guidance discards the old target when someone else sits', () => {
+test('guidance leaves a committed seat goal intact and normal competition still detects a taken seat', () => {
   const { w, p } = isolated();
   const seat = w.seats.find(seat => Math.abs(seat.x) < .1)!;
   Object.assign(p, { state: 'walking', intent: 'seat', targetSeatId: seat.id, goal: { x: seat.x, z: seat.z },
     path: [{ x: seat.x, z: seat.z }], nextDecision: 100, goalUntil: 100 });
   assert.equal(intervene(w, 'guide', { x: 1, z: 0 }).applied, true);
-  assert.equal(p.intent, 'stand'); assert.equal(p.targetSeatId, null);
-  const guided = structuredClone(p.goal);
+  assert.equal(p.intent, 'seat');
+  assert.equal(p.targetSeatId, seat.id);
+  assert.equal(p.causalFieldId, undefined);
   const other = structuredClone(p); other.id = `p${w.nextId++}`;
-  Object.assign(other, { x: seat.x, z: seat.z, state: 'seated', seatId: seat.id, intent: 'seat', goal: null, path: [] });
+  Object.assign(other, { x: seat.x, z: seat.z, state: 'seated', seatId: seat.id, targetSeatId: null, intent: 'seat', goal: null, path: [] });
   seat.occupantId = other.id; w.passengers.push(other);
   tick(w, .1);
-  assert.deepEqual(p.goal, guided);
-  assert.ok(!w.incidents.some(event => event.type === 'seat-taken'));
+  assert.equal(p.goal, null);
+  const lost=w.incidents.find(event=>event.type==='seat-taken');
+  assert.ok(lost?.participants.includes(other.id));
+  assert.equal(lost.interventionId,undefined);
   legal(w);
 });
 

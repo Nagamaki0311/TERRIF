@@ -43,7 +43,7 @@ h1 > span { display: grid; place-items: center; width: 35px; height: 35px; borde
 .intervention-panel { flex-shrink: 0; padding: 8px 20px max(10px, env(safe-area-inset-bottom)); border-top: 1px solid var(--line); background: linear-gradient(#263947, #1b2935); }
 .intervention-hint { display: flex; min-height: 34px; align-items: center; justify-content: center; gap: 8px; font-size: 12px; color: #c4d2dc; }
 .intervention-hint button { min-height: 44px; font-size: 12px; padding: 3px 8px; }
-.tools { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 740px; gap: 9px; margin: 0 auto; }
+.tools { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); max-width: 900px; gap: 9px; margin: 0 auto; }
 .tools button { min-height: 56px; }
 .tools b, .tools small { display: block; }
 .tools b { font-size: 15px; }
@@ -143,5 +143,15 @@ dialog section > p { margin: 12px 0; line-height: 1.8; }
 /* Large incidents remain brief, nonblocking and respect reduced animation. */
 #large-event{position:fixed;left:0;top:27%;z-index:35;max-width:min(90vw,34rem);padding:1rem 1.5rem;background:linear-gradient(115deg,#243d4c,#436274,#182c38);border:1px solid #c2d5df;border-left:0;box-shadow:0 5px 20px #0008;color:#f5e5b7;font-size:clamp(1rem,3vw,1.6rem);font-weight:800;text-shadow:0 2px 0 #17232d;pointer-events:none;visibility:hidden}
 #large-event.active{animation:event-reveal 4s both}
+#large-event.active[data-level="5"]{animation-duration:5.2s}
 @keyframes event-reveal{0%{visibility:visible;transform:translateX(-100%);opacity:0}12%,80%{visibility:visible;transform:translateX(0);opacity:1}100%{visibility:hidden;transform:translateX(-15%);opacity:0}}
 @media(prefers-reduced-motion:reduce){#large-event.active{animation:none;visibility:visible;transition:none}}
+
+/* Special events retain the carriage view; severity changes texture and framing, never the camera. */
+#large-event[data-level="5"]{background:linear-gradient(110deg,#3e2448,#533e65,#182c38);border-color:#edc986;box-shadow:0 6px 28px #0008,inset 0 0 0 2px #c9a76566;font-size:clamp(1.15rem,3.4vw,1.9rem)}
+.journey-record button[data-event-focus]{margin-top:6px;min-height:44px;font-size:12px}
+@media(max-width:430px){.tools small{display:none}.tools button{padding:5px 3px}.tools b{font-size:13px}}
+
+#large-event > strong{display:block;line-height:1.25}
+#large-event > div{font-size:.68em;line-height:1.4;margin-top:.28em}
+#large-event > div span{white-space:nowrap}

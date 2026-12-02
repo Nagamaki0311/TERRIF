@@ -1,0 +1,87 @@
+{
+  "simSha256": "3eacf326eca3e4f6e41d791c32c409685a67c258a80769948507ce7a83df30bb",
+  "rendererSha256": "b4eaf5e9a630419f9f28ac35b272d0af0780e2d8a06ede62854ebc56322b22c0",
+  "crowd": {
+    "seed": "commute-1",
+    "time": 1644,
+    "passengers": 85,
+    "sha256": "b65d1ffa501eaf22bb01deb56d07046565e700e32d521c8b06b0f39125def1b4"
+  },
+  "major": {
+    "seed": "commute-2",
+    "time": 1377,
+    "passengers": 74,
+    "sha256": "8ba489601e80078856bbf5f4b0c2a1b4c6a3f1d8e4d463abc672eee8af0afe00"
+  },
+  "results": [
+    {
+      "name": "pc",
+      "width": 1440,
+      "height": 900,
+      "reduced": false,
+      "rates": [
+        {
+          "speed": 1,
+          "count": 150,
+          "medianMs": 16.700000000000728,
+          "p95Ms": 33.400000000000546,
+          "maxMs": 50.100000000000136
+        },
+        {
+          "speed": 4,
+          "count": 150,
+          "medianMs": 33.299999999999955,
+          "p95Ms": 33.400000000000546,
+          "maxMs": 66.70000000000027
+        }
+      ],
+      "muted": true,
+      "pauseReload": true,
+      "eventFocus": true,
+      "attention": true,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "name": "mobile",
+      "width": 390,
+      "height": 844,
+      "reduced": false,
+      "rates": [
+        {
+          "speed": 1,
+          "count": 150,
+          "medianMs": 16.700000000000045,
+          "p95Ms": 33.40000000000009,
+          "maxMs": 50.09999999999991
+        },
+        {
+          "speed": 4,
+          "count": 150,
+          "medianMs": 33.19999999999982,
+          "p95Ms": 33.40000000000009,
+          "maxMs": 66.70000000000005
+        }
+      ],
+      "muted": true,
+      "pauseReload": true,
+      "eventFocus": true,
+      "attention": true,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "name": "mobile-reduced",
+      "width": 390,
+      "height": 844,
+      "reduced": true,
+      "rates": [],
+      "muted": true,
+      "pauseReload": true,
+      "eventFocus": true,
+      "attention": true,
+      "overflow": 0,
+      "errors": []
+    }
+  ]
+}

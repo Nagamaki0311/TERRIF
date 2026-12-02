@@ -154,6 +154,26 @@ export class GameAudio {
     this.duckMusic(rare ? 1.3 : 0.6);
   }
 
+  playOmen(): void { this.playSample('reaction', .16, .86); }
+
+  /** Event families reuse the original body/resonance samples; one accent per 900ms. */
+  private lastIncidentSound = -Infinity;
+  playIncident(type: string, level = 1, special?: string): void {
+    const now = performance.now();
+    if (!this.enabled || this.settings.muted || now - this.lastIncidentSound < 900) return;
+    this.lastIncidentSound = now;
+    const family = special ?? type;
+    const name: SoundName = /bag|luggage/.test(family) ? 'placement'
+      : /seat|yield/.test(family) ? 'rise'
+      : /debate|chat|noise|silence/.test(family) ? 'deep'
+      : /look|attention|turn/.test(family) ? 'reaction' : 'cutin';
+    this.playSample(name, special ? .34 : .22, /silence/.test(family) ? .8 : 1);
+    if (level >= 5) { this.playSample('rare', .38, .92, .14); this.playSample('burst', .22, .9, .25); }
+    else if (level >= 4) this.playSample('rare', .30, 1.04, .12);
+    else if (special) this.playSample('cutin', .20, 1.08, .09);
+    this.duckMusic(level >= 4 ? 1.4 : .55);
+  }
+
   playFinish(): void {
     this.playSample('finish', 0.55, 1);
     this.duckMusic(0.7);
@@ -162,6 +182,7 @@ export class GameAudio {
   /** Cancels queued accents too, so skipping a chain cannot leave late sounds. */
   stop(): void {
     this.playbackGeneration++;
+    this.lastIncidentSound = -Infinity;
     this.pendingGesture = null;
     this.stopMusic();
     for (const source of this.voices.keys()) {

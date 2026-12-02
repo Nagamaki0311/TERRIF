@@ -73,3 +73,19 @@ test('all action arms use fixed upper/forearm lengths and floor bags have physic
   }
   for(const kind of CHARACTER_KINDS) assert.ok(Math.abs(luggageGeometry(kind).floorBottom)<1e-12);
 });
+
+test('ten semantic reactions retain common bones and contacts while changing visible gestures',()=>{
+  const cues=['look','surprise','complain','reply','calm','decline','shrug','bag','wake','withdraw'] as const;
+  const signatures=new Set<string>();
+  for(const cue of cues)for(const direction of CHARACTER_DIRECTIONS)for(const seated of [0,.5,1])for(const seconds of [0,.3,.8]){
+    const rig=characterPose(pose({direction,seated,seconds,cue}));
+    for(const side of ['L','R']){
+      assert.ok(Math.abs(distance(rig.joints['shoulder'+side],rig.joints['elbow'+side])-BODY.upperArm)<1e-9,`${cue} upper arm`);
+      assert.ok(Math.abs(distance(rig.joints['elbow'+side],rig.joints['hand'+side])-BODY.forearm)<1e-9,`${cue} forearm`);
+      assert.equal(rig.joints['foot'+side].h,BODY.ankle);
+    }
+    if(direction==='north'&&seated===0&&seconds===.3)signatures.add(JSON.stringify([rig.joints.head,rig.joints.handL,rig.joints.handR]));
+    if(seated===1)assert.equal(rig.support.h,.48);
+  }
+  assert.equal(signatures.size,cues.length,'cues have genuinely distinct combined head/hand poses');
+});

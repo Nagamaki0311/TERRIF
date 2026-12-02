@@ -38,7 +38,9 @@ export function characterPose(pose: RenderPose, reaction = false): RigPose {
   const walk = pose.motion === 'walk' && !pose.transitioning ? 1 - seated : 0;
   const breath = Math.sin(phase) * .004;
   const hip = { x: 0, z: 0, h: lerp(BODY.standingHip, BODY.seatedHip, seated) - walk * .012 * (1 - Math.cos(phase * 2)) };
-  const lean = pose.motion === 'sleep' ? .065 + Math.sin(phase) * .015 : pose.transitioning ? Math.sin(seated * Math.PI) * .10 : reaction ? -.035 : .008;
+  const cue = pose.cue;
+  const cueLean = cue === 'withdraw' ? -.095 : cue === 'complain' ? .04 : cue === 'decline' ? -.03 : 0;
+  const lean = cueLean + (pose.motion === 'sleep' ? .065 + Math.sin(phase) * .015 : pose.transitioning ? Math.sin(seated * Math.PI) * .10 : reaction ? -.035 : .008);
   const joints: Record<string, Joint> = { hip, support: { x: 0, z: 0, h: lerp(0, BODY.seat, seated) } };
   for (const [label, side] of [['L', -1], ['R', 1]] as const) {
     const legHip = add(hip, mul(right, side * .085));
@@ -50,12 +52,31 @@ export function characterPose(pose: RenderPose, reaction = false): RigPose {
   joints.chest = add(torso, { x: 0, z: 0, h: .24 });
   joints.neck = add(torso, { x: 0, z: 0, h: BODY.neck });
   joints.head = add(joints.neck, { x: forward.x * (pose.motion === 'sleep' ? .025 : 0), z: forward.z * (pose.motion === 'sleep' ? .025 : 0), h: .145 });
+  if (cue) {
+    const shift = cue === 'decline' ? Math.sin(phase) * .04 : cue === 'reply' ? .035 : 0;
+    joints.head = add(joints.head, mul(right, shift));
+    if (cue === 'surprise' || cue === 'wake') joints.head.h += .02;
+    if (cue === 'shrug') joints.head.h -= .015;
+    if (cue === 'calm') joints.head = add(joints.head, mul(forward, .025));
+  }
   for (const [label, side] of [['L', -1], ['R', 1]] as const) {
     const shoulder = add(add(torso, mul(right, side * .18)), { x: 0, z: 0, h: BODY.shoulder });
     let hand = add(add(torso, mul(right, side * .19)), { x: forward.x * (-walk * Math.sin(phase + (side < 0 ? 0 : Math.PI)) * .13), z: forward.z * (-walk * Math.sin(phase + (side < 0 ? 0 : Math.PI)) * .13), h: -.013 + seated * .16 + walk * .035 * Math.abs(Math.sin(phase)) });
     if (pose.motion === 'phone' || pose.motion === 'read') hand = add(add(torso, mul(right, side * (pose.motion === 'read' ? .13 : .055))), { x: forward.x * .23, z: forward.z * .23, h: .25 });
     else if (pose.motion === 'chat' || pose.motion === 'yield' || reaction) hand = add(add(torso, mul(right, side * .24)), { x: forward.x * .16, z: forward.z * .16, h: side < 0 ? .39 + Math.sin(phase) * .035 : .12 });
     else if (pose.motion === 'bagadjust') hand = add(add(torso, mul(right, side * .12)), { x: forward.x * .16, z: forward.z * .16, h: .17 + Math.sin(phase) * .025 });
+    if (cue) {
+      const gestures = {
+        look: [side * .19, .04, .04], surprise: [side * .22, .12, .43],
+        complain: [side * .18, side < 0 ? .29 : .12, side < 0 ? .34 : .11],
+        reply: [side * .21, .20, side > 0 ? .32 + Math.sin(phase) * .025 : .09],
+        calm: [side * .18, .28, .19 + Math.sin(phase) * .02],
+        decline: [side * .15, .22, .29], shrug: [side * .31, .04, .27],
+        bag: [side * .10, .16, .13 + Math.sin(phase) * .025],
+        wake: [side * .12, .13, side < 0 ? .47 : .08], withdraw: [side * .11, .20, .23],
+      }[cue];
+      hand = add(add(torso, mul(right, gestures[0])), { x: forward.x * gestures[1], z: forward.z * gestures[1], h: gestures[2] });
+    }
     const delta = add(hand, mul(shoulder, -1));
     const armDistance = Math.hypot(delta.x, delta.z, delta.h);
     const axis = mul(delta, 1 / armDistance);
@@ -91,7 +112,9 @@ function paintCharacter(ctx: CanvasRenderingContext2D | OffscreenCanvasRendering
   const rig = characterPose(pose, reaction), { joints: j, forward: f, right: r } = rig, look = characterDesign(person);
   const faces: Face[] = [];
   const face = (vertices: Joint[], color: string, bias = 0) => faces.push({ vertices, color, order: vertices.reduce((sum, p) => sum + p.x - p.z, 0) / vertices.length + bias });
-  const local = (origin: Joint, x: number, z: number, h: number) => add(add(add(origin, mul(r, x)), mul(f, z)), { x: 0, z: 0, h });
+  let rightAxis = r;
+  let forwardAxis = f;
+  const local = (origin: Joint, x: number, z: number, h: number) => add(add(add(origin, mul(rightAxis, x)), mul(forwardAxis, z)), { x: 0, z: 0, h });
   const box = (origin: Joint, width: number, depth: number, height: number, color: string) => {
     const points = [-1, 1].flatMap(h => [-1, 1].flatMap(z => [-1, 1].map(x => local(origin, x * width / 2, z * depth / 2, h * height / 2))));
     for (const [ids, shade] of [[[0, 1, 3, 2], -14], [[4, 6, 7, 5], 28], [[0, 4, 5, 1], -20], [[2, 3, 7, 6], 7], [[0, 2, 6, 4], 14], [[1, 5, 7, 3], -7]] as [number[], number][]) face(ids.map(i => points[i]), tint(color, shade));
@@ -144,12 +167,17 @@ function paintCharacter(ctx: CanvasRenderingContext2D | OffscreenCanvasRendering
     limb(j[`elbow${label}`], j[`hand${label}`], .052, look.top, .040);
     ellipsoid(j[`hand${label}`], .045, .042, .048, look.skin);
   }
+  const headAngle = (pose.headTurn ?? 0) * Math.PI / 4;
+  const headForward = add(mul(f, Math.cos(headAngle)), mul(r, Math.sin(headAngle)));
+  const headRight = add(mul(r, Math.cos(headAngle)), mul(f, -Math.sin(headAngle)));
+  rightAxis = headRight;
+  forwardAxis = headForward;
   // Hair wraps the skull; eyes/nose live exclusively on the forward face.
   ellipsoid(j.head, .145, .13, .175, look.skin);
   const hairCenter = add(j.head, { x: 0, z: 0, h: .055 });
   ellipsoid(hairCenter, .157, .145, .15, look.hair, true);
   // Open face sits in front of the hair volume; rear views naturally occlude it.
-  const faceCenter = add(j.head, mul(f, .153));
+  const faceCenter = add(j.head, mul(headForward, .153));
   face([local(faceCenter, -.095, 0, -.12), local(faceCenter, .095, 0, -.12), local(faceCenter, .105, 0, .045), local(faceCenter, .06, 0, .087), local(faceCenter, -.105, 0, .055)], look.skin, .005);
   for (const side of [-1, 1]) {
     const eye = local(faceCenter, side * .051, .006, -.005);
@@ -165,9 +193,11 @@ function paintCharacter(ctx: CanvasRenderingContext2D | OffscreenCanvasRendering
   }
   face([local(j.head, -.08, -.142, .06), local(j.head, .04, -.142, .09), local(j.head, .07, -.142, .11)], tint(look.hair, 24));
   if (look.hat) { box(add(j.head, { x: 0, z: 0, h: .17 }), .35, .34, .045, look.hat); ellipsoid(add(j.head, { x: 0, z: 0, h: .215 }), .145, .13, .08, look.hat); box(local(j.head, 0, .02, .18), .29, .25, .027, tint(look.hat, -30)); }
+  rightAxis = r;
+  forwardAxis = f;
   // Small objects are attached to hands and do not belong to the body texture.
-  if (pose.motion === 'phone') box(add(mul(add(j.handL, j.handR), .5), mul(f, .015)), .09, .035, .14, '#466d7b');
-  if (pose.motion === 'read') { const p = mul(add(j.handL, j.handR), .5); box(p, .31, .14, .035, '#b9a478'); box(add(p, { x: 0, z: 0, h: .023 }), .28, .12, .012, '#e1dbc3'); }
+  if (!pose.cue && pose.motion === 'phone') box(add(mul(add(j.handL, j.handR), .5), mul(f, .015)), .09, .035, .14, '#466d7b');
+  if (!pose.cue && pose.motion === 'read') { const p = mul(add(j.handL, j.handR), .5); box(p, .31, .14, .035, '#b9a478'); box(add(p, { x: 0, z: 0, h: .023 }), .28, .12, .012, '#e1dbc3'); }
   if (person.luggage && person.bagMode !== 'none') {
     const p = { ...j[person.bagMode] };
     const suitcase = person.kind === '客人', briefcase = person.kind === '働人';
@@ -188,7 +218,9 @@ function paintCharacter(ctx: CanvasRenderingContext2D | OffscreenCanvasRendering
   }
   // Eyes are native pixels on the visible facial plane, never buried by a hair facet.
   // Rear hemispheres retain the unbroken hair shell and cannot receive these features.
-  if (f.x - f.z > .25) {
+  rightAxis = headRight;
+  forwardAxis = headForward;
+  if (headForward.x - headForward.z > .25) {
     for (const side of [-1, 1]) {
       const eye = projectJoint(local(faceCenter, side * .051, .014, -.016));
       ctx.fillStyle = '#25313b'; ctx.fillRect(Math.round(eye.x), Math.round(eye.y), 1, pose.motion === 'sleep' ? 1 : 2);
@@ -213,9 +245,9 @@ export function drawCharacter(ctx: CanvasRenderingContext2D, person: Passenger, 
   const seated = Math.round(pose.seated * 16) / 16;
   const rawAngle = pose.heading ?? heading(pose.direction);
   const angle = Math.round(Math.atan2(Math.sin(rawAngle), Math.cos(rawAngle)) / (Math.PI / 12)) * (Math.PI / 12);
-  const key = [person.kind, person.appearance.style, pose.motion, ((phase % 12) + 12) % 12, seated, angle, person.luggage ? person.bagMode : 'none', Number(reaction)].join('/');
+  const key = [person.kind, person.appearance.style, pose.motion, ((phase % 12) + 12) % 12, seated, angle, person.luggage ? person.bagMode : 'none', Number(reaction), pose.cue ?? '', pose.headTurn ?? 0].join('/');
   let sprite = sprites.get(key);
-  const semanticKey = [person.kind, person.appearance.style, pose.motion, seated, angle, person.luggage ? person.bagMode : 'none', Number(reaction)].join('/');
+  const semanticKey = [person.kind, person.appearance.style, pose.motion, seated, angle, person.luggage ? person.bagMode : 'none', Number(reaction), pose.cue ?? '', pose.headTurn ?? 0].join('/');
   if (!sprite && rasterSpent >= rasterBudget) {
     // A skipped visual phase never substitutes another identity, direction, pose, action or bag state.
     const previous = priorPoses.get(semanticKey);

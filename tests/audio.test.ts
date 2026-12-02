@@ -50,6 +50,15 @@ test('sample cues load completely, grow by chain depth, and cancel on stop', asy
     audio.playEvent(false, 2);
     audio.playEvent(true);
     assert.equal(sounds().filter(source => !source.stopped).length, 8, 'all cue paths share the voice limit');
+    clock = 1000;
+    const beforeFamily = sources.length;
+    audio.playIncident('special:bag-wave',3,'bag-wave');
+    assert.equal(sources[beforeFamily].buffer.file,'place.wav');
+    const afterFamily = sources.length;
+    audio.playIncident('special:debate',5,'debate');
+    assert.equal(sources.length,afterFamily,'simultaneous event families share an accent cooldown');
+    clock = 2000;audio.playIncident('special:debate',5,'debate');
+    assert.deepEqual(sources.slice(afterFamily).map(source=>source.buffer.file),['chain-deep.wav','rare.wav','burst.wav']);
     const beforeMute = sources.length;
     audio.setMuted(true);
     audio.playFinish();
@@ -115,7 +124,7 @@ test('sample cues load completely, grow by chain depth, and cancel on stop', asy
     const stale = new GameAudio();
     const staleUnlock = stale.unlock();
     stale.playOperation('select');
-    clock = 1001;
+    clock += 1001;
     const beforeStale = sources.length;
     await staleUnlock;
     assert.deepEqual(sources.slice(beforeStale).map(source => source.buffer.file),

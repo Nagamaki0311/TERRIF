@@ -30,14 +30,17 @@ let lastSave = performance.now();
 let lastEventSound = -8000;
 let lastDoorSound = -1000;
 const seenPromotions=new Map<string,number>();
+const seenSpecialStages = new Map<string,string>();
+let activeCutinTimer: ReturnType<typeof setTimeout> | undefined;
 let lastCutinAt=0;
 let observedIncidentId = world.incidents.at(-1)?.id ?? '';
 let observedPhase = world.phase;
 let noticeUntil = 0;
 const activityNames: Record<Passenger['activity'], string> = { idle: '周囲を見ている', phone: 'スマホを見る', read: '読書', chat: '会話', sleep: '居眠り', bagadjust: '荷物を直す', yield: '道を譲る' };
 const intentNames: Record<Passenger['intent'], string> = { seat: '座れる場所を探す', stand: '立つ場所を探す', exit: '出口へ向かう', friend: '同行者へ向かう', avoid: '居心地のよい場所を探す' };
-const toolNames: Record<Tool, string> = { guide: '誘導', spark: '話題', draft: '空調' };
-const toolHints: Record<Tool, string> = { guide: '人を向かわせたい場所を選択', spark: '話題を広げたい場所や乗客を選択', draft: '風を当てる場所や乗客を選択' };
+const toolNames: Record<Tool, string> = { guide: '誘導', spark: '話題', draft: '空調', attention: '注目' };
+const stageNames: Record<string,string> = {omen:'予兆',developing:'展開中',peak:'最高潮',settling:'収束へ'};
+const toolHints: Record<Tool, string> = { guide: '人を向かわせたい場所を選択', spark: '話題を広げたい場所や乗客を選択', draft: '風を当てる場所や乗客を選択', attention: '見つけた出来事や、その周囲を選択' };
 const escape = (value: string | number): string => String(value).replace(/[&<>"']/g, character => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[character]!));
 const clock = (time: number): string => `${String(Math.floor(time / 60)).padStart(2, '0')}:${String(Math.floor(time % 60)).padStart(2, '0')}`;
 app.innerHTML = `<main class="sim-app">
@@ -50,10 +53,10 @@ app.innerHTML = `<main class="sim-app">
     <section id="passenger-card" class="passenger-card" aria-label="選択した乗客" hidden><div class="passenger-heading"><strong id="passenger-name"></strong><button id="clear-passenger" aria-label="乗客の選択を解除">×</button></div><p id="passenger-intent"></p><p id="passenger-reaction"></p><button id="follow-passenger" aria-pressed="false">追う</button></section>
     <p id="notice" class="notice" role="status" hidden></p>
   </section>
-  <footer class="intervention-panel"><div class="intervention-hint"><span id="tool-hint">車内を観察し、気になる乗客を選べます</span><button id="apply-selected" hidden>選択した乗客に実行</button><button id="cancel-tool" hidden>解除</button></div><div class="tools" role="group" aria-label="車内への介入"><button id="tool-guide" data-tool="guide" aria-pressed="false"><b>誘導</b><small>移動のきっかけ</small></button><button id="tool-spark" data-tool="spark" aria-pressed="false"><b>話題</b><small>会話のきっかけ</small></button><button id="tool-draft" data-tool="draft" aria-pressed="false"><b>空調</b><small>居心地を変える</small></button></div></footer>
+  <footer class="intervention-panel"><div class="intervention-hint"><span id="tool-hint">車内を観察し、気になる乗客を選べます</span><button id="apply-selected" hidden>選択した乗客に実行</button><button id="cancel-tool" hidden>解除</button></div><div class="tools" role="group" aria-label="車内への介入"><button id="tool-guide" data-tool="guide" aria-pressed="false"><b>誘導</b><small>移動のきっかけ</small></button><button id="tool-spark" data-tool="spark" aria-pressed="false"><b>話題</b><small>会話のきっかけ</small></button><button id="tool-draft" data-tool="draft" aria-pressed="false"><b>空調</b><small>居心地を変える</small></button><button id="tool-attention" data-tool="attention" aria-pressed="false"><b>注目</b><small>視線を集める</small></button></div></footer>
 </main>
 <dialog id="menu-dialog" aria-labelledby="menu-title"><header class="dialog-header"><h2 id="menu-title">メニュー</h2><button id="menu-close" aria-label="メニューを閉じる">×</button></header><nav class="menu-tabs" aria-label="メニュー項目"><button data-panel="help">使い方</button><button data-panel="people">乗客</button><button data-panel="settings">設定</button><button data-panel="record">記録</button></nav>
-  <section data-content="help"><p>乗客は自分で歩き、座席を探し、周囲に反応します。介入する場所を変えると、人の流れや会話も変わります。</p><dl class="help-tools"><div><dt>誘導</dt><dd>その場所を移動先の候補として目立たせます。降車や着席を優先する人は向かわないこともあります。</dd></div><div><dt>話題</dt><dd>近くの乗客の注意を引き、会話のきっかけを作ります。同じ人への繰り返しは慣れで効きにくくなります。</dd></div><div><dt>空調</dt><dd>局所的に不快な風を当てます。気づいた人は姿勢や荷物を直し、別の場所へ移ろうとします。</dd></div></dl><p>介入を選んだら床か乗客をタップ。キーボードでは「乗客」一覧で対象を選び、車内へ戻って介入を選択し「選択した乗客に実行」を押します。</p><p>一時停止中は介入できません。画面を離れると自動停止し、中断内容を保存します。定時35分、遅れを含め最大40分で運行終了です。</p></section>
+  <section data-content="help"><p>乗客は自分で歩き、座席を探し、周囲に反応します。介入する場所を変えると、人の流れや会話も変わります。</p><dl class="help-tools"><div><dt>誘導</dt><dd>その場所を移動先の候補として目立たせます。降車や着席を優先する人は向かわないこともあります。</dd></div><div><dt>話題</dt><dd>近くの乗客の注意を引き、会話のきっかけを作ります。同じ人への繰り返しは慣れで効きにくくなります。</dd></div><div><dt>空調</dt><dd>局所的に不快な風を当てます。気づいた人は姿勢や荷物を直し、別の場所へ移ろうとします。</dd></div><div><dt>注目</dt><dd>見えている出来事へ注意を向けます。近くの乗客が状況を認識し、関心・驚き・回避へつながります。</dd></div></dl><p>介入を選んだら床か乗客をタップ。キーボードでは「乗客」一覧で対象を選び、車内へ戻って介入を選択し「選択した乗客に実行」を押します。</p><p>一時停止中は介入できません。画面を離れると自動停止し、中断内容を保存します。定時35分、遅れを含め最大40分で運行終了です。</p></section>
   <section data-content="people" hidden><label for="passenger-list">乗客を選択</label><select id="passenger-list" size="7"></select><p id="list-detail"></p><button id="show-passenger" class="primary">車内で見る</button></section>
   <section data-content="settings" hidden><p class="muted">定時35分、混雑による遅れを含め最大40分。運行速度は画面上部の1〜4倍から選べます。</p><div class="settings-grid"><label>音を有効にする<input id="sound-enabled" type="checkbox" ${audio.muted ? '' : 'checked'}></label><label>BGM<input id="music-enabled" type="checkbox" ${audio.musicEnabled ? 'checked' : ''}></label><label>音量<input id="volume" type="range" min="0" max="1" step="0.01" value="${audio.volume}"></label></div><form id="new-run-form"><label class="seed-label" for="seed-input">新しい運行のシード</label><input id="seed-input" maxlength="80" value="${escape(world.seed)}"><button id="new-run" class="primary" type="submit">新しい運行を始める</button></form><p class="muted">同じシードで乗客や初期条件を再現できます。再開中の運行は置き換わります。</p></section>
   <section data-content="record" hidden><div id="outcome"></div><ol id="journey-record" class="journey-record"></ol></section>
@@ -112,6 +115,7 @@ function closeMenu(): void {
 function newRun(seed: string): void {
   world = createWorld(seed.trim().slice(0, 80) || randomSeed());
   selectedId = null; followId = null; tool = null; resultShown = false;
+  seenPromotions.clear(); seenSpecialStages.clear(); if(activeCutinTimer)clearTimeout(activeCutinTimer); document.getElementById('large-event')?.classList.remove('active');
   observedIncidentId = ''; observedPhase = world.phase; lastEventSound = -8000; lastDoorSound = -1000;
   accumulator = 0; lastFrame = performance.now();
   resumeAfterMenu = false;
@@ -130,16 +134,23 @@ function updatePeople(): void {
   element('list-detail').textContent = passenger ? `${intentNames[passenger.intent]} · ${passenger.reactionUntil > world.time && passenger.reaction ? passenger.reaction : activityNames[passenger.activity]}` : '現在、車内に乗客はいません。';
   element<HTMLButtonElement>('show-passenger').disabled = !passenger;
 }
+function interventionName(id: string): string {
+  const activeField = world.fields.find(field => field.id === id);
+  if (activeField) return toolNames[activeField.tool];
+  if (id.startsWith('spark-')) return toolNames.spark;
+  if (id.startsWith('attention-')) return toolNames.attention;
+  return '周囲への働きかけ';
+}
 function updateRecord(): void {
   const outcome = world.outcome;
   const score=journeyScore(world);
-  const highlights=[...world.incidents,...world.highlights??[]].sort((a,b)=>(b.earned??0)-(a.earned??0)).slice(0,3);
+  const highlights=[...new Map([...world.incidents,...world.highlights??[]].map(event=>[event.id,event])).values()].sort((a,b)=>(b.earned??0)-(a.earned??0)).slice(0,3);
   const distribution = [0, 0, 0];
   world.incidents.forEach(event => distribution[event.point.x < -4 ? 0 : event.point.x > 4 ? 2 : 1]++);
-  element('outcome').innerHTML = `<h3>${escape(outcome?.label ?? '運行中の記録')}</h3><p>${escape(outcome?.summary ?? '人の動きと車内の変化を記録しています。')}</p><p>カオス ${score.score}点 · トラブル ${score.troubles}件 · 最大${score.maxAffected}人 · ${score.chain}連鎖</p><p>介入に関係した得点 ${score.interventionScore}点</p>${world.scoreHistoryStartsAt!==undefined?`<p>旧保存の採点は、残っていた${clock(world.scoreHistoryStartsAt)}以降の記録から再集計しています。</p>`:''}<p>主な出来事 ${highlights.map(e=>`${clock(e.time)} ${escape(e.title)} (${e.earned??0}点)${e.lineage?.length?` ← ${e.lineage.map(p=>`${clock(p.time)} ${escape(p.title)}`).join(' → ')}`:''}`).join(' · ')}</p><p>規模別 ${score.levels.map((count,i)=>`Lv.${i+1}：${count}件`).join(" / ")}</p><dl class="outcome-grid"><div><dt>足止め時間（延べ）</dt><dd>${clock(outcome?.blockedSeconds ?? world.metrics.blockedSeconds)}</dd></div><div><dt>影響を受けた乗客</dt><dd>${outcome?.affected ?? world.metrics.affected}人</dd></div><div><dt>起きた出来事</dt><dd>${outcome?.totalIncidents ?? world.metrics.incidents}件</dd></div><div><dt>出来事の種類</dt><dd>${outcome?.distinctTypes ?? world.incidentTypes.length}種</dd></div></dl><p class="muted">最近の出来事 ${world.incidents.length}件の分布</p><dl class="incident-distribution">${distribution.map((count, index) => `<div><dt>${['左寄り', '中央', '右寄り'][index]}</dt><dd>${count}件</dd></div>`).join('')}</dl>`;
+  element('outcome').innerHTML = `<h3>${escape(outcome?.label ?? '運行中の記録')}</h3><p>${escape(outcome?.summary ?? '人の動きと車内の変化を記録しています。')}</p><p>カオス ${score.score}点 · トラブル ${score.troubles}件 · 最大${score.maxAffected}人 · ${score.chain}連鎖</p><p>特殊 ${score.specials}件・${score.specialTypes}種類 · Lv.4 ${score.levels[3]}件 / Lv.5 ${score.levels[4]}件</p><p>得点内訳：特殊 ${score.specialScore}点 / 通常 ${score.normalScore}点</p><p>介入関連 ${score.interventionScore}点 / 自然発生 ${Math.max(0,score.score-score.interventionScore)}点</p>${world.scoreHistoryStartsAt!==undefined?`<p>旧保存の採点は、残っていた${clock(world.scoreHistoryStartsAt)}以降の記録から再集計しています。</p>`:''}<p>主な出来事 ${highlights.map(e=>`${clock(e.time)} ${escape(e.title)} (${e.earned??0}点)${e.lineage?.length?` ← ${e.lineage.map(p=>`${clock(p.time)} ${escape(p.title)}`).join(' → ')}`:''}`).join(' · ')}</p><p>規模別 ${score.levels.map((count,i)=>`Lv.${i+1}：${count}件`).join(" / ")}</p><dl class="outcome-grid"><div><dt>足止め時間（延べ）</dt><dd>${clock(outcome?.blockedSeconds ?? world.metrics.blockedSeconds)}</dd></div><div><dt>影響を受けた乗客</dt><dd>${outcome?.affected ?? world.metrics.affected}人</dd></div><div><dt>起きた出来事</dt><dd>${outcome?.totalIncidents ?? world.metrics.incidents}件</dd></div><div><dt>出来事の種類</dt><dd>${outcome?.distinctTypes ?? world.incidentTypes.length}種</dd></div></dl><p class="muted">最近の出来事 ${world.incidents.length}件の分布</p><dl class="incident-distribution">${distribution.map((count, index) => `<div><dt>${['左寄り', '中央', '右寄り'][index]}</dt><dd>${count}件</dd></div>`).join('')}</dl>`;
   element('journey-record').innerHTML = world.incidents.map(event => {
     const parent = event.parentId ? world.incidents.find(source => source.id === event.parentId) ?? event.lineage?.at(-1) : undefined;
-    return `<li data-record-id="${escape(event.id)}" tabindex="-1"><time>${clock(event.time)}</time><strong>${escape(event.title)}${incidentLevel(event)>=3?` · Lv.${incidentLevel(event)}`:''}</strong><p>${escape(event.detail)}</p>${event.interventionId?`<small>介入からの変化 · ${event.interventionId.startsWith('spark-')?'話題':world.fields.find(f=>f.id===event.interventionId)?toolNames[world.fields.find(f=>f.id===event.interventionId)!.tool]:'周囲への働きかけ'}</small>`:''}${parent ? `<small>きっかけ · ${escape(parent.title)}</small>` : ''}</li>`;
+    return `<li data-record-id="${escape(event.id)}" tabindex="-1"><time>${clock(event.time)}</time><strong>${escape(event.title)}${event.special ? ` · ${stageNames[event.special.stage]}` : ''}${incidentLevel(event)>=3?` · Lv.${incidentLevel(event)}`:''}</strong><p>${escape(event.detail)}</p>${event.interventionId?`<small>介入からの変化 · ${escape(interventionName(event.interventionId))}</small>`:''}<button data-event-focus="${escape(event.id)}">車内で見る</button>${event.cause || parent ? `<small>きっかけ · ${escape(event.cause ?? parent!.title)}</small>` : ''}</li>`;
   }).join('') || '<li>まだ出来事はありません。</li>';
 }
 function updateHud(): void {
@@ -156,7 +167,8 @@ function updateHud(): void {
   if (passenger) {
     element('passenger-name').textContent = `${passenger.kind} · ${passenger.age}代`;
     element('passenger-intent').textContent = `${intentNames[passenger.intent]} · ${activityNames[passenger.activity]}`;
-    element('passenger-reaction').textContent = passenger.reactionUntil > world.time && passenger.reaction ? passenger.reaction : `不満 ${Math.round(passenger.stress)} · ${passenger.luggage ? '荷物あり' : '荷物なし'}`;
+    const temperament = passenger.patience > .7 ? '我慢強い' : passenger.patience < .4 ? 'すぐ反応する' : passenger.sociability > .6 ? '会話好き' : '距離を取りたい';
+    element('passenger-reaction').textContent = passenger.reactionUntil > world.time && passenger.reaction ? passenger.reaction : `${temperament} · ${passenger.luggage ? '荷物あり' : '荷物なし'}`;
     element('follow-passenger').textContent = followId === passenger.id ? '追従を解除' : '追う';
     element('follow-passenger').setAttribute('aria-pressed', String(followId === passenger.id));
   }
@@ -166,24 +178,48 @@ function updateHud(): void {
   element('cancel-tool').hidden = !tool;
   element('apply-selected').hidden = !tool || !passenger;
   element<HTMLButtonElement>('apply-selected').disabled = world.paused || cooldown > 0;
-  const feed = world.incidents.slice(-3).reverse().map(event => `<li data-incident="${escape(event.id)}"><div><time>${clock(event.time)}</time><strong>${escape(event.title)}${incidentLevel(event)>=3?` · Lv.${incidentLevel(event)}`:''}</strong></div><button data-event-detail="${escape(event.id)}" aria-label="${escape(event.title)}の詳細">詳細</button></li>`).join('');
+  const recent = world.incidents.filter(event => (event.status === 'active' && event.special) || world.time - event.time < 45);
+  const priority = (event: (typeof recent)[number]) => event.special && event.status === 'active' ? 6 : incidentLevel(event);
+  recent.sort((a, b) => priority(b) - priority(a) || b.time - a.time);
+  const noticedTypes = new Set<string>();
+  const visible = recent.filter(event => {
+    if (noticedTypes.has(event.type)) return false;
+    noticedTypes.add(event.type);
+    return true;
+  }).slice(0, 3);
+  const feed = visible.map(event => `<li data-incident="${escape(event.id)}"><div><time>${clock(event.time)}</time><strong>${escape(event.title)}${event.special ? ` · ${stageNames[event.special.stage]}` : ''}${incidentLevel(event)>=3?` · Lv.${incidentLevel(event)}`:''}</strong></div><button data-event-detail="${escape(event.id)}" aria-label="${escape(event.title)}の詳細">詳細</button></li>`).join('');
   if (element('incident-feed').innerHTML !== feed) element('incident-feed').innerHTML = feed;
-  const promotions=world.incidents.filter(event=>event.status==='active'&&incidentLevel(event)>=4&&incidentLevel(event)>(seenPromotions.get(event.id)??0)).sort((a,b)=>incidentLevel(b)-incidentLevel(a));
+  const promotions=world.incidents.filter(event=>event.status==='active' && ((incidentLevel(event)>=4&&incidentLevel(event)>(seenPromotions.get(event.id)??0)) || (event.special && event.special.stage !== 'omen' && event.special.stage !== 'settling' && seenSpecialStages.get(event.id) !== event.special.stage))).sort((a,b)=>incidentLevel(b)-incidentLevel(a));
   if(promotions.length&&performance.now()-lastCutinAt>5000&&!world.paused&&!document.hidden){
     const event=promotions[0],level=incidentLevel(event);
     let cutin=document.getElementById('large-event');if(!cutin){cutin=document.createElement('div');cutin.id='large-event';cutin.setAttribute('role','status');document.body.append(cutin);}
-    cutin.textContent=`${event.title} · ${event.affectedIds?.length??event.participants.length}人に波及${promotions.length>1?` ほか${promotions.length-1}件`:''}`;
-    cutin.classList.remove('active');void cutin.offsetWidth;cutin.classList.add('active');setTimeout(()=>cutin?.classList.remove('active'),4000);
-    audio.playEvent(true,level-4);lastCutinAt=performance.now();
-    for(const item of promotions)seenPromotions.set(item.id,incidentLevel(item));
+    cutin.dataset.level=String(level); cutin.dataset.kind=event.special?.kind ?? 'ordinary';
+    const title = document.createElement('strong');
+    title.textContent = event.title;
+    const detail = document.createElement('div');
+    const count = event.affectedIds?.length ?? event.participants.length;
+    const links = event.special?.links?.length ?? 0;
+    detail.textContent = links ? `${links}件が連鎖 · ${count}人が反応` : `${event.special ? stageNames[event.special.stage] + ' · ' : ''}${count}人に波及`;
+    if (promotions.length > 1) {
+      const extra = document.createElement('span');
+      extra.textContent = `ほか${promotions.length - 1}件`;
+      detail.append(' ', extra);
+    }
+    cutin.replaceChildren(title, detail);
+    cutin.classList.remove('active');void cutin.offsetWidth;cutin.classList.add('active');if(activeCutinTimer)clearTimeout(activeCutinTimer);activeCutinTimer=setTimeout(()=>cutin?.classList.remove('active'),level>=5?5200:4000);
+    audio.playIncident(event.type, level, event.special?.kind);lastCutinAt=performance.now();
+    for(const item of promotions){seenPromotions.set(item.id,incidentLevel(item));if(item.special)seenSpecialStages.set(item.id,item.special.stage);}
   }
+  for(const id of seenSpecialStages.keys())if(!world.incidents.some(e=>e.id===id))seenSpecialStages.delete(id);
   for(const id of seenPromotions.keys())if(!world.incidents.some(e=>e.id===id))seenPromotions.delete(id);
   const latest = world.incidents.at(-1);
   if (latest && latest.id !== observedIncidentId) {
     const previousIndex = world.incidents.findIndex(event => event.id === observedIncidentId);
     const fresh = world.incidents.slice(previousIndex + 1);
-    const audible = fresh.find(event => event.parentId || ['complaint', 'blocked', 'apart'].includes(event.type));
-    if (audible && performance.now() - lastEventSound >= 8000 && !world.paused && !document.hidden) { audio.playEvent(incidentLevel(audible)>=4, world.incidents.length % 3); lastEventSound = performance.now(); }
+    const audible = fresh.find(event => event.special?.stage === 'omen')
+      ?? fresh.find(event => !event.special && (event.parentId || ['complaint', 'blocked', 'apart'].includes(event.type)));
+    if (audible && performance.now() - lastEventSound >= 8000 && !world.paused && !document.hidden) { if (audible.special?.stage === 'omen') audio.playOmen();
+      else audio.playIncident(audible.type, incidentLevel(audible)); lastEventSound = performance.now(); }
     observedIncidentId = latest.id;
   }
   if (noticeUntil && performance.now() > noticeUntil) { element('notice').hidden = true; noticeUntil = 0; }
@@ -202,6 +238,15 @@ element('incident-feed').addEventListener('click', event => {
   openMenu('record');
   const record = Array.from(element('journey-record').children).find(entry => (entry as HTMLElement).dataset.recordId === button.dataset.eventDetail) as HTMLElement | undefined;
   if (record) { record.focus({ preventScroll: true }); record.scrollIntoView({ block: 'center' }); }
+});
+element('journey-record').addEventListener('click', event => {
+  const button=(event.target as HTMLElement).closest<HTMLButtonElement>('[data-event-focus]');
+  const incident=world.incidents.find(item=>item.id===button?.dataset.eventFocus);
+  if (!incident) return;
+  followId = null;
+  scene.focus(incident.point);
+  closeMenu();
+  operation('navigate');
 });
 element('pause-toggle').addEventListener('click', () => { operation(world.paused ? 'confirm' : 'cancel'); pause(!world.paused); save(); });
 element('menu-open').addEventListener('click', () => { operation('navigate'); openMenu(); });

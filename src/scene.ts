@@ -1,6 +1,6 @@
 import { drawCharacter, beginCharacterFrame } from './character-rig';
-import { SceneAnimation, atlasFrame, parseSceneAtlas, surfaceTransform, seatRuns, type SurfaceBasis, type AtlasClip, type SceneAtlas } from './scene-animation';
-import { AISLE_HALF_WIDTH, CAR_LENGTH, CAR_WIDTH, DOORS, incidentLevel, type Passenger, type Seat, type Tool, type Vec, type World } from './sim';
+import { SceneAnimation, headTurnToward, atlasFrame, parseSceneAtlas, surfaceTransform, seatRuns, type SurfaceBasis, type AtlasClip, type SceneAtlas } from './scene-animation';
+import { AISLE_HALF_WIDTH, CAR_LENGTH, CAR_WIDTH, DOORS, TOOL_RADIUS, incidentLevel, type Passenger, type Seat, type Tool, type Vec, type World } from './sim';
 
 type ScreenPoint = { x: number; y: number };
 type SceneOptions = {
@@ -115,16 +115,22 @@ export class TrainScene {
     this.centre.x += (this.targetCentre.x - this.centre.x) * easing;
     this.centre.z += (this.targetCentre.z - this.centre.z) * easing;
     this.updatePositions(world, elapsed, visualElapsed);
-    const reactions = world.passengers
+    const candidates = world.passengers
       .filter(person => person.reactionUntil > world.time && person.reaction && person.id !== selectedId)
       .map(person => {
         const position = this.positions.get(person.id) ?? person;
-        const screen = this.toScreen(position.x, position.z);
+        const screen = this.toScreen(position.x, position.z, 1.75);
         return { id: person.id, screen, distance: Math.hypot(screen.x - this.width / 2, screen.y - this.height / 2) };
       })
       .filter(({ screen }) => screen.x >= 0 && screen.x <= this.width && screen.y >= 0 && screen.y <= this.height)
-      .sort((a, b) => a.distance - b.distance)
-      .slice(0, 6);
+      .sort((a, b) => a.distance - b.distance);
+    const reactions: typeof candidates = [];
+    const separation = 25 * this.zoom * this.baseScale;
+    for (const candidate of candidates) {
+      if (reactions.some(({ screen }) => Math.hypot(screen.x - candidate.screen.x, screen.y - candidate.screen.y) < separation)) continue;
+      reactions.push(candidate);
+      if (reactions.length >= 5) break;
+    }
     this.visibleReactions = new Set(reactions.map(person => person.id));
     if (selectedId) this.visibleReactions.add(selectedId);
     this.draw(world);
@@ -271,7 +277,10 @@ export class TrainScene {
       const follow = world.paused ? 1 : 1 - Math.exp(-elapsed * 23);
       position.x += (position.targetX - position.x) * follow;
       position.z += (position.targetZ - position.z) * follow;
-      this.animations.update(person, ['walking', 'boarding', 'exiting'].includes(person.state) && position.moved, visualElapsed, world.paused || world.phase === 'finished', this.reducedMotion);
+      const pose = this.animations.update(person, ['walking', 'boarding', 'exiting'].includes(person.state) && position.moved, visualElapsed, world.paused || world.phase === 'finished', this.reducedMotion);
+      const cue = person.cue && person.cue.until > world.time ? person.cue : undefined;
+      pose.cue = cue?.kind;
+      pose.headTurn = cue ? headTurnToward(pose, position, cue.target) : 0;
     }
     for (const id of this.positions.keys()) if (!ids.has(id)) this.positions.delete(id);
     this.animations.retain(ids);
@@ -445,7 +454,7 @@ export class TrainScene {
     this.ctx.clip();
     for (const field of world.fields) {
       const progress = clamp((field.expiresAt - world.time) / Math.max(1, field.expiresAt - field.startsAt), 0, 1);
-      const color = field.tool === 'draft' ? '#91afa3' : field.tool === 'guide' ? '#d2bd7e' : '#b88a75';
+      const color = field.tool === 'draft' ? '#91afa3' : field.tool === 'guide' ? '#d2bd7e' : field.tool === 'attention' ? '#8fb9d7' : '#b88a75';
       this.ctx.save();
       this.ctx.globalAlpha = 0.08 + progress * 0.07;
       const radius = Math.min(field.radius, 3.5);
@@ -708,26 +717,55 @@ export class TrainScene {
 
   // ===== SECTION: Bounded active world-space trouble emphasis =====
   private drawTroubleImpact(world: World): void {
-    const active = world.incidents.filter(event => event.status === 'active' && incidentLevel(event) >= 3)
-      .sort((a, b) => incidentLevel(b) - incidentLevel(a) || b.time - a.time).slice(0, 3);
+    const active = world.incidents.filter(event => event.status === 'active' && (event.special || incidentLevel(event) >= 3))
+      .sort((a, b) => Number(Boolean(b.special)) - Number(Boolean(a.special)) || incidentLevel(b) - incidentLevel(a) || b.time - a.time).slice(0, 3);
     const people = new Map(world.passengers.map(person => [person.id, person]));
     for (const event of active) {
       const level = incidentLevel(event), center = this.project(event.point.x, event.point.z, .08);
       const pulse = this.reducedMotion ? 1 : .90 + Math.sin(this.animationTime * 3.2) * .1;
       const radius = Math.min(3, Math.max(.5, event.radius ?? .5)) * pulse;
-      const ctx = this.ctx; ctx.save(); ctx.strokeStyle = level >= 4 ? '#e6a279' : '#d5be83';
-      ctx.globalAlpha = .42; ctx.lineWidth = 1;
-      const ring = Array.from({ length: 25 }, (_, i) => this.project(event.point.x + Math.cos(i / 24 * Math.PI * 2) * radius, clamp(event.point.z + Math.sin(i / 24 * Math.PI * 2) * radius * .35, -HALF_WIDTH, HALF_WIDTH), .07));
-      this.line(ring, ctx.strokeStyle, 1);
-      for (const id of (event.affectedIds ?? event.participants).slice(0, 12)) {
+      const ctx = this.ctx; ctx.save();
+      const kind = event.special?.kind ?? '';
+      const color = /bag/.test(kind) ? '#bdc98a' : /chat|debate|silence/.test(kind) ? '#d89ab8' : /climate|migration/.test(kind) ? '#86c8c4' : /seat|offer/.test(kind) ? '#e7c777' : /heads|friends/.test(kind) ? '#9cbde5' : level >= 5 ? '#d8b9ed' : level >= 4 ? '#e6a279' : '#d5be83';
+      ctx.strokeStyle = color;
+      const settling = event.special?.stage === 'settling';
+      if (event.special?.stage === 'omen') ctx.setLineDash([2, 3]);
+      ctx.globalAlpha = settling ? .18 : .42;
+      const ringAt = (point: Vec, size: number, width: number) => {
+        const points = Array.from({ length: 25 }, (_, i) => this.project(
+          point.x + Math.cos(i / 24 * Math.PI * 2) * size,
+          clamp(point.z + Math.sin(i / 24 * Math.PI * 2) * size * .35, -HALF_WIDTH, HALF_WIDTH), .07));
+        this.line(points, color, width);
+      };
+      if (level === 5) {
+        // Mark widely separated, observed reaction sites. Never extend an effect to an unobserved part of the car.
+        const sites = Object.values(event.exposures ?? {}).sort((a, b) => a.x - b.x);
+        const centers = [sites[0], event.point, sites.at(-1)].filter((site): site is Vec => Boolean(site));
+        for (const point of centers.filter((site, i) => !centers.slice(0, i).some(other => Math.abs(other.x - site.x) < 1.5))) {
+          ringAt(point, 1.25 * pulse, 1.25);
+          ringAt(point, .84 * pulse, .75);
+        }
+      } else {
+        ringAt(event.point, radius, 1);
+        if (event.special?.stage === 'peak' && /chat|debate/.test(kind)) ringAt(event.point, radius * .7, .75);
+      }
+      ctx.setLineDash([]);
+      const visibleParticipants = event.special?.stage === 'omen' ? event.participants : event.affectedIds ?? event.participants;
+      for (const id of visibleParticipants.slice(0, 12)) {
         const person = people.get(id); if (!person) continue;
         const position = this.positions.get(id) ?? person, target = this.project(position.x, position.z, .12);
         ctx.globalAlpha = .22; this.line([center, target], ctx.strokeStyle, .7);
         ctx.globalAlpha = .8;
-        ctx.strokeRect(target.x - 2, target.y - 2, 4, 4);
+        const role = event.special?.roles[id];
+        if (role && /initiator|speaker|leader|seeker|host|complain/.test(role)) { this.line([{x:target.x,y:target.y-3},{x:target.x+3,y:target.y},{x:target.x,y:target.y+3},{x:target.x-3,y:target.y},{x:target.x,y:target.y-3}],color); }
+        else if (role && /calm|yield|mediator/.test(role)) { this.line([{x:target.x-3,y:target.y+2},{x:target.x,y:target.y-2},{x:target.x+3,y:target.y+2}],color); }
+        else ctx.strokeRect(target.x - 2, target.y - 2, 4, 4);
+        if (kind === 'heads-turn' && !this.reducedMotion) { const beat=(this.animationTime*2+this.hash(id)/997)%1; if(beat<.4)this.line([{x:target.x-3,y:target.y-40-beat*6},{x:target.x,y:target.y-43-beat*6},{x:target.x+3,y:target.y-40-beat*6}],color); }
       }
-      ctx.globalAlpha = .85; ctx.fillStyle = '#263641'; ctx.fillRect(center.x - 12, center.y - 12, 24, 11);
-      ctx.fillStyle = '#f2d4aa'; ctx.font = 'bold 8px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(`Lv${level}`, center.x, center.y - 6);
+      const label = event.special ? `${event.special.stage === 'omen' ? '…' : event.special.stage === 'settling' ? '↘' : ''}${event.title}` : `Lv${level}`;
+      const labelWidth = Math.min(100,Math.max(24,label.length*7));
+      ctx.globalAlpha = .85; ctx.fillStyle = '#263641'; ctx.fillRect(center.x - labelWidth/2, center.y - 12, labelWidth, 11);
+      ctx.fillStyle = '#f2d4aa'; ctx.font = 'bold 8px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label, center.x, center.y - 6,100);
       ctx.restore();
     }
   }
@@ -753,9 +791,13 @@ export class TrainScene {
       this.line([{ x: p.x - halfWidth, y: p.y - height + 5 }, { x: p.x - halfWidth, y: p.y - height }, { x: p.x - halfWidth + 5, y: p.y - height }], '#e8df9b');
       this.line([{ x: p.x + halfWidth - 5, y: p.y - height }, { x: p.x + halfWidth, y: p.y - height }, { x: p.x + halfWidth, y: p.y - height + 5 }], '#e8df9b');
     }
-    if (this.hover && this.tool) {
-      const p = this.project(this.hover.x, this.hover.z, 0.07);
-      const color = this.tool === 'draft' ? '#9bbfb5' : this.tool === 'guide' ? '#decc95' : '#d79a7d';
+    const preview = this.hover ?? (selected && (this.positions.get(selected.id) ?? selected));
+    if (preview && this.tool) {
+      const p = this.project(preview.x, preview.z, 0.07);
+      const color = this.tool === 'draft' ? '#9bbfb5' : this.tool === 'guide' ? '#decc95' : this.tool === 'attention' ? '#9ed0ed' : '#d79a7d';
+      const radius = TOOL_RADIUS[this.tool];
+      const ring = Array.from({length:33}, (_,i) => this.project(preview.x + Math.cos(i/32*Math.PI*2)*radius, clamp(preview.z + Math.sin(i/32*Math.PI*2)*radius, -HALF_WIDTH, HALF_WIDTH), .05));
+      this.ctx.save(); this.ctx.globalAlpha = .6; this.ctx.setLineDash([3,3]); this.line(ring,color,1); this.ctx.restore();
       this.line([{ x: p.x - 11, y: p.y }, { x: p.x, y: p.y - 5 }, { x: p.x + 11, y: p.y }, { x: p.x, y: p.y + 5 }, { x: p.x - 11, y: p.y }], color);
     }
   }
