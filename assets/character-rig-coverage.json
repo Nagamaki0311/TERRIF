@@ -1,0 +1,385 @@
+{
+  "version": 1,
+  "identities": [
+    {
+      "id": "C01",
+      "kind": "働人",
+      "style": 0,
+      "design": {
+        "name": "C01 紺スーツ",
+        "top": "#34495c",
+        "bottom": "#293746",
+        "hair": "#2d292b",
+        "accent": "#b84c45",
+        "haircut": "part",
+        "detail": "suit",
+        "skin": "#d9ab85"
+      }
+    },
+    {
+      "id": "C02",
+      "kind": "働人",
+      "style": 1,
+      "design": {
+        "name": "C02 ベージュジャケット",
+        "top": "#aa8866",
+        "bottom": "#514b48",
+        "hair": "#624234",
+        "accent": "#e3d6b5",
+        "haircut": "bob",
+        "detail": "suit",
+        "skin": "#d9ab85"
+      }
+    },
+    {
+      "id": "C12",
+      "kind": "働人",
+      "style": 2,
+      "design": {
+        "name": "C12 眼鏡スーツ",
+        "top": "#45454d",
+        "bottom": "#31313a",
+        "hair": "#302b29",
+        "accent": "#c7a663",
+        "haircut": "short",
+        "detail": "suit",
+        "skin": "#d9ab85",
+        "glasses": true
+      }
+    },
+    {
+      "id": "C20",
+      "kind": "働人",
+      "style": 3,
+      "design": {
+        "name": "C20 作業服",
+        "top": "#818c8c",
+        "bottom": "#4d6269",
+        "hair": "#46413c",
+        "accent": "#d6a052",
+        "haircut": "short",
+        "detail": "jacket",
+        "skin": "#d9ab85",
+        "hat": "#a2abaa"
+      }
+    },
+    {
+      "id": "C03",
+      "kind": "若人",
+      "style": 0,
+      "design": {
+        "name": "C03 学生",
+        "top": "#35495b",
+        "bottom": "#2e3948",
+        "hair": "#252b30",
+        "accent": "#c7b78c",
+        "haircut": "short",
+        "detail": "uniform",
+        "skin": "#d9ab85"
+      }
+    },
+    {
+      "id": "C04",
+      "kind": "若人",
+      "style": 1,
+      "design": {
+        "name": "C04 学生",
+        "top": "#3c4862",
+        "bottom": "#2b344a",
+        "hair": "#543b31",
+        "accent": "#c65e64",
+        "haircut": "bob",
+        "detail": "uniform",
+        "skin": "#d9ab85"
+      }
+    },
+    {
+      "id": "C19",
+      "kind": "若人",
+      "style": 2,
+      "design": {
+        "name": "C19 紺パーカー",
+        "top": "#405e74",
+        "bottom": "#39444e",
+        "hair": "#303138",
+        "accent": "#d5c6a1",
+        "haircut": "short",
+        "detail": "jacket",
+        "skin": "#d9ab85",
+        "hat": "#496b8b"
+      }
+    },
+    {
+      "id": "C10",
+      "kind": "若人",
+      "style": 3,
+      "design": {
+        "name": "C10 水色ジャケット",
+        "top": "#98bac6",
+        "bottom": "#394555",
+        "hair": "#503e38",
+        "accent": "#b64c5a",
+        "haircut": "long",
+        "detail": "uniform",
+        "skin": "#d9ab85"
+      }
+    },
+    {
+      "id": "C05",
+      "kind": "老人",
+      "style": 0,
+      "design": {
+        "name": "C05 茶カーディガン",
+        "top": "#987451",
+        "bottom": "#51493e",
+        "hair": "#c4c6bf",
+        "accent": "#d9ceb0",
+        "haircut": "part",
+        "detail": "cardigan",
+        "skin": "#d9ab85",
+        "glasses": true
+      }
+    },
+    {
+      "id": "C06",
+      "kind": "老人",
+      "style": 1,
+      "design": {
+        "name": "C06 紫カーディガン",
+        "top": "#98879c",
+        "bottom": "#554e5c",
+        "hair": "#d6d3ce",
+        "accent": "#e1c48c",
+        "haircut": "bob",
+        "detail": "cardigan",
+        "skin": "#d9ab85"
+      }
+    },
+    {
+      "id": "C15",
+      "kind": "老人",
+      "style": 2,
+      "design": {
+        "name": "C15 帽子とコート",
+        "top": "#a6a18a",
+        "bottom": "#5c6258",
+        "hair": "#aaa99e",
+        "accent": "#514f45",
+        "haircut": "short",
+        "detail": "jacket",
+        "skin": "#d9ab85",
+        "hat": "#525b57"
+      }
+    },
+    {
+      "id": "C16",
+      "kind": "老人",
+      "style": 3,
+      "design": {
+        "name": "C16 生成りブラウス",
+        "top": "#c4b697",
+        "bottom": "#716c66",
+        "hair": "#cec9ba",
+        "accent": "#7d9c91",
+        "haircut": "bob",
+        "detail": "cardigan",
+        "skin": "#d9ab85",
+        "glasses": true
+      }
+    },
+    {
+      "id": "C07",
+      "kind": "休人",
+      "style": 0,
+      "design": {
+        "name": "C07 緑ジャケット",
+        "top": "#6f8b6a",
+        "bottom": "#455666",
+        "hair": "#38322c",
+        "accent": "#c8bf98",
+        "haircut": "part",
+        "detail": "jacket",
+        "skin": "#d9ab85"
+      }
+    },
+    {
+      "id": "C11",
+      "kind": "休人",
+      "style": 1,
+      "design": {
+        "name": "C11 ピンクニット",
+        "top": "#bb8e91",
+        "bottom": "#5c6575",
+        "hair": "#64483b",
+        "accent": "#e6c6a0",
+        "haircut": "bob",
+        "detail": "cardigan",
+        "skin": "#d9ab85"
+      }
+    },
+    {
+      "id": "C14",
+      "kind": "休人",
+      "style": 2,
+      "design": {
+        "name": "C14 オレンジパーカー",
+        "top": "#b87542",
+        "bottom": "#4c6469",
+        "hair": "#3a2d29",
+        "accent": "#e1c7a0",
+        "haircut": "short",
+        "detail": "jacket",
+        "skin": "#d9ab85"
+      }
+    },
+    {
+      "id": "C17",
+      "kind": "休人",
+      "style": 3,
+      "design": {
+        "name": "C17 ピンクコート",
+        "top": "#c38e8c",
+        "bottom": "#526173",
+        "hair": "#584137",
+        "accent": "#b1a27a",
+        "haircut": "long",
+        "detail": "jacket",
+        "skin": "#d9ab85",
+        "glasses": true
+      }
+    },
+    {
+      "id": "C08",
+      "kind": "客人",
+      "style": 0,
+      "design": {
+        "name": "C08 買い物客",
+        "top": "#d2c5a4",
+        "bottom": "#665a48",
+        "hair": "#5d4031",
+        "accent": "#7b9a77",
+        "haircut": "bob",
+        "detail": "travel",
+        "skin": "#d9ab85"
+      }
+    },
+    {
+      "id": "C09",
+      "kind": "客人",
+      "style": 1,
+      "design": {
+        "name": "C09 旅行者",
+        "top": "#80927b",
+        "bottom": "#4d5b61",
+        "hair": "#39332f",
+        "accent": "#cda956",
+        "haircut": "short",
+        "detail": "travel",
+        "skin": "#d9ab85",
+        "hat": "#416c8b"
+      }
+    },
+    {
+      "id": "C18",
+      "kind": "客人",
+      "style": 2,
+      "design": {
+        "name": "C18 旅行者",
+        "top": "#b77964",
+        "bottom": "#594c49",
+        "hair": "#54392e",
+        "accent": "#d7ba83",
+        "haircut": "long",
+        "detail": "travel",
+        "skin": "#d9ab85"
+      }
+    },
+    {
+      "id": "C13",
+      "kind": "客人",
+      "style": 3,
+      "design": {
+        "name": "C13 麦わら帽子",
+        "top": "#c3af78",
+        "bottom": "#796956",
+        "hair": "#624638",
+        "accent": "#698676",
+        "haircut": "bob",
+        "detail": "travel",
+        "skin": "#d9ab85",
+        "hat": "#d6c395"
+      }
+    }
+  ],
+  "projection": {
+    "x": [
+      30,
+      13
+    ],
+    "z": [
+      30,
+      -13
+    ],
+    "height": 27
+  },
+  "seatSupport": 0.48,
+  "body": {
+    "thigh": 0.42,
+    "shin": 0.4,
+    "ankle": 0.04,
+    "standingHip": 0.85,
+    "seatedHip": 0.52,
+    "seat": 0.48,
+    "shoulder": 0.39,
+    "upperArm": 0.2,
+    "forearm": 0.21,
+    "neck": 0.53,
+    "head": 0.68
+  },
+  "bodySupport": "pelvis box center = hip.h - .005; height .07; underside hip.h - .04",
+  "shoeSoleBottom": "sole center = foot.h - .031; height .018; underside foot.h - .04",
+  "luggageSupport": "body center = height/2; suitcase center = height/2+.04 with wheel bottom center-height/2-.04",
+  "attachments": [
+    "back",
+    "front",
+    "shoulder",
+    "handL",
+    "handR",
+    "feet"
+  ],
+  "animation": {
+    "framesPerCycle": 12,
+    "frequency": {
+      "walk": 9,
+      "chat": 3.6,
+      "yield": 3.6,
+      "bagadjust": 3.6,
+      "other": 1.8
+    },
+    "transitionSteps": 16,
+    "turnStepDegrees": 15
+  },
+  "mode": "runtime generated common articulated rig",
+  "directions": [
+    "east",
+    "north",
+    "south",
+    "west"
+  ],
+  "actions": [
+    "idle",
+    "walk",
+    "sit",
+    "stand",
+    "phone",
+    "read",
+    "chat",
+    "sleep",
+    "bagadjust",
+    "yield"
+  ],
+  "provenance": "New deterministic geometry and palettes; original source sheet is design reference only; no source pixels copied into characters.",
+  "errors": [],
+  "missing": [],
+  "legacyAtlas": "Retained source archive and active car/equipment sprites; passenger body/equipment clips are not selected by TrainScene."
+}

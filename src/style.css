@@ -139,3 +139,9 @@ dialog section > p { margin: 12px 0; line-height: 1.8; }
   .carriage:has(.passenger-card:not([hidden])) .incident-feed { display: none; }
   .passenger-card { padding: 2px 10px 5px; bottom: 5px; }
 }
+
+/* Large incidents remain brief, nonblocking and respect reduced animation. */
+#large-event{position:fixed;left:0;top:27%;z-index:35;max-width:min(90vw,34rem);padding:1rem 1.5rem;background:linear-gradient(115deg,#243d4c,#436274,#182c38);border:1px solid #c2d5df;border-left:0;box-shadow:0 5px 20px #0008;color:#f5e5b7;font-size:clamp(1rem,3vw,1.6rem);font-weight:800;text-shadow:0 2px 0 #17232d;pointer-events:none;visibility:hidden}
+#large-event.active{animation:event-reveal 4s both}
+@keyframes event-reveal{0%{visibility:visible;transform:translateX(-100%);opacity:0}12%,80%{visibility:visible;transform:translateX(0);opacity:1}100%{visibility:hidden;transform:translateX(-15%);opacity:0}}
+@media(prefers-reduced-motion:reduce){#large-event.active{animation:none;visibility:visible;transition:none}}

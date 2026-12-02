@@ -1,7 +1,7 @@
 import './style.css';
 import { GameAudio } from './audio.ts';
 import type { AudioOperation } from './audio.ts';
-import { createWorld, tick, intervene, serializeWorld, restoreWorld, STATIONS } from './sim.ts';
+import { createWorld, tick, intervene, serializeWorld, restoreWorld, STATIONS, journeyScore, incidentLevel } from './sim.ts';
 import type { World, Passenger, Tool, Vec } from './sim.ts';
 import { TrainScene } from './scene.ts';
 
@@ -29,6 +29,8 @@ let lastHud = 0;
 let lastSave = performance.now();
 let lastEventSound = -8000;
 let lastDoorSound = -1000;
+const seenPromotions=new Map<string,number>();
+let lastCutinAt=0;
 let observedIncidentId = world.incidents.at(-1)?.id ?? '';
 let observedPhase = world.phase;
 let noticeUntil = 0;
@@ -130,12 +132,14 @@ function updatePeople(): void {
 }
 function updateRecord(): void {
   const outcome = world.outcome;
+  const score=journeyScore(world);
+  const highlights=[...world.incidents,...world.highlights??[]].sort((a,b)=>(b.earned??0)-(a.earned??0)).slice(0,3);
   const distribution = [0, 0, 0];
   world.incidents.forEach(event => distribution[event.point.x < -4 ? 0 : event.point.x > 4 ? 2 : 1]++);
-  element('outcome').innerHTML = `<h3>${escape(outcome?.label ?? '運行中の記録')}</h3><p>${escape(outcome?.summary ?? '人の動きと車内の変化を記録しています。')}</p><dl class="outcome-grid"><div><dt>足止め時間（延べ）</dt><dd>${clock(outcome?.blockedSeconds ?? world.metrics.blockedSeconds)}</dd></div><div><dt>影響を受けた乗客</dt><dd>${outcome?.affected ?? world.metrics.affected}人</dd></div><div><dt>起きた出来事</dt><dd>${outcome?.totalIncidents ?? world.metrics.incidents}件</dd></div><div><dt>出来事の種類</dt><dd>${outcome?.distinctTypes ?? world.incidentTypes.length}種</dd></div></dl><p class="muted">最近の出来事 ${world.incidents.length}件の分布</p><dl class="incident-distribution">${distribution.map((count, index) => `<div><dt>${['左寄り', '中央', '右寄り'][index]}</dt><dd>${count}件</dd></div>`).join('')}</dl>`;
+  element('outcome').innerHTML = `<h3>${escape(outcome?.label ?? '運行中の記録')}</h3><p>${escape(outcome?.summary ?? '人の動きと車内の変化を記録しています。')}</p><p>カオス ${score.score}点 · トラブル ${score.troubles}件 · 最大${score.maxAffected}人 · ${score.chain}連鎖</p><p>介入に関係した得点 ${score.interventionScore}点</p>${world.scoreHistoryStartsAt!==undefined?`<p>旧保存の採点は、残っていた${clock(world.scoreHistoryStartsAt)}以降の記録から再集計しています。</p>`:''}<p>主な出来事 ${highlights.map(e=>`${clock(e.time)} ${escape(e.title)} (${e.earned??0}点)${e.lineage?.length?` ← ${e.lineage.map(p=>`${clock(p.time)} ${escape(p.title)}`).join(' → ')}`:''}`).join(' · ')}</p><p>規模別 ${score.levels.map((count,i)=>`Lv.${i+1}：${count}件`).join(" / ")}</p><dl class="outcome-grid"><div><dt>足止め時間（延べ）</dt><dd>${clock(outcome?.blockedSeconds ?? world.metrics.blockedSeconds)}</dd></div><div><dt>影響を受けた乗客</dt><dd>${outcome?.affected ?? world.metrics.affected}人</dd></div><div><dt>起きた出来事</dt><dd>${outcome?.totalIncidents ?? world.metrics.incidents}件</dd></div><div><dt>出来事の種類</dt><dd>${outcome?.distinctTypes ?? world.incidentTypes.length}種</dd></div></dl><p class="muted">最近の出来事 ${world.incidents.length}件の分布</p><dl class="incident-distribution">${distribution.map((count, index) => `<div><dt>${['左寄り', '中央', '右寄り'][index]}</dt><dd>${count}件</dd></div>`).join('')}</dl>`;
   element('journey-record').innerHTML = world.incidents.map(event => {
-    const parent = event.parentId ? world.incidents.find(source => source.id === event.parentId) : undefined;
-    return `<li data-record-id="${escape(event.id)}" tabindex="-1"><time>${clock(event.time)}</time><strong>${escape(event.title)}</strong><p>${escape(event.detail)}</p>${parent ? `<small>きっかけ · ${escape(parent.title)}</small>` : ''}</li>`;
+    const parent = event.parentId ? world.incidents.find(source => source.id === event.parentId) ?? event.lineage?.at(-1) : undefined;
+    return `<li data-record-id="${escape(event.id)}" tabindex="-1"><time>${clock(event.time)}</time><strong>${escape(event.title)}${incidentLevel(event)>=3?` · Lv.${incidentLevel(event)}`:''}</strong><p>${escape(event.detail)}</p>${event.interventionId?`<small>介入からの変化 · ${event.interventionId.startsWith('spark-')?'話題':world.fields.find(f=>f.id===event.interventionId)?toolNames[world.fields.find(f=>f.id===event.interventionId)!.tool]:'周囲への働きかけ'}</small>`:''}${parent ? `<small>きっかけ · ${escape(parent.title)}</small>` : ''}</li>`;
   }).join('') || '<li>まだ出来事はありません。</li>';
 }
 function updateHud(): void {
@@ -143,7 +147,7 @@ function updateHud(): void {
   const next = Math.min(STATIONS.length - 1, world.stationIndex + 1);
   element('route').textContent = world.phase === 'finished' ? world.stationIndex === STATIONS.length - 1 ? `${STATIONS.at(-1)} 到着` : `${STATIONS[world.stationIndex]}付近 · 運行終了` : `${STATIONS[world.stationIndex]} → ${STATIONS[next]}`;
   element('phase').textContent = ({ boarding: '乗降中', running: '走行中', arriving: '到着間近', finished: '運行終了' } as const)[world.phase] + (world.delay >= 1 ? ` · 遅れ ${clock(world.delay)}` : '');
-  element('condition').textContent = `${world.passengers.length}人 · 混雑 ${Math.round(world.metrics.crowding)}% · ざわつき ${Math.round(world.metrics.noise)}%`;
+  element('condition').textContent = `カオス ${journeyScore(world).score}点 · ${world.passengers.length}人 · 混雑 ${Math.round(world.metrics.crowding)}% · ざわつき ${Math.round(world.metrics.noise)}%`;
   const pauseButton = element<HTMLButtonElement>('pause-toggle');
   pauseButton.textContent = world.paused ? '再開' : '停止'; pauseButton.setAttribute('aria-label', world.paused ? '運行を再開' : '一時停止'); pauseButton.setAttribute('aria-pressed', String(world.paused)); pauseButton.disabled = !!world.outcome;
   const passenger = selected();
@@ -162,14 +166,24 @@ function updateHud(): void {
   element('cancel-tool').hidden = !tool;
   element('apply-selected').hidden = !tool || !passenger;
   element<HTMLButtonElement>('apply-selected').disabled = world.paused || cooldown > 0;
-  const feed = world.incidents.slice(-3).reverse().map(event => `<li data-incident="${escape(event.id)}"><div><time>${clock(event.time)}</time><strong>${escape(event.title)}</strong></div><button data-event-detail="${escape(event.id)}" aria-label="${escape(event.title)}の詳細">詳細</button></li>`).join('');
+  const feed = world.incidents.slice(-3).reverse().map(event => `<li data-incident="${escape(event.id)}"><div><time>${clock(event.time)}</time><strong>${escape(event.title)}${incidentLevel(event)>=3?` · Lv.${incidentLevel(event)}`:''}</strong></div><button data-event-detail="${escape(event.id)}" aria-label="${escape(event.title)}の詳細">詳細</button></li>`).join('');
   if (element('incident-feed').innerHTML !== feed) element('incident-feed').innerHTML = feed;
+  const promotions=world.incidents.filter(event=>event.status==='active'&&incidentLevel(event)>=4&&incidentLevel(event)>(seenPromotions.get(event.id)??0)).sort((a,b)=>incidentLevel(b)-incidentLevel(a));
+  if(promotions.length&&performance.now()-lastCutinAt>5000&&!world.paused&&!document.hidden){
+    const event=promotions[0],level=incidentLevel(event);
+    let cutin=document.getElementById('large-event');if(!cutin){cutin=document.createElement('div');cutin.id='large-event';cutin.setAttribute('role','status');document.body.append(cutin);}
+    cutin.textContent=`${event.title} · ${event.affectedIds?.length??event.participants.length}人に波及${promotions.length>1?` ほか${promotions.length-1}件`:''}`;
+    cutin.classList.remove('active');void cutin.offsetWidth;cutin.classList.add('active');setTimeout(()=>cutin?.classList.remove('active'),4000);
+    audio.playEvent(true,level-4);lastCutinAt=performance.now();
+    for(const item of promotions)seenPromotions.set(item.id,incidentLevel(item));
+  }
+  for(const id of seenPromotions.keys())if(!world.incidents.some(e=>e.id===id))seenPromotions.delete(id);
   const latest = world.incidents.at(-1);
   if (latest && latest.id !== observedIncidentId) {
     const previousIndex = world.incidents.findIndex(event => event.id === observedIncidentId);
     const fresh = world.incidents.slice(previousIndex + 1);
     const audible = fresh.find(event => event.parentId || ['complaint', 'blocked', 'apart'].includes(event.type));
-    if (audible && performance.now() - lastEventSound >= 8000 && !world.paused && !document.hidden) { audio.playEvent(false, world.incidents.length % 3); lastEventSound = performance.now(); }
+    if (audible && performance.now() - lastEventSound >= 8000 && !world.paused && !document.hidden) { audio.playEvent(incidentLevel(audible)>=4, world.incidents.length % 3); lastEventSound = performance.now(); }
     observedIncidentId = latest.id;
   }
   if (noticeUntil && performance.now() > noticeUntil) { element('notice').hidden = true; noticeUntil = 0; }

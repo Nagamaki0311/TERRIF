@@ -1,0 +1,407 @@
+{
+  "version": 1,
+  "result": "not_accepted",
+  "runtimeRegisteredFrames": 0,
+  "runtimeRegisteredClips": 0,
+  "legacyAppearancesPreserved": 20,
+  "legacyClips": 222,
+  "legacyFrames": 467,
+  "approval": {
+    "records": [],
+    "inputApprovedFileUnchanged": true,
+    "inputApprovedSha256": "f5ebce26e6a74e2a9c654827604e1b5b998ec7e99dc6b35d1836121df2cc2cc9"
+  },
+  "verification": {
+    "originalSheets": 10,
+    "candidatePngs": 1599,
+    "result": "PASS: original SHA256, RGBA, connectivity and retained source RGB",
+    "distinction": "Geometry and RGB integrity pass does not approve identity, posture, direction, sequence or anchors."
+  },
+  "directionEvidence": {
+    "masterView1": "east",
+    "masterView2": "north",
+    "masterView3": "south",
+    "masterView4": "west",
+    "status": "rear pair confirmed against existing 働人2 rendered references; motion views still individually unverified"
+  },
+  "rejectedProposalDetails": {
+    "file": "v4-rejected-proposals.json",
+    "frames": 88,
+    "reasons": [
+      "master rear direction pair was reversed in proposal",
+      "C04 south seated cell088 was front-facing book pose",
+      "C15 north233 and south249 were front-facing; C19 south154 was front-facing",
+      "C04 read090 and C12 read068 had no book; C13 read269 was rear-facing",
+      "C13 proposed seated cells256/259/257/260 were standing/uncertain",
+      "C12 proposed front direction pair was reversed",
+      "seated anchors computed from .66*bbox height were not measurements and are discarded"
+    ]
+  },
+  "priorities": [
+    "CHAR-01: 素材出典・人物・方向・動作列の確定が必要",
+    "CHAR-02: 腰・太腿・膝・足首・靴が明瞭な同一人物の後向き座位が必要",
+    "BAG-01: 前2項の受入後、荷物なし身体と身体/荷物アンカーを測定"
+  ],
+  "identities": [
+    {
+      "kind": "働人",
+      "variant": "0",
+      "existingPrefix": "business-idle",
+      "reviewAssociation": "C00",
+      "associationStatus": "comparison_only_not_approved_mapping",
+      "acceptedFrames": 0,
+      "acceptedClips": 0,
+      "rejected": "同衣装の立位・完全な後向き座位・方位を揃えた受入セット未確認。旧同IDを維持。",
+      "unprovided": [
+        "ゲームIDを確定した専用動作列・フレーム順・時間・実測腰/荷物アンカーの承認データ"
+      ],
+      "unverified": [
+        "CHAR-01: 同一人物の専用モーション全方向",
+        "CHAR-02: 椅子なし完全後向き座位の解剖部位・座面位置",
+        "BAG-01: 同一人物の荷物なし身体・装着点"
+      ]
+    },
+    {
+      "kind": "働人",
+      "variant": "1",
+      "existingPrefix": "person-1",
+      "reviewAssociation": "C01",
+      "associationStatus": "comparison_only_not_approved_mapping",
+      "acceptedFrames": 0,
+      "acceptedClips": 0,
+      "rejected": "マスターに一体荷物あり。同一人物の荷物なし身体・四方向座位・装着点を未検証。旧同IDを維持。",
+      "unprovided": [
+        "ゲームIDを確定した専用動作列・フレーム順・時間・実測腰/荷物アンカーの承認データ"
+      ],
+      "unverified": [
+        "CHAR-01: 同一人物の専用モーション全方向",
+        "CHAR-02: 椅子なし完全後向き座位の解剖部位・座面位置",
+        "BAG-01: 同一人物の荷物なし身体・装着点"
+      ]
+    },
+    {
+      "kind": "働人",
+      "variant": "2",
+      "existingPrefix": "person-11",
+      "reviewAssociation": "C11",
+      "associationStatus": "comparison_only_not_approved_mapping",
+      "acceptedFrames": 0,
+      "acceptedClips": 0,
+      "rejected": "マスターに一体荷物あり。同一人物の荷物なし身体・四方向座位・装着点を未検証。旧同IDを維持。",
+      "unprovided": [
+        "ゲームIDを確定した専用動作列・フレーム順・時間・実測腰/荷物アンカーの承認データ"
+      ],
+      "unverified": [
+        "CHAR-01: 同一人物の専用モーション全方向",
+        "CHAR-02: 椅子なし完全後向き座位の解剖部位・座面位置",
+        "BAG-01: 同一人物の荷物なし身体・装着点"
+      ]
+    },
+    {
+      "kind": "働人",
+      "variant": "3",
+      "existingPrefix": "person-19",
+      "reviewAssociation": "C18",
+      "associationStatus": "comparison_only_not_approved_mapping",
+      "acceptedFrames": 0,
+      "acceptedClips": 0,
+      "rejected": "マスターに一体荷物あり。同一人物の荷物なし身体・四方向座位・装着点を未検証。旧同IDを維持。",
+      "unprovided": [
+        "ゲームIDを確定した専用動作列・フレーム順・時間・実測腰/荷物アンカーの承認データ"
+      ],
+      "unverified": [
+        "CHAR-01: 同一人物の専用モーション全方向",
+        "CHAR-02: 椅子なし完全後向き座位の解剖部位・座面位置",
+        "BAG-01: 同一人物の荷物なし身体・装着点"
+      ]
+    },
+    {
+      "kind": "若人",
+      "variant": "0",
+      "existingPrefix": "person-2",
+      "reviewAssociation": "C02",
+      "associationStatus": "comparison_only_not_approved_mapping",
+      "acceptedFrames": 0,
+      "acceptedClips": 0,
+      "rejected": "マスターに一体荷物あり。同一人物の荷物なし身体・四方向座位・装着点を未検証。旧同IDを維持。",
+      "unprovided": [
+        "ゲームIDを確定した専用動作列・フレーム順・時間・実測腰/荷物アンカーの承認データ"
+      ],
+      "unverified": [
+        "CHAR-01: 同一人物の専用モーション全方向",
+        "CHAR-02: 椅子なし完全後向き座位の解剖部位・座面位置",
+        "BAG-01: 同一人物の荷物なし身体・装着点"
+      ]
+    },
+    {
+      "kind": "若人",
+      "variant": "1",
+      "existingPrefix": "person-3",
+      "reviewAssociation": "C03",
+      "associationStatus": "comparison_only_not_approved_mapping",
+      "acceptedFrames": 0,
+      "acceptedClips": 0,
+      "rejected": "同衣装の立位・完全な後向き座位・方位を揃えた受入セット未確認。旧同IDを維持。",
+      "unprovided": [
+        "ゲームIDを確定した専用動作列・フレーム順・時間・実測腰/荷物アンカーの承認データ"
+      ],
+      "unverified": [
+        "CHAR-01: 同一人物の専用モーション全方向",
+        "CHAR-02: 椅子なし完全後向き座位の解剖部位・座面位置",
+        "BAG-01: 同一人物の荷物なし身体・装着点"
+      ]
+    },
+    {
+      "kind": "若人",
+      "variant": "2",
+      "existingPrefix": "person-18",
+      "reviewAssociation": "C16",
+      "associationStatus": "comparison_only_not_approved_mapping",
+      "acceptedFrames": 0,
+      "acceptedClips": 0,
+      "rejected": "成人と赤児の2被写体が一体。単一NPCへの登録は不可。若人2の同一人物モーションは未確認。",
+      "unprovided": [
+        "ゲームIDを確定した専用動作列・フレーム順・時間・実測腰/荷物アンカーの承認データ"
+      ],
+      "unverified": [
+        "CHAR-01: 同一人物の専用モーション全方向",
+        "CHAR-02: 椅子なし完全後向き座位の解剖部位・座面位置",
+        "BAG-01: 同一人物の荷物なし身体・装着点"
+      ]
+    },
+    {
+      "kind": "若人",
+      "variant": "3",
+      "existingPrefix": "person-9",
+      "reviewAssociation": "C09",
+      "associationStatus": "comparison_only_not_approved_mapping",
+      "acceptedFrames": 0,
+      "acceptedClips": 0,
+      "rejected": "同衣装の立位・完全な後向き座位・方位を揃えた受入セット未確認。旧同IDを維持。",
+      "unprovided": [
+        "ゲームIDを確定した専用動作列・フレーム順・時間・実測腰/荷物アンカーの承認データ"
+      ],
+      "unverified": [
+        "CHAR-01: 同一人物の専用モーション全方向",
+        "CHAR-02: 椅子なし完全後向き座位の解剖部位・座面位置",
+        "BAG-01: 同一人物の荷物なし身体・装着点"
+      ]
+    },
+    {
+      "kind": "老人",
+      "variant": "0",
+      "existingPrefix": "person-4",
+      "reviewAssociation": "C04",
+      "associationStatus": "comparison_only_not_approved_mapping",
+      "acceptedFrames": 0,
+      "acceptedClips": 0,
+      "rejected": "同衣装の立位・完全な後向き座位・方位を揃えた受入セット未確認。旧同IDを維持。",
+      "unprovided": [
+        "ゲームIDを確定した専用動作列・フレーム順・時間・実測腰/荷物アンカーの承認データ"
+      ],
+      "unverified": [
+        "CHAR-01: 同一人物の専用モーション全方向",
+        "CHAR-02: 椅子なし完全後向き座位の解剖部位・座面位置",
+        "BAG-01: 同一人物の荷物なし身体・装着点"
+      ]
+    },
+    {
+      "kind": "老人",
+      "variant": "1",
+      "existingPrefix": "person-5",
+      "reviewAssociation": "C05",
+      "associationStatus": "comparison_only_not_approved_mapping",
+      "acceptedFrames": 0,
+      "acceptedClips": 0,
+      "rejected": "同衣装の立位・完全な後向き座位・方位を揃えた受入セット未確認。旧同IDを維持。",
+      "unprovided": [
+        "ゲームIDを確定した専用動作列・フレーム順・時間・実測腰/荷物アンカーの承認データ"
+      ],
+      "unverified": [
+        "CHAR-01: 同一人物の専用モーション全方向",
+        "CHAR-02: 椅子なし完全後向き座位の解剖部位・座面位置",
+        "BAG-01: 同一人物の荷物なし身体・装着点"
+      ]
+    },
+    {
+      "kind": "老人",
+      "variant": "2",
+      "existingPrefix": "person-14",
+      "reviewAssociation": "C08",
+      "associationStatus": "comparison_only_not_approved_mapping",
+      "acceptedFrames": 0,
+      "acceptedClips": 0,
+      "rejected": "マスターに一体荷物あり。同一人物の荷物なし身体・四方向座位・装着点を未検証。旧同IDを維持。",
+      "unprovided": [
+        "ゲームIDを確定した専用動作列・フレーム順・時間・実測腰/荷物アンカーの承認データ"
+      ],
+      "unverified": [
+        "CHAR-01: 同一人物の専用モーション全方向",
+        "CHAR-02: 椅子なし完全後向き座位の解剖部位・座面位置",
+        "BAG-01: 同一人物の荷物なし身体・装着点"
+      ]
+    },
+    {
+      "kind": "老人",
+      "variant": "3",
+      "existingPrefix": "person-15",
+      "reviewAssociation": "C14",
+      "associationStatus": "comparison_only_not_approved_mapping",
+      "acceptedFrames": 0,
+      "acceptedClips": 0,
+      "rejected": "同衣装の立位・完全な後向き座位・方位を揃えた受入セット未確認。旧同IDを維持。",
+      "unprovided": [
+        "ゲームIDを確定した専用動作列・フレーム順・時間・実測腰/荷物アンカーの承認データ"
+      ],
+      "unverified": [
+        "CHAR-01: 同一人物の専用モーション全方向",
+        "CHAR-02: 椅子なし完全後向き座位の解剖部位・座面位置",
+        "BAG-01: 同一人物の荷物なし身体・装着点"
+      ]
+    },
+    {
+      "kind": "休人",
+      "variant": "0",
+      "existingPrefix": "person-6",
+      "reviewAssociation": "C10",
+      "associationStatus": "comparison_only_not_approved_mapping",
+      "acceptedFrames": 0,
+      "acceptedClips": 0,
+      "rejected": "マスターに一体荷物あり。同一人物の荷物なし身体・四方向座位・装着点を未検証。旧同IDを維持。",
+      "unprovided": [
+        "ゲームIDを確定した専用動作列・フレーム順・時間・実測腰/荷物アンカーの承認データ"
+      ],
+      "unverified": [
+        "CHAR-01: 同一人物の専用モーション全方向",
+        "CHAR-02: 椅子なし完全後向き座位の解剖部位・座面位置",
+        "BAG-01: 同一人物の荷物なし身体・装着点"
+      ]
+    },
+    {
+      "kind": "休人",
+      "variant": "1",
+      "existingPrefix": "person-10",
+      "reviewAssociation": "C06",
+      "associationStatus": "comparison_only_not_approved_mapping",
+      "acceptedFrames": 0,
+      "acceptedClips": 0,
+      "rejected": "マスターに一体荷物あり。同一人物の荷物なし身体・四方向座位・装着点を未検証。旧同IDを維持。",
+      "unprovided": [
+        "ゲームIDを確定した専用動作列・フレーム順・時間・実測腰/荷物アンカーの承認データ"
+      ],
+      "unverified": [
+        "CHAR-01: 同一人物の専用モーション全方向",
+        "CHAR-02: 椅子なし完全後向き座位の解剖部位・座面位置",
+        "BAG-01: 同一人物の荷物なし身体・装着点"
+      ]
+    },
+    {
+      "kind": "休人",
+      "variant": "2",
+      "existingPrefix": "person-13",
+      "reviewAssociation": "C13",
+      "associationStatus": "comparison_only_not_approved_mapping",
+      "acceptedFrames": 0,
+      "acceptedClips": 0,
+      "rejected": "同衣装の立位・完全な後向き座位・方位を揃えた受入セット未確認。旧同IDを維持。",
+      "unprovided": [
+        "ゲームIDを確定した専用動作列・フレーム順・時間・実測腰/荷物アンカーの承認データ"
+      ],
+      "unverified": [
+        "CHAR-01: 同一人物の専用モーション全方向",
+        "CHAR-02: 椅子なし完全後向き座位の解剖部位・座面位置",
+        "BAG-01: 同一人物の荷物なし身体・装着点"
+      ]
+    },
+    {
+      "kind": "休人",
+      "variant": "3",
+      "existingPrefix": "person-16",
+      "reviewAssociation": "C12",
+      "associationStatus": "comparison_only_not_approved_mapping",
+      "acceptedFrames": 0,
+      "acceptedClips": 0,
+      "rejected": "同衣装の立位・完全な後向き座位・方位を揃えた受入セット未確認。旧同IDを維持。",
+      "unprovided": [
+        "ゲームIDを確定した専用動作列・フレーム順・時間・実測腰/荷物アンカーの承認データ"
+      ],
+      "unverified": [
+        "CHAR-01: 同一人物の専用モーション全方向",
+        "CHAR-02: 椅子なし完全後向き座位の解剖部位・座面位置",
+        "BAG-01: 同一人物の荷物なし身体・装着点"
+      ]
+    },
+    {
+      "kind": "客人",
+      "variant": "0",
+      "existingPrefix": "person-7",
+      "reviewAssociation": "C07",
+      "associationStatus": "comparison_only_not_approved_mapping",
+      "acceptedFrames": 0,
+      "acceptedClips": 0,
+      "rejected": "マスターに一体荷物あり。同一人物の荷物なし身体・四方向座位・装着点を未検証。旧同IDを維持。",
+      "unprovided": [
+        "ゲームIDを確定した専用動作列・フレーム順・時間・実測腰/荷物アンカーの承認データ"
+      ],
+      "unverified": [
+        "CHAR-01: 同一人物の専用モーション全方向",
+        "CHAR-02: 椅子なし完全後向き座位の解剖部位・座面位置",
+        "BAG-01: 同一人物の荷物なし身体・装着点"
+      ]
+    },
+    {
+      "kind": "客人",
+      "variant": "1",
+      "existingPrefix": "person-8",
+      "reviewAssociation": "C15",
+      "associationStatus": "comparison_only_not_approved_mapping",
+      "acceptedFrames": 0,
+      "acceptedClips": 0,
+      "rejected": "同衣装の立位・完全な後向き座位・方位を揃えた受入セット未確認。旧同IDを維持。",
+      "unprovided": [
+        "ゲームIDを確定した専用動作列・フレーム順・時間・実測腰/荷物アンカーの承認データ"
+      ],
+      "unverified": [
+        "CHAR-01: 同一人物の専用モーション全方向",
+        "CHAR-02: 椅子なし完全後向き座位の解剖部位・座面位置",
+        "BAG-01: 同一人物の荷物なし身体・装着点"
+      ]
+    },
+    {
+      "kind": "客人",
+      "variant": "2",
+      "existingPrefix": "person-17",
+      "reviewAssociation": "C17",
+      "associationStatus": "comparison_only_not_approved_mapping",
+      "acceptedFrames": 0,
+      "acceptedClips": 0,
+      "rejected": "マスターに一体荷物あり。同一人物の荷物なし身体・四方向座位・装着点を未検証。旧同IDを維持。",
+      "unprovided": [
+        "ゲームIDを確定した専用動作列・フレーム順・時間・実測腰/荷物アンカーの承認データ"
+      ],
+      "unverified": [
+        "CHAR-01: 同一人物の専用モーション全方向",
+        "CHAR-02: 椅子なし完全後向き座位の解剖部位・座面位置",
+        "BAG-01: 同一人物の荷物なし身体・装着点"
+      ]
+    },
+    {
+      "kind": "客人",
+      "variant": "3",
+      "existingPrefix": "person-12",
+      "reviewAssociation": "C19",
+      "associationStatus": "comparison_only_not_approved_mapping",
+      "acceptedFrames": 0,
+      "acceptedClips": 0,
+      "rejected": "同衣装の立位・完全な後向き座位・方位を揃えた受入セット未確認。旧同IDを維持。",
+      "unprovided": [
+        "ゲームIDを確定した専用動作列・フレーム順・時間・実測腰/荷物アンカーの承認データ"
+      ],
+      "unverified": [
+        "CHAR-01: 同一人物の専用モーション全方向",
+        "CHAR-02: 椅子なし完全後向き座位の解剖部位・座面位置",
+        "BAG-01: 同一人物の荷物なし身体・装着点"
+      ]
+    }
+  ]
+}

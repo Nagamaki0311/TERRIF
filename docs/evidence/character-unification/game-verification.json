@@ -1,0 +1,96 @@
+[
+  {
+    "name": "pc",
+    "crowd": false,
+    "passengers": 42,
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "rates": [
+      {
+        "speed": 1,
+        "medianMs": 16.699999999999818,
+        "p95Ms": 33.399999999999636,
+        "maxMs": 66.59999999999991,
+        "frames": 180
+      }
+    ],
+    "errors": [],
+    "overflow": 0
+  },
+  {
+    "name": "pc",
+    "crowd": true,
+    "passengers": 85,
+    "viewport": {
+      "width": 1440,
+      "height": 900
+    },
+    "rates": [
+      {
+        "speed": 1,
+        "medianMs": 33.19999999999982,
+        "p95Ms": 50,
+        "maxMs": 66.60000000000014,
+        "frames": 180
+      },
+      {
+        "speed": 4,
+        "medianMs": 33.29999999999927,
+        "p95Ms": 50,
+        "maxMs": 83.19999999999891,
+        "frames": 180
+      }
+    ],
+    "errors": [],
+    "overflow": 0
+  },
+  {
+    "name": "mobile",
+    "crowd": false,
+    "passengers": 42,
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "rates": [
+      {
+        "speed": 1,
+        "medianMs": 33.399999999999636,
+        "p95Ms": 66.69999999999982,
+        "maxMs": 133.39999999999964,
+        "frames": 180
+      }
+    ],
+    "errors": [],
+    "overflow": 0
+  },
+  {
+    "name": "mobile",
+    "crowd": true,
+    "passengers": 85,
+    "viewport": {
+      "width": 390,
+      "height": 844
+    },
+    "rates": [
+      {
+        "speed": 1,
+        "medianMs": 16.700000000000273,
+        "p95Ms": 50,
+        "maxMs": 83.40000000000009,
+        "frames": 180
+      },
+      {
+        "speed": 4,
+        "medianMs": 33.29999999999927,
+        "p95Ms": 33.400000000001455,
+        "maxMs": 66.60000000000036,
+        "frames": 180
+      }
+    ],
+    "errors": [],
+    "overflow": 0
+  }
+]

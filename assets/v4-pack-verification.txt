@@ -1,0 +1,1 @@
+PASS: 10 source hashes, 1599 candidate PNGs, alpha, connectivity, crop bounds and RGB preservation. No new approvals.

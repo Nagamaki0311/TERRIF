@@ -1,0 +1,1058 @@
+[
+  {
+    "file": "review/master/C00/view1.png",
+    "candidate_id": "C00",
+    "proposedGameId": {
+      "kind": "働人",
+      "variant": "0"
+    },
+    "proposedMotion": "idle",
+    "proposedDirection": "east",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/master/C00/view2.png",
+    "candidate_id": "C00",
+    "proposedGameId": {
+      "kind": "働人",
+      "variant": "0"
+    },
+    "proposedMotion": "idle",
+    "proposedDirection": "north",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/master/C00/view3.png",
+    "candidate_id": "C00",
+    "proposedGameId": {
+      "kind": "働人",
+      "variant": "0"
+    },
+    "proposedMotion": "idle",
+    "proposedDirection": "west",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/master/C00/view4.png",
+    "candidate_id": "C00",
+    "proposedGameId": {
+      "kind": "働人",
+      "variant": "0"
+    },
+    "proposedMotion": "idle",
+    "proposedDirection": "south",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/motions/09_D_seated/cell_192.png",
+    "candidate_id": "C00",
+    "proposedGameId": {
+      "kind": "働人",
+      "variant": "0"
+    },
+    "proposedMotion": "seated-idle",
+    "proposedDirection": "east",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/motions/09_D_seated/cell_193.png",
+    "candidate_id": "C00",
+    "proposedGameId": {
+      "kind": "働人",
+      "variant": "0"
+    },
+    "proposedMotion": "seated-idle",
+    "proposedDirection": "north",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/motions/09_D_seated/cell_208.png",
+    "candidate_id": "C00",
+    "proposedGameId": {
+      "kind": "働人",
+      "variant": "0"
+    },
+    "proposedMotion": "seated-idle",
+    "proposedDirection": "west",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/motions/09_D_seated/cell_207.png",
+    "candidate_id": "C00",
+    "proposedGameId": {
+      "kind": "働人",
+      "variant": "0"
+    },
+    "proposedMotion": "seated-idle",
+    "proposedDirection": "south",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/master/C03/view1.png",
+    "candidate_id": "C03",
+    "proposedGameId": {
+      "kind": "若人",
+      "variant": "1"
+    },
+    "proposedMotion": "idle",
+    "proposedDirection": "east",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/master/C03/view2.png",
+    "candidate_id": "C03",
+    "proposedGameId": {
+      "kind": "若人",
+      "variant": "1"
+    },
+    "proposedMotion": "idle",
+    "proposedDirection": "north",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/master/C03/view3.png",
+    "candidate_id": "C03",
+    "proposedGameId": {
+      "kind": "若人",
+      "variant": "1"
+    },
+    "proposedMotion": "idle",
+    "proposedDirection": "west",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/master/C03/view4.png",
+    "candidate_id": "C03",
+    "proposedGameId": {
+      "kind": "若人",
+      "variant": "1"
+    },
+    "proposedMotion": "idle",
+    "proposedDirection": "south",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/motions/03_A_seated/cell_049.png",
+    "candidate_id": "C03",
+    "proposedGameId": {
+      "kind": "若人",
+      "variant": "1"
+    },
+    "proposedMotion": "seated-idle",
+    "proposedDirection": "east",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/motions/03_A_seated/cell_050.png",
+    "candidate_id": "C03",
+    "proposedGameId": {
+      "kind": "若人",
+      "variant": "1"
+    },
+    "proposedMotion": "seated-idle",
+    "proposedDirection": "north",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/motions/03_A_seated/cell_051.png",
+    "candidate_id": "C03",
+    "proposedGameId": {
+      "kind": "若人",
+      "variant": "1"
+    },
+    "proposedMotion": "seated-idle",
+    "proposedDirection": "west",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/motions/03_A_seated/cell_052.png",
+    "candidate_id": "C03",
+    "proposedGameId": {
+      "kind": "若人",
+      "variant": "1"
+    },
+    "proposedMotion": "seated-idle",
+    "proposedDirection": "south",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/master/C04/view1.png",
+    "candidate_id": "C04",
+    "proposedGameId": {
+      "kind": "老人",
+      "variant": "0"
+    },
+    "proposedMotion": "idle",
+    "proposedDirection": "east",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/master/C04/view2.png",
+    "candidate_id": "C04",
+    "proposedGameId": {
+      "kind": "老人",
+      "variant": "0"
+    },
+    "proposedMotion": "idle",
+    "proposedDirection": "north",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/master/C04/view3.png",
+    "candidate_id": "C04",
+    "proposedGameId": {
+      "kind": "老人",
+      "variant": "0"
+    },
+    "proposedMotion": "idle",
+    "proposedDirection": "west",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/master/C04/view4.png",
+    "candidate_id": "C04",
+    "proposedGameId": {
+      "kind": "老人",
+      "variant": "0"
+    },
+    "proposedMotion": "idle",
+    "proposedDirection": "south",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/motions/03_A_seated/cell_073.png",
+    "candidate_id": "C04",
+    "proposedGameId": {
+      "kind": "老人",
+      "variant": "0"
+    },
+    "proposedMotion": "seated-idle",
+    "proposedDirection": "east",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/motions/03_A_seated/cell_076.png",
+    "candidate_id": "C04",
+    "proposedGameId": {
+      "kind": "老人",
+      "variant": "0"
+    },
+    "proposedMotion": "seated-idle",
+    "proposedDirection": "north",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/motions/03_A_seated/cell_074.png",
+    "candidate_id": "C04",
+    "proposedGameId": {
+      "kind": "老人",
+      "variant": "0"
+    },
+    "proposedMotion": "seated-idle",
+    "proposedDirection": "west",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/motions/03_A_seated/cell_088.png",
+    "candidate_id": "C04",
+    "proposedGameId": {
+      "kind": "老人",
+      "variant": "0"
+    },
+    "proposedMotion": "seated-idle",
+    "proposedDirection": "south",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/master/C05/view1.png",
+    "candidate_id": "C05",
+    "proposedGameId": {
+      "kind": "老人",
+      "variant": "1"
+    },
+    "proposedMotion": "idle",
+    "proposedDirection": "east",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/master/C05/view2.png",
+    "candidate_id": "C05",
+    "proposedGameId": {
+      "kind": "老人",
+      "variant": "1"
+    },
+    "proposedMotion": "idle",
+    "proposedDirection": "north",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/master/C05/view3.png",
+    "candidate_id": "C05",
+    "proposedGameId": {
+      "kind": "老人",
+      "variant": "1"
+    },
+    "proposedMotion": "idle",
+    "proposedDirection": "west",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/master/C05/view4.png",
+    "candidate_id": "C05",
+    "proposedGameId": {
+      "kind": "老人",
+      "variant": "1"
+    },
+    "proposedMotion": "idle",
+    "proposedDirection": "south",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/motions/03_A_seated/cell_096.png",
+    "candidate_id": "C05",
+    "proposedGameId": {
+      "kind": "老人",
+      "variant": "1"
+    },
+    "proposedMotion": "seated-idle",
+    "proposedDirection": "east",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/motions/03_A_seated/cell_114.png",
+    "candidate_id": "C05",
+    "proposedGameId": {
+      "kind": "老人",
+      "variant": "1"
+    },
+    "proposedMotion": "seated-idle",
+    "proposedDirection": "north",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/motions/03_A_seated/cell_103.png",
+    "candidate_id": "C05",
+    "proposedGameId": {
+      "kind": "老人",
+      "variant": "1"
+    },
+    "proposedMotion": "seated-idle",
+    "proposedDirection": "west",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/motions/03_A_seated/cell_097.png",
+    "candidate_id": "C05",
+    "proposedGameId": {
+      "kind": "老人",
+      "variant": "1"
+    },
+    "proposedMotion": "seated-idle",
+    "proposedDirection": "south",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/master/C09/view1.png",
+    "candidate_id": "C09",
+    "proposedGameId": {
+      "kind": "若人",
+      "variant": "3"
+    },
+    "proposedMotion": "idle",
+    "proposedDirection": "east",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/master/C09/view2.png",
+    "candidate_id": "C09",
+    "proposedGameId": {
+      "kind": "若人",
+      "variant": "3"
+    },
+    "proposedMotion": "idle",
+    "proposedDirection": "north",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/master/C09/view3.png",
+    "candidate_id": "C09",
+    "proposedGameId": {
+      "kind": "若人",
+      "variant": "3"
+    },
+    "proposedMotion": "idle",
+    "proposedDirection": "west",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/master/C09/view4.png",
+    "candidate_id": "C09",
+    "proposedGameId": {
+      "kind": "若人",
+      "variant": "3"
+    },
+    "proposedMotion": "idle",
+    "proposedDirection": "south",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/motions/05_B_seated/cell_192.png",
+    "candidate_id": "C09",
+    "proposedGameId": {
+      "kind": "若人",
+      "variant": "3"
+    },
+    "proposedMotion": "seated-idle",
+    "proposedDirection": "east",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/motions/05_B_seated/cell_193.png",
+    "candidate_id": "C09",
+    "proposedGameId": {
+      "kind": "若人",
+      "variant": "3"
+    },
+    "proposedMotion": "seated-idle",
+    "proposedDirection": "north",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/motions/05_B_seated/cell_194.png",
+    "candidate_id": "C09",
+    "proposedGameId": {
+      "kind": "若人",
+      "variant": "3"
+    },
+    "proposedMotion": "seated-idle",
+    "proposedDirection": "west",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/motions/05_B_seated/cell_195.png",
+    "candidate_id": "C09",
+    "proposedGameId": {
+      "kind": "若人",
+      "variant": "3"
+    },
+    "proposedMotion": "seated-idle",
+    "proposedDirection": "south",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/master/C12/view1.png",
+    "candidate_id": "C12",
+    "proposedGameId": {
+      "kind": "休人",
+      "variant": "3"
+    },
+    "proposedMotion": "idle",
+    "proposedDirection": "east",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/master/C12/view2.png",
+    "candidate_id": "C12",
+    "proposedGameId": {
+      "kind": "休人",
+      "variant": "3"
+    },
+    "proposedMotion": "idle",
+    "proposedDirection": "north",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/master/C12/view3.png",
+    "candidate_id": "C12",
+    "proposedGameId": {
+      "kind": "休人",
+      "variant": "3"
+    },
+    "proposedMotion": "idle",
+    "proposedDirection": "west",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/master/C12/view4.png",
+    "candidate_id": "C12",
+    "proposedGameId": {
+      "kind": "休人",
+      "variant": "3"
+    },
+    "proposedMotion": "idle",
+    "proposedDirection": "south",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/motions/07_C_seated/cell_067.png",
+    "candidate_id": "C12",
+    "proposedGameId": {
+      "kind": "休人",
+      "variant": "3"
+    },
+    "proposedMotion": "seated-idle",
+    "proposedDirection": "east",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/motions/07_C_seated/cell_066.png",
+    "candidate_id": "C12",
+    "proposedGameId": {
+      "kind": "休人",
+      "variant": "3"
+    },
+    "proposedMotion": "seated-idle",
+    "proposedDirection": "north",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/motions/07_C_seated/cell_074.png",
+    "candidate_id": "C12",
+    "proposedGameId": {
+      "kind": "休人",
+      "variant": "3"
+    },
+    "proposedMotion": "seated-idle",
+    "proposedDirection": "west",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/motions/07_C_seated/cell_072.png",
+    "candidate_id": "C12",
+    "proposedGameId": {
+      "kind": "休人",
+      "variant": "3"
+    },
+    "proposedMotion": "seated-idle",
+    "proposedDirection": "south",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/master/C13/view1.png",
+    "candidate_id": "C13",
+    "proposedGameId": {
+      "kind": "休人",
+      "variant": "2"
+    },
+    "proposedMotion": "idle",
+    "proposedDirection": "east",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/master/C13/view2.png",
+    "candidate_id": "C13",
+    "proposedGameId": {
+      "kind": "休人",
+      "variant": "2"
+    },
+    "proposedMotion": "idle",
+    "proposedDirection": "north",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/master/C13/view3.png",
+    "candidate_id": "C13",
+    "proposedGameId": {
+      "kind": "休人",
+      "variant": "2"
+    },
+    "proposedMotion": "idle",
+    "proposedDirection": "west",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/master/C13/view4.png",
+    "candidate_id": "C13",
+    "proposedGameId": {
+      "kind": "休人",
+      "variant": "2"
+    },
+    "proposedMotion": "idle",
+    "proposedDirection": "south",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/motions/05_B_seated/cell_256.png",
+    "candidate_id": "C13",
+    "proposedGameId": {
+      "kind": "休人",
+      "variant": "2"
+    },
+    "proposedMotion": "seated-idle",
+    "proposedDirection": "east",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/motions/05_B_seated/cell_259.png",
+    "candidate_id": "C13",
+    "proposedGameId": {
+      "kind": "休人",
+      "variant": "2"
+    },
+    "proposedMotion": "seated-idle",
+    "proposedDirection": "north",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/motions/05_B_seated/cell_257.png",
+    "candidate_id": "C13",
+    "proposedGameId": {
+      "kind": "休人",
+      "variant": "2"
+    },
+    "proposedMotion": "seated-idle",
+    "proposedDirection": "west",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/motions/05_B_seated/cell_260.png",
+    "candidate_id": "C13",
+    "proposedGameId": {
+      "kind": "休人",
+      "variant": "2"
+    },
+    "proposedMotion": "seated-idle",
+    "proposedDirection": "south",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/master/C14/view1.png",
+    "candidate_id": "C14",
+    "proposedGameId": {
+      "kind": "老人",
+      "variant": "3"
+    },
+    "proposedMotion": "idle",
+    "proposedDirection": "east",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/master/C14/view2.png",
+    "candidate_id": "C14",
+    "proposedGameId": {
+      "kind": "老人",
+      "variant": "3"
+    },
+    "proposedMotion": "idle",
+    "proposedDirection": "north",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/master/C14/view3.png",
+    "candidate_id": "C14",
+    "proposedGameId": {
+      "kind": "老人",
+      "variant": "3"
+    },
+    "proposedMotion": "idle",
+    "proposedDirection": "west",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/master/C14/view4.png",
+    "candidate_id": "C14",
+    "proposedGameId": {
+      "kind": "老人",
+      "variant": "3"
+    },
+    "proposedMotion": "idle",
+    "proposedDirection": "south",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/motions/07_C_seated/cell_182.png",
+    "candidate_id": "C14",
+    "proposedGameId": {
+      "kind": "老人",
+      "variant": "3"
+    },
+    "proposedMotion": "seated-idle",
+    "proposedDirection": "east",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/motions/07_C_seated/cell_191.png",
+    "candidate_id": "C14",
+    "proposedGameId": {
+      "kind": "老人",
+      "variant": "3"
+    },
+    "proposedMotion": "seated-idle",
+    "proposedDirection": "north",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/motions/07_C_seated/cell_188.png",
+    "candidate_id": "C14",
+    "proposedGameId": {
+      "kind": "老人",
+      "variant": "3"
+    },
+    "proposedMotion": "seated-idle",
+    "proposedDirection": "west",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/motions/07_C_seated/cell_199.png",
+    "candidate_id": "C14",
+    "proposedGameId": {
+      "kind": "老人",
+      "variant": "3"
+    },
+    "proposedMotion": "seated-idle",
+    "proposedDirection": "south",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/master/C15/view1.png",
+    "candidate_id": "C15",
+    "proposedGameId": {
+      "kind": "客人",
+      "variant": "1"
+    },
+    "proposedMotion": "idle",
+    "proposedDirection": "east",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/master/C15/view2.png",
+    "candidate_id": "C15",
+    "proposedGameId": {
+      "kind": "客人",
+      "variant": "1"
+    },
+    "proposedMotion": "idle",
+    "proposedDirection": "north",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/master/C15/view3.png",
+    "candidate_id": "C15",
+    "proposedGameId": {
+      "kind": "客人",
+      "variant": "1"
+    },
+    "proposedMotion": "idle",
+    "proposedDirection": "west",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/master/C15/view4.png",
+    "candidate_id": "C15",
+    "proposedGameId": {
+      "kind": "客人",
+      "variant": "1"
+    },
+    "proposedMotion": "idle",
+    "proposedDirection": "south",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/motions/07_C_seated/cell_232.png",
+    "candidate_id": "C15",
+    "proposedGameId": {
+      "kind": "客人",
+      "variant": "1"
+    },
+    "proposedMotion": "seated-idle",
+    "proposedDirection": "east",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/motions/07_C_seated/cell_233.png",
+    "candidate_id": "C15",
+    "proposedGameId": {
+      "kind": "客人",
+      "variant": "1"
+    },
+    "proposedMotion": "seated-idle",
+    "proposedDirection": "north",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/motions/07_C_seated/cell_246.png",
+    "candidate_id": "C15",
+    "proposedGameId": {
+      "kind": "客人",
+      "variant": "1"
+    },
+    "proposedMotion": "seated-idle",
+    "proposedDirection": "west",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/motions/07_C_seated/cell_249.png",
+    "candidate_id": "C15",
+    "proposedGameId": {
+      "kind": "客人",
+      "variant": "1"
+    },
+    "proposedMotion": "seated-idle",
+    "proposedDirection": "south",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/master/C19/view1.png",
+    "candidate_id": "C19",
+    "proposedGameId": {
+      "kind": "客人",
+      "variant": "3"
+    },
+    "proposedMotion": "idle",
+    "proposedDirection": "east",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/master/C19/view2.png",
+    "candidate_id": "C19",
+    "proposedGameId": {
+      "kind": "客人",
+      "variant": "3"
+    },
+    "proposedMotion": "idle",
+    "proposedDirection": "north",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/master/C19/view3.png",
+    "candidate_id": "C19",
+    "proposedGameId": {
+      "kind": "客人",
+      "variant": "3"
+    },
+    "proposedMotion": "idle",
+    "proposedDirection": "west",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/master/C19/view4.png",
+    "candidate_id": "C19",
+    "proposedGameId": {
+      "kind": "客人",
+      "variant": "3"
+    },
+    "proposedMotion": "idle",
+    "proposedDirection": "south",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/motions/09_D_seated/cell_144.png",
+    "candidate_id": "C19",
+    "proposedGameId": {
+      "kind": "客人",
+      "variant": "3"
+    },
+    "proposedMotion": "seated-idle",
+    "proposedDirection": "east",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/motions/09_D_seated/cell_145.png",
+    "candidate_id": "C19",
+    "proposedGameId": {
+      "kind": "客人",
+      "variant": "3"
+    },
+    "proposedMotion": "seated-idle",
+    "proposedDirection": "north",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/motions/09_D_seated/cell_148.png",
+    "candidate_id": "C19",
+    "proposedGameId": {
+      "kind": "客人",
+      "variant": "3"
+    },
+    "proposedMotion": "seated-idle",
+    "proposedDirection": "west",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/motions/09_D_seated/cell_154.png",
+    "candidate_id": "C19",
+    "proposedGameId": {
+      "kind": "客人",
+      "variant": "3"
+    },
+    "proposedMotion": "seated-idle",
+    "proposedDirection": "south",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/motions/03_A_seated/cell_059.png",
+    "candidate_id": "C03",
+    "proposedGameId": {
+      "kind": "若人",
+      "variant": "1"
+    },
+    "proposedMotion": "read",
+    "proposedDirection": "east",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/motions/03_A_seated/cell_090.png",
+    "candidate_id": "C04",
+    "proposedGameId": {
+      "kind": "老人",
+      "variant": "0"
+    },
+    "proposedMotion": "read",
+    "proposedDirection": "east",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/motions/03_A_seated/cell_115.png",
+    "candidate_id": "C05",
+    "proposedGameId": {
+      "kind": "老人",
+      "variant": "1"
+    },
+    "proposedMotion": "read",
+    "proposedDirection": "east",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/motions/07_C_seated/cell_068.png",
+    "candidate_id": "C12",
+    "proposedGameId": {
+      "kind": "休人",
+      "variant": "3"
+    },
+    "proposedMotion": "read",
+    "proposedDirection": "east",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/motions/07_C_seated/cell_185.png",
+    "candidate_id": "C14",
+    "proposedGameId": {
+      "kind": "老人",
+      "variant": "3"
+    },
+    "proposedMotion": "read",
+    "proposedDirection": "east",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/motions/07_C_seated/cell_237.png",
+    "candidate_id": "C15",
+    "proposedGameId": {
+      "kind": "客人",
+      "variant": "1"
+    },
+    "proposedMotion": "read",
+    "proposedDirection": "east",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/motions/05_B_seated/cell_269.png",
+    "candidate_id": "C13",
+    "proposedGameId": {
+      "kind": "休人",
+      "variant": "2"
+    },
+    "proposedMotion": "read",
+    "proposedDirection": "east",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  },
+  {
+    "file": "review/motions/09_D_seated/cell_197.png",
+    "candidate_id": "C00",
+    "proposedGameId": {
+      "kind": "働人",
+      "variant": "0"
+    },
+    "proposedMotion": "read",
+    "proposedDirection": "east",
+    "status": "rejected_proposal_not_registered",
+    "reason": "方向・姿勢・動作の組合せ検証に不合格。算術腰位置は実測ではないため破棄。人物単位の前後座位セット未成立。"
+  }
+]

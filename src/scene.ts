@@ -1,5 +1,6 @@
-import { SceneAnimation, atlasFrame, parseSceneAtlas, surfaceTransform, passengerClip, passengerScale, seatRuns, type SurfaceBasis, type AtlasClip, type RenderPose, type SceneAtlas } from './scene-animation';
-import { AISLE_HALF_WIDTH, CAR_LENGTH, CAR_WIDTH, DOORS, type Passenger, type Seat, type Tool, type Vec, type World } from './sim';
+import { drawCharacter, beginCharacterFrame } from './character-rig';
+import { SceneAnimation, atlasFrame, parseSceneAtlas, surfaceTransform, seatRuns, type SurfaceBasis, type AtlasClip, type SceneAtlas } from './scene-animation';
+import { AISLE_HALF_WIDTH, CAR_LENGTH, CAR_WIDTH, DOORS, incidentLevel, type Passenger, type Seat, type Tool, type Vec, type World } from './sim';
 
 type ScreenPoint = { x: number; y: number };
 type SceneOptions = {
@@ -311,6 +312,7 @@ export class TrainScene {
   }
 
   private draw(world: World): void {
+    beginCharacterFrame();
     const ctx = this.ctx;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.fillStyle = '#141f28';
@@ -348,6 +350,7 @@ export class TrainScene {
     items.forEach(item => item.draw());
     this.drawDoorEdges(world);
     this.drawSelection(world);
+    this.drawTroubleImpact(world);
     ctx.restore();
   }
 
@@ -536,152 +539,12 @@ export class TrainScene {
   private drawPerson(person: Passenger, position: Vec, world: World): void {
     const ctx = this.ctx;
     const point = this.project(position.x, position.z);
-    const hash = this.hash(person.id);
     const pose = this.animations.get(person.id)!;
-    const walking = pose.motion === 'walk';
-    const clock = pose.seconds;
-    const stride = walking ? Math.sin(clock * 11 + pose.phase * Math.PI * 2) : 0;
-    const seated = pose.seated;
-    const bob = walking && !this.reducedMotion ? Math.round(Math.abs(stride) * 1.5) : 0;
-    const sway = !walking && person.activity !== 'sleep' && !this.reducedMotion ? Math.sin(clock * 1.8 + hash) * 0.6 : 0;
     ctx.save();
     ctx.translate(Math.round(point.x), Math.round(point.y));
-    // A stepped contact shadow anchors both standing and seated bodies to the floor.
-    ctx.fillStyle = '#6d7c71'; ctx.globalAlpha = 0.43;
-    ctx.fillRect(-7, -1, 14, 3); ctx.fillRect(-5, -2, 10, 5); ctx.globalAlpha = 1;
-    const sprite = (x: number, y: number, width: number, height: number, color: string) => {
-      ctx.fillStyle = color; ctx.fillRect(Math.round(x), Math.round(y - bob), width, height);
-    };
-    const skin = person.appearance.skin;
-    const hair = person.appearance.hair;
-    const top = person.appearance.top;
-    const bottom = person.appearance.bottom;
-    const dark = INK;
-    // Simulation facing uses atan2(dx, dz); seated passengers always face the aisle.
-    const front = pose.direction === 'north' || pose.direction === 'east';
-    const profile = pose.direction === 'east' || pose.direction === 'west';
-    const facingRight = pose.direction === 'east' || pose.direction === 'south';
-    const bodyClip = this.personClip(person, pose, 'body');
-    const builtInLuggage = bodyClip?.includesLuggage === true;
-    const bagBehind = person.bagMode === 'back' ? front : person.bagMode === 'front' && !front;
-    const sourceLuggage = !builtInLuggage && bagBehind && this.drawPassengerLuggage(person, pose);
-    const headX = person.activity === 'sleep' ? 2 : Math.round(sway);
-    const headY = -40 + seated * 6;
-    const shoulderY = -29 + seated * 5;
-    const hips = -14 + seated * (14 - SEAT_TOP * UNIT_H);
-    const leg = walking ? Math.round(stride * 3) : 0;
-    ctx.save();
-    ctx.translate(0, -bob);
-    const atlasBody = this.drawAtlasPerson(person, pose, 'body');
-    ctx.restore();
-    if (!atlasBody) {
-    // Existing legs are articulated around the cushion/hip anchor, with feet on the aisle-side floor.
-    const aisle = position.z > 0 ? -1 : 1;
-    for (const side of [-1, 1]) {
-      const hipX = side * 3;
-      const kneeX = hipX + seated * aisle * .3 * UNIT_X;
-      const kneeY = hips + (1 - seated) * 5 + seated * (-aisle * .3 * UNIT_Y);
-      const footX = hipX + seated * aisle * .3 * UNIT_X;
-      const footY = seated * (-aisle * .3 * UNIT_Y) + (1 - seated) * side * leg;
-      this.line([{ x: hipX, y: hips }, { x: kneeX, y: kneeY }, { x: footX, y: footY - 2 }], dark, 5);
-      this.line([{ x: hipX, y: hips + 1 }, { x: kneeX, y: kneeY }, { x: footX, y: footY - 3 }], bottom, 3);
-      sprite(footX - 3, footY - 2, 6, 3, '#1c2c36');
-    }
-    sprite(-7, shoulderY + 2, 14, hips - shoulderY, dark);
-    sprite(-5, shoulderY, 10, hips - shoulderY + 1, top);
-    sprite(-4, shoulderY + 1, 2, hips - shoulderY - 2, this.lighten(top, 22));
-    sprite(4, shoulderY + 3, 2, hips - shoulderY - 2, this.lighten(top, -22));
-    if (person.kind === '働人') {
-      if (front) {
-        sprite(-3, shoulderY, 6, 3, '#e5dfc7'); sprite(-1, shoulderY + 3, 2, 8, '#3c4652');
-        sprite(-4, shoulderY + 4, 1, 7, this.lighten(top, -35)); sprite(3, shoulderY + 4, 1, 7, this.lighten(top, -35));
-      } else {
-        sprite(-4, shoulderY + 1, 8, 1, this.lighten(top, 28));
-        sprite(0, shoulderY + 5, 1, 9, this.lighten(top, -22));
-      }
-    }
-    if (person.kind === '若人') {
-      sprite(-4, shoulderY, 8, 3, this.lighten(top, -27));
-      if (front) { sprite(-3, shoulderY + 4, 1, 6, '#ded7bc'); sprite(3, shoulderY + 4, 1, 6, '#ded7bc'); }
-      else {
-        sprite(-5, shoulderY - 1, 10, 5, this.lighten(top, -32));
-        sprite(-3, shoulderY + 1, 6, 4, this.lighten(top, 15));
-      }
-    }
-    sprite(headX - 5, headY + 1, 10, 11, dark);
-    sprite(headX - 4, headY + 2, 8, 8, skin);
-    sprite(headX - 3, headY + 3, 2, 5, this.lighten(skin, 18));
-    sprite(headX + 3, headY + 4, 2, 4, this.lighten(skin, -22));
-    sprite(headX - 5, headY, 10, 4, hair);
-    sprite(headX - 6, headY + 2, 2, 5, hair);
-    sprite(headX - 3, headY + 1, 5, 1, this.lighten(hair, 24));
-    if (person.kind === '若人') {
-      sprite(headX - 4, headY - 2, 4, 2, hair); sprite(headX + 1, headY - 1, 3, 2, hair);
-      sprite(headX + 2, headY + 3, 2, 2, hair);
-    }
-    if (person.kind === '働人') {
-      sprite(headX - 5, headY - 1, 10, 2, hair); sprite(headX + 2, headY + 2, 3, 3, hair);
-      sprite(headX - 3, headY, 5, 1, this.lighten(hair, 22));
-    }
-    if (person.kind === '休人') {
-      sprite(headX - 3, headY - 2, 7, 2, hair); sprite(headX + 3, headY, 3, 8, hair);
-      sprite(headX - 5, headY + 1, 3, 4, this.lighten(hair, 18));
-      sprite(-5, shoulderY, 3, 4, '#dddcc9'); sprite(2, shoulderY + 1, 3, 4, '#dddcc9');
-      sprite(-1, shoulderY + 3, 2, 2, skin);
-    }
-    if (!front && !profile) sprite(headX - 4, headY + 3, 8, 6, hair);
-    else if (person.activity === 'sleep') {
-      sprite(headX - 3, headY + 6, 2, 1, dark); sprite(headX + 1, headY + 6, 2, 1, dark);
-    } else if (profile) {
-      sprite(headX + (facingRight ? 2 : -3), headY + 6, 1, 2, dark);
-      sprite(headX + (facingRight ? 4 : -5), headY + 7, 2, 2, skin);
-    } else {
-      sprite(headX - 3, headY + 6, 1, 2, dark); sprite(headX + 2, headY + 6, 1, 2, dark);
-    }
-    if (person.kind === '老人') {
-      sprite(headX - 4, headY - 2, 8, 2, '#d1d2c5');
-      sprite(headX - 5, headY, 10, 3, '#bdc5bc');
-      sprite(headX + 3, headY + 2, 3, 6, '#adb9b2');
-      if (front) { sprite(headX - 4, headY + 5, 3, 3, '#495b60'); sprite(headX + 1, headY + 5, 3, 3, '#495b60'); sprite(headX - 1, headY + 6, 2, 1, '#495b60'); }
-    }
-    if (person.kind === '客人') {
-      sprite(headX - 4, headY - 3, 8, 4, '#b9a77a'); sprite(headX - 7, headY + 1, 14, 2, '#e1cda0');
-      sprite(headX - 4, headY, 8, 1, '#6e775e');
-      sprite(-4, shoulderY + 3, 2, 5, '#d3bb8f'); sprite(-2, shoulderY + 8, 2, 5, '#d3bb8f');
-    }
-    // Gestures change hands and props; they do not move the simulation's ground position.
-    if (person.activity === 'phone' && !front) {
-      sprite(-9, shoulderY + 5, 3, 7, top); sprite(-10, shoulderY + 9, 3, 3, skin);
-      sprite(-10, shoulderY + 5, 3, 5, '#253d49'); sprite(-9, shoulderY + 6, 1, 3, '#9cb8b4');
-    } else if (person.activity === 'read' && !front) {
-      sprite(-9, shoulderY + 6, 4, 7, top); sprite(5, shoulderY + 6, 4, 7, top);
-      sprite(-10, shoulderY + 7, 3, 6, '#e2ddbd'); sprite(7, shoulderY + 7, 2, 6, '#c6c9ae');
-    } else if (person.activity === 'phone') {
-      sprite(-8, shoulderY + 5, 3, 8, top); sprite(-6, shoulderY + 10, 8, 3, skin);
-      sprite(0, shoulderY + 6, 5, 8, '#253d49'); sprite(1, shoulderY + 7, 3, 5, '#9cb8b4');
-    } else if (person.activity === 'read') {
-      sprite(-8, shoulderY + 7, 16, 3, skin);
-      sprite(-7, shoulderY + 7, 14, 8, '#8c7a56'); sprite(-6, shoulderY + 7, 5, 6, '#e2ddbd'); sprite(1, shoulderY + 8, 5, 6, '#c6c9ae');
-      sprite(0, shoulderY + 7, 1, 8, '#676f60');
-    } else if (person.activity === 'chat' || person.activity === 'yield' || person.activity === 'bagadjust') {
-      const lift = this.reducedMotion ? 0 : Math.round(Math.sin(clock * 4 + hash) * 2);
-      sprite(-9, shoulderY + 3 + lift, 3, 7, top); sprite(-10, shoulderY + 2 + lift, 4, 3, skin);
-      sprite(6, shoulderY + 4, 3, 9, top); sprite(6, shoulderY + 12, 3, 3, skin);
-    } else {
-      sprite(-8, shoulderY + 3 - leg, 3, 11, top); sprite(-8, shoulderY + 13 - leg, 3, 3, skin);
-      sprite(6, shoulderY + 3 + leg, 3, 11, this.lighten(top, -18)); sprite(6, shoulderY + 13 + leg, 3, 3, skin);
-    }
-    }
-    const atlasEquipment = sourceLuggage || !builtInLuggage && (!bagBehind && this.drawPassengerLuggage(person, pose) || this.drawAtlasPerson(person, pose, 'equipment'));
-    if (!builtInLuggage && !atlasEquipment && person.luggage && person.bagMode !== 'none' && (front || person.bagMode !== 'front')) {
-      const bx = person.bagMode === 'feet' ? 6 : person.bagMode === 'front' ? -2 : front ? 5 : -6;
-      const by = person.bagMode === 'feet' ? -8 : shoulderY + 7;
-      sprite(bx - 1, by - 2, 8, 13, '#33434a'); sprite(bx, by, 6, 9, '#8f7961'); sprite(bx + 1, by + 2, 4, 1, '#c0a47e');
-      if (person.activity === 'bagadjust') sprite(bx - 2, by + 2, 3, 4, skin);
-    }
-    if (person.activity === 'sleep') {
-      sprite(headX + 7, headY + 3, 2, 2, '#d7e2d1'); sprite(headX + 10, headY - 2, 3, 3, '#b9d3ce');
-    }
+    ctx.fillStyle = '#6d7c71'; ctx.globalAlpha = .35;
+    ctx.fillRect(-6, -1, 12, 3); ctx.globalAlpha = 1;
+    drawCharacter(ctx, person, pose, person.reactionUntil > world.time && Boolean(person.reaction));
     let marker: 'alert' | 'thought' | 'exit' | 'seat' | 'sleep' = 'thought';
     if (person.intent === 'exit') marker = 'exit';
     if (person.intent === 'seat') marker = 'seat';
@@ -690,28 +553,6 @@ export class TrainScene {
     if (showReaction && (person.reaction.includes('!') || person.stress > 70)) marker = 'alert';
     if (showReaction || person.id === this.selectedId) this.drawIntentMarker(0, -this.personBounds(person).height - 9, marker);
     ctx.restore();
-  }
-
-  private drawPassengerLuggage(person: Passenger, pose: RenderPose): boolean {
-    if (!this.atlas || !person.luggage || person.bagMode === 'none') return false;
-    const variant = person.kind === '若人' ? 'backpack' : person.kind === '働人' ? 'briefcase' : person.kind === '客人' ? 'suitcase' : 'tote';
-    const clip = this.atlas.animations.find(animation => animation.kind === 'luggage' && animation.variant === variant
-      && animation.direction === pose.direction && animation.layer === 'equipment' && animation.subjects === 0);
-    if (!clip) return false;
-    const frame = atlasFrame(this.atlas, clip, 0);
-    const size = variant === 'suitcase' ? 23 : variant === 'briefcase' ? 13 : 18;
-    const floor = person.bagMode === 'feet';
-    const side = person.z > 0 ? -1 : 1;
-    const x = floor ? side * .35 * UNIT_X : person.bagMode === 'front' ? -2 : 5;
-    const y = floor ? -side * .35 * UNIT_Y : person.bagMode === 'front' ? -3 : size - 18;
-    this.ctx.save(); this.ctx.translate(x, y);
-    if (floor) {
-      this.ctx.fillStyle = '#6d7c71'; this.ctx.globalAlpha = .4;
-      this.ctx.fillRect(-5, -1, 10, 2); this.ctx.globalAlpha = 1;
-    }
-    const drawn = this.drawAtlasClip(clip, 0, 0, size / frame.height);
-    this.ctx.restore();
-    return drawn;
   }
 
   private drawAtlasClip(clip: AtlasClip, seconds: number, phase = 0, scaleOverride?: number): boolean {
@@ -729,48 +570,9 @@ export class TrainScene {
     return false;
   }
 
-  private personClip(person: Passenger, pose: RenderPose, layer: 'body' | 'equipment'): AtlasClip | undefined {
-    return this.atlas ? passengerClip(this.atlas, person, pose, layer) : undefined;
-  }
-
   private personBounds(person: Passenger): { height: number; halfWidth: number } {
-    const pose = this.animations.get(person.id);
-    const clip = pose && this.personClip(person, pose, 'body');
-    if (clip && this.atlas) {
-      const frame = atlasFrame(this.atlas, clip, pose!.seconds);
-      const scale = passengerScale(this.atlas, clip);
-      const contact = frame.seatContact ?? clip.seatContact;
-      const height = contact ? contact[1] * scale + SEAT_TOP * UNIT_H : frame.pivotY * scale - (clip.offsetY ?? 0);
-      return { height, halfWidth: Math.max(12, frame.width * scale / 2) };
-    }
-    return { height: 42 - 6 * (pose?.seated ?? Number(person.state === 'seated')), halfWidth: 12 };
-  }
-
-  private drawAtlasPerson(person: Passenger, pose: RenderPose, layer: 'body' | 'equipment'): boolean {
-    const clip = this.personClip(person, pose, layer);
-    const variant = layer === 'body' ? String(person.appearance.style) : person.bagMode;
-    if (!clip) return this.missing(`${person.kind}/${variant}/${pose.posture}/${pose.direction}/${pose.motion}/${layer}`);
-    // ponytail: unavailable source actions retain the same authored standing appearance with only render bob.
-    // True motion clips can replace this without altering simulation state or recoloring source pixels.
-    if (clip.motion !== pose.motion && !(pose.motion === 'sit' && clip.motion === 'seated-idle') && !(pose.motion === 'stand' && clip.motion === 'rise')) this.missing(`${person.kind}/${variant}/${pose.direction}/${pose.motion}:using-idle`);
-    if (clip.variant !== undefined && clip.variant !== variant) this.missing(`${person.kind}/${variant}/${pose.direction}:using-variant-${clip.variant}`);
-    if (layer === 'body' && clip.includesLuggage) this.missing(`${person.kind}/${variant}:source-luggage-fixed-position`);
-    // A restored seated actor starts at the settled pose, never at the beginning of a sit-down clip.
-    const seconds = clip.motion === 'sit' && !pose.transitioning && !clip.loop ? Number.MAX_SAFE_INTEGER : pose.seconds;
-    this.ctx.save();
-    if (layer === 'body' && this.atlas) {
-      const frame = atlasFrame(this.atlas, clip, seconds, pose.phase);
-      const contact = frame.seatContact ?? clip.seatContact;
-      if (contact) {
-        const scale = passengerScale(this.atlas, clip);
-        const contactY = (contact[1] - frame.pivotY) * scale + (clip.offsetY ?? 0);
-        // This is the measured visible torso/chair contact; the source hides the rear lower body.
-        this.ctx.translate(0, -SEAT_TOP * UNIT_H - contactY);
-      }
-    }
-    const drawn = this.drawAtlasClip(clip, seconds, pose.phase, layer === 'body' && this.atlas ? passengerScale(this.atlas, clip) : undefined);
-    this.ctx.restore();
-    return drawn;
+    const seated = this.animations.get(person.id)?.seated ?? Number(person.state === 'seated');
+    return { height: 48 - seated * 9.18, halfWidth: 14 };
   }
 
   private equipmentClip(kind: string, motion = 'idle'): AtlasClip | undefined {
@@ -902,6 +704,32 @@ export class TrainScene {
     const result = this.drawAtlasClip(clip, 0);
     this.ctx.restore();
     return result;
+  }
+
+  // ===== SECTION: Bounded active world-space trouble emphasis =====
+  private drawTroubleImpact(world: World): void {
+    const active = world.incidents.filter(event => event.status === 'active' && incidentLevel(event) >= 3)
+      .sort((a, b) => incidentLevel(b) - incidentLevel(a) || b.time - a.time).slice(0, 3);
+    const people = new Map(world.passengers.map(person => [person.id, person]));
+    for (const event of active) {
+      const level = incidentLevel(event), center = this.project(event.point.x, event.point.z, .08);
+      const pulse = this.reducedMotion ? 1 : .90 + Math.sin(this.animationTime * 3.2) * .1;
+      const radius = Math.min(3, Math.max(.5, event.radius ?? .5)) * pulse;
+      const ctx = this.ctx; ctx.save(); ctx.strokeStyle = level >= 4 ? '#e6a279' : '#d5be83';
+      ctx.globalAlpha = .42; ctx.lineWidth = 1;
+      const ring = Array.from({ length: 25 }, (_, i) => this.project(event.point.x + Math.cos(i / 24 * Math.PI * 2) * radius, clamp(event.point.z + Math.sin(i / 24 * Math.PI * 2) * radius * .35, -HALF_WIDTH, HALF_WIDTH), .07));
+      this.line(ring, ctx.strokeStyle, 1);
+      for (const id of (event.affectedIds ?? event.participants).slice(0, 12)) {
+        const person = people.get(id); if (!person) continue;
+        const position = this.positions.get(id) ?? person, target = this.project(position.x, position.z, .12);
+        ctx.globalAlpha = .22; this.line([center, target], ctx.strokeStyle, .7);
+        ctx.globalAlpha = .8;
+        ctx.strokeRect(target.x - 2, target.y - 2, 4, 4);
+      }
+      ctx.globalAlpha = .85; ctx.fillStyle = '#263641'; ctx.fillRect(center.x - 12, center.y - 12, 24, 11);
+      ctx.fillStyle = '#f2d4aa'; ctx.font = 'bold 8px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(`Lv${level}`, center.x, center.y - 6);
+      ctx.restore();
+    }
   }
 
   private drawIntentMarker(x: number, y: number, type: 'alert' | 'thought' | 'exit' | 'seat' | 'sleep'): void {

@@ -1,0 +1,464 @@
+{
+  "codeHash": "89660c5361ceb355e0e5e588c9300b96e3dba8a28ecc0462276cbfa9f55dfd52",
+  "seeds": [
+    "commute-1",
+    "commute-2",
+    "commute-3"
+  ],
+  "strategies": {
+    "A": "none",
+    "B": "guide every45s to higheststress",
+    "C": "contextual spark/draft every15s to higheststress",
+    "D": "spark every3s to firstpassenger",
+    "E": "rotating3tools every15s higheststress"
+  },
+  "rows": [
+    {
+      "seed": "commute-1",
+      "strategy": "A",
+      "score": 11377,
+      "troubles": 3308,
+      "levels": [
+        2132,
+        487,
+        688,
+        1,
+        0
+      ],
+      "maxAffected": 29,
+      "chain": 2,
+      "interventionScore": 0,
+      "types": 6,
+      "largeTypes": [
+        "complaint"
+      ],
+      "applied": 0,
+      "maxCrowd": 82,
+      "blocked": 33730.09999978966,
+      "time": 2194.6,
+      "missed": 1,
+      "meanTroubleInterval": 0.663422007255139,
+      "longestQuiet": 71.59999999999991,
+      "meanCausalLatency": null,
+      "causalSamples": 0,
+      "roundtrip": true
+    },
+    {
+      "seed": "commute-1",
+      "strategy": "B",
+      "score": 9008,
+      "troubles": 2314,
+      "levels": [
+        1481,
+        420,
+        413,
+        0,
+        0
+      ],
+      "maxAffected": 30,
+      "chain": 1,
+      "interventionScore": 0,
+      "types": 6,
+      "largeTypes": [],
+      "applied": 47,
+      "maxCrowd": 79,
+      "blocked": 26028.699999901724,
+      "time": 2129.3,
+      "missed": 5,
+      "meanTroubleInterval": 0.9201815038893691,
+      "longestQuiet": 267,
+      "meanCausalLatency": null,
+      "causalSamples": 0,
+      "roundtrip": true
+    },
+    {
+      "seed": "commute-1",
+      "strategy": "C",
+      "score": 12258,
+      "troubles": 3477,
+      "levels": [
+        2257,
+        510,
+        704,
+        6,
+        0
+      ],
+      "maxAffected": 28,
+      "chain": 2,
+      "interventionScore": 1789,
+      "types": 6,
+      "largeTypes": [
+        "complaint",
+        "noise-request"
+      ],
+      "applied": 140,
+      "maxCrowd": 84,
+      "blocked": 35029.699999770746,
+      "time": 2128.4,
+      "missed": 2,
+      "meanTroubleInterval": 0.6121368996261145,
+      "longestQuiet": 35,
+      "meanCausalLatency": 9.372580645161282,
+      "causalSamples": 124,
+      "roundtrip": true
+    },
+    {
+      "seed": "commute-1",
+      "strategy": "D",
+      "score": 11152,
+      "troubles": 3071,
+      "levels": [
+        1957,
+        483,
+        629,
+        2,
+        0
+      ],
+      "maxAffected": 29,
+      "chain": 2,
+      "interventionScore": 313,
+      "types": 6,
+      "largeTypes": [
+        "complaint"
+      ],
+      "applied": 711,
+      "maxCrowd": 84,
+      "blocked": 32058.199999813984,
+      "time": 2136.1,
+      "missed": 1,
+      "meanTroubleInterval": 0.6955714750895473,
+      "longestQuiet": 288,
+      "meanCausalLatency": 4.385714285714295,
+      "causalSamples": 7,
+      "roundtrip": true
+    },
+    {
+      "seed": "commute-1",
+      "strategy": "E",
+      "score": 13068,
+      "troubles": 4056,
+      "levels": [
+        2622,
+        516,
+        915,
+        3,
+        0
+      ],
+      "maxAffected": 31,
+      "chain": 2,
+      "interventionScore": 1286,
+      "types": 6,
+      "largeTypes": [
+        "complaint"
+      ],
+      "applied": 140,
+      "maxCrowd": 82,
+      "blocked": 40015.1999996982,
+      "time": 2127.1,
+      "missed": 0,
+      "meanTroubleInterval": 0.5244329388560157,
+      "longestQuiet": 30,
+      "meanCausalLatency": 2.417014925373133,
+      "causalSamples": 670,
+      "roundtrip": true
+    },
+    {
+      "seed": "commute-2",
+      "strategy": "A",
+      "score": 10433,
+      "troubles": 2794,
+      "levels": [
+        1824,
+        421,
+        549,
+        0,
+        0
+      ],
+      "maxAffected": 28,
+      "chain": 2,
+      "interventionScore": 0,
+      "types": 6,
+      "largeTypes": [],
+      "applied": 0,
+      "maxCrowd": 78,
+      "blocked": 27144.799999885483,
+      "time": 2134,
+      "missed": 4,
+      "meanTroubleInterval": 0.7637795275590551,
+      "longestQuiet": 35,
+      "meanCausalLatency": null,
+      "causalSamples": 0,
+      "roundtrip": true
+    },
+    {
+      "seed": "commute-2",
+      "strategy": "B",
+      "score": 10049,
+      "troubles": 2780,
+      "levels": [
+        1849,
+        422,
+        507,
+        2,
+        0
+      ],
+      "maxAffected": 29,
+      "chain": 2,
+      "interventionScore": 0,
+      "types": 6,
+      "largeTypes": [
+        "complaint"
+      ],
+      "applied": 47,
+      "maxCrowd": 79,
+      "blocked": 28363.899999867743,
+      "time": 2131.1,
+      "missed": 2,
+      "meanTroubleInterval": 0.7665827338129496,
+      "longestQuiet": 392,
+      "meanCausalLatency": null,
+      "causalSamples": 0,
+      "roundtrip": true
+    },
+    {
+      "seed": "commute-2",
+      "strategy": "C",
+      "score": 12398,
+      "troubles": 3495,
+      "levels": [
+        2235,
+        475,
+        784,
+        1,
+        0
+      ],
+      "maxAffected": 28,
+      "chain": 3,
+      "interventionScore": 1422,
+      "types": 6,
+      "largeTypes": [
+        "noise-request"
+      ],
+      "applied": 140,
+      "maxCrowd": 79,
+      "blocked": 32202.499999811884,
+      "time": 2139.2,
+      "missed": 5,
+      "meanTroubleInterval": 0.6120743919885551,
+      "longestQuiet": 35,
+      "meanCausalLatency": 15.406598984771568,
+      "causalSamples": 197,
+      "roundtrip": true
+    },
+    {
+      "seed": "commute-2",
+      "strategy": "D",
+      "score": 9424,
+      "troubles": 2344,
+      "levels": [
+        1504,
+        373,
+        465,
+        2,
+        0
+      ],
+      "maxAffected": 25,
+      "chain": 2,
+      "interventionScore": 214,
+      "types": 6,
+      "largeTypes": [
+        "complaint"
+      ],
+      "applied": 710,
+      "maxCrowd": 77,
+      "blocked": 22726.699999949775,
+      "time": 2134.3,
+      "missed": 5,
+      "meanTroubleInterval": 0.9105375426621162,
+      "longestQuiet": 412,
+      "meanCausalLatency": 0.8333333333332765,
+      "causalSamples": 6,
+      "roundtrip": true
+    },
+    {
+      "seed": "commute-2",
+      "strategy": "E",
+      "score": 12340,
+      "troubles": 3888,
+      "levels": [
+        2482,
+        573,
+        830,
+        3,
+        0
+      ],
+      "maxAffected": 28,
+      "chain": 2,
+      "interventionScore": 586,
+      "types": 6,
+      "largeTypes": [
+        "complaint"
+      ],
+      "applied": 141,
+      "maxCrowd": 80,
+      "blocked": 36656.69999974707,
+      "time": 2199.9,
+      "missed": 4,
+      "meanTroubleInterval": 0.5658179012345679,
+      "longestQuiet": 30,
+      "meanCausalLatency": 3.3570707070707058,
+      "causalSamples": 594,
+      "roundtrip": true
+    },
+    {
+      "seed": "commute-3",
+      "strategy": "A",
+      "score": 4328,
+      "troubles": 729,
+      "levels": [
+        461,
+        199,
+        69,
+        0,
+        0
+      ],
+      "maxAffected": 23,
+      "chain": 2,
+      "interventionScore": 0,
+      "types": 6,
+      "largeTypes": [],
+      "applied": 0,
+      "maxCrowd": 72,
+      "blocked": 9464.000000016898,
+      "time": 2130.7,
+      "missed": 5,
+      "meanTroubleInterval": 2.922770919067215,
+      "longestQuiet": 237,
+      "meanCausalLatency": null,
+      "causalSamples": 0,
+      "roundtrip": true
+    },
+    {
+      "seed": "commute-3",
+      "strategy": "B",
+      "score": 4614,
+      "troubles": 576,
+      "levels": [
+        353,
+        149,
+        72,
+        2,
+        0
+      ],
+      "maxAffected": 27,
+      "chain": 3,
+      "interventionScore": 0,
+      "types": 6,
+      "largeTypes": [
+        "noise-request",
+        "complaint"
+      ],
+      "applied": 47,
+      "maxCrowd": 77,
+      "blocked": 10734.000000021519,
+      "time": 2141.9,
+      "missed": 2,
+      "meanTroubleInterval": 3.718576388888889,
+      "longestQuiet": 402,
+      "meanCausalLatency": null,
+      "causalSamples": 0,
+      "roundtrip": true
+    },
+    {
+      "seed": "commute-3",
+      "strategy": "C",
+      "score": 6632,
+      "troubles": 1190,
+      "levels": [
+        755,
+        230,
+        204,
+        1,
+        0
+      ],
+      "maxAffected": 23,
+      "chain": 2,
+      "interventionScore": 1056,
+      "types": 6,
+      "largeTypes": [
+        "complaint"
+      ],
+      "applied": 139,
+      "maxCrowd": 71,
+      "blocked": 12104.400000026504,
+      "time": 2124.7,
+      "missed": 4,
+      "meanTroubleInterval": 1.7854621848739494,
+      "longestQuiet": 239,
+      "meanCausalLatency": 4.533689839572182,
+      "causalSamples": 187,
+      "roundtrip": true
+    },
+    {
+      "seed": "commute-3",
+      "strategy": "D",
+      "score": 2810,
+      "troubles": 236,
+      "levels": [
+        110,
+        98,
+        27,
+        1,
+        0
+      ],
+      "maxAffected": 23,
+      "chain": 2,
+      "interventionScore": 416,
+      "types": 6,
+      "largeTypes": [
+        "complaint"
+      ],
+      "applied": 708,
+      "maxCrowd": 68,
+      "blocked": 5548.4000000026535,
+      "time": 2127,
+      "missed": 9,
+      "meanTroubleInterval": 9.01271186440678,
+      "longestQuiet": 256,
+      "meanCausalLatency": 0.5571428571428118,
+      "causalSamples": 7,
+      "roundtrip": true
+    },
+    {
+      "seed": "commute-3",
+      "strategy": "E",
+      "score": 8262,
+      "troubles": 1488,
+      "levels": [
+        1001,
+        238,
+        239,
+        10,
+        0
+      ],
+      "maxAffected": 26,
+      "chain": 3,
+      "interventionScore": 2462,
+      "types": 6,
+      "largeTypes": [
+        "noise-request",
+        "complaint"
+      ],
+      "applied": 140,
+      "maxCrowd": 71,
+      "blocked": 15647.800000039395,
+      "time": 2125.5,
+      "missed": 5,
+      "meanTroubleInterval": 1.4284274193548387,
+      "longestQuiet": 94,
+      "meanCausalLatency": 3.6364140480591463,
+      "causalSamples": 541,
+      "roundtrip": true
+    }
+  ]
+}

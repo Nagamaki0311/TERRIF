@@ -16,6 +16,7 @@ export interface Passenger extends Vec {
   nextDecision: number; activityUntil: number; goalUntil: number; blockedFor: number;
   boardedAt: number; walked: number; avoidPoint: Vec | null; avoidUntil: number;
   helpedPassengerIds: string[]; seatSeekingAfter: number;
+  causalFieldId?: string;
   lastStimulus: number; lastIncident: number; lastSparkAt: number; sparkExposure: number;
 }
 export interface Seat extends Vec {
@@ -29,10 +30,12 @@ export interface Incident {
   id: string; type: string; title: string; detail: string; time: number; until: number;
   point: Vec; participants: string[]; sourceRefs: string[];
   status: 'active' | 'resolved'; parentId: string | null;
+  lineage?: {id:string;title:string;time:number;type:string;sourceRefs:string[]}[]; exposures?: Record<string,Vec>; affectedIds?: string[]; cause?: string; interventionId?: string; peakLevel?: number; radius?: number; earned?: number; repeatIndex?: number; countedLevel?:number; observedAt?:number;
 }
 export interface Metrics {
   stress: number; crowding: number; noise: number; flow: number; incidents: number;
   affected: number; blockedSeconds: number; boarded: number; alighted: number; missed: number;
+  chaosScore?: number; interventionScore?: number; troubleCount?: number; maxChain?: number; maxAffected?: number; level1?:number;level2?:number;level3?:number;level4?:number;level5?:number; [counter: `repeat_${string}`]: number | undefined;
 }
 export interface Outcome {
   label: string; summary: string; totalIncidents: number; distinctTypes: number;
@@ -41,6 +44,7 @@ export interface Outcome {
 export interface World {
   version: 1; routeRevision: 2; seed: string; time: number; duration: number; delay: number; stationIndex: number;
   phase: 'boarding' | 'running' | 'arriving' | 'finished'; paused: boolean;
+  scoreHistoryStartsAt?:number; highlights?: Incident[];
   passengers: Passenger[]; seats: Seat[]; fields: Field[]; incidents: Incident[];
   metrics: Metrics; outcome: Outcome | null;
   step: number; accumulator: number; rng: { spawn: number; behavior: number };
@@ -175,16 +179,29 @@ function react(w: World, p: Passenger, text: string, duration = 3): void {
   p.reaction = text; p.reactionUntil = w.time + duration;
 }
 function incident(w: World, type: string, title: string, detail: string, p: Passenger, others: Passenger[], refs: string[], duration = 10, parentId: string | null = null): void {
-  const existing = w.incidents.find(event => event.type === type && event.participants[0] === p.id && w.time - event.time < 35);
+  if(!parentId && type==='blocked' && p.intent==='avoid')parentId=w.incidents.find(e=>['avoid','draft'].includes(e.type)&&e.status==='active'&&e.participants.includes(p.id))?.id??null;
+  const group = ['blocked','bag-touch','front-tight'].includes(type) ? w.incidents.find(e=>e.type===type&&e.status==='active'&&distance(e.point,p)<1.3&&e.parentId===parentId) : undefined;
+  if(group){
+    if(type==='blocked')group.until=Math.max(group.until,w.time+2);
+    for(const person of [p,...others])if(!(group.affectedIds??group.participants).includes(person.id)){(group.affectedIds??(group.affectedIds=[...group.participants])).push(person.id);(group.exposures??={})[person.id]={x:person.x,z:person.z};group.radius=Math.max(group.radius??0,distance(group.point,person));}
+    for(const id of group.affectedIds??group.participants)if(!w.affectedIds.includes(id))w.affectedIds.push(id);
+    p.lastIncident=w.time;return;
+  }
+  const existing = w.incidents.find(event => event.type === type && event.participants[0] === p.id && (event.status === 'active' || w.time - event.time < 35));
   if (existing) return;
   w.incidents.push({ id: `e${w.nextIncidentId++}`, type, title, detail, time: w.time, until: w.time + duration,
     point: { x: p.x, z: p.z }, participants: [p.id, ...others.map(other => other.id)], sourceRefs: refs,
-    status: 'active', parentId });
-  if (w.incidents.length > 240) w.incidents.shift();
+    status: 'active', parentId, exposures: Object.fromEntries([p,...others].map(o=>[o.id,{x:o.x,z:o.z}])), affectedIds: [p.id, ...others.map(other => other.id)], cause: parentId ? '乗客の反応による波及' : type,
+    interventionId: type==='blocked' && p.causalFieldId ? p.causalFieldId : type==='draft' ? w.fields.find(f=>f.tool==='draft'&&distance(f,p)<f.radius)?.id : type==='noise-request' && others.some(o=>w.time-o.lastSparkAt<22&&o.activity==='chat') ? `spark-${others.find(o=>w.time-o.lastSparkAt<22&&o.activity==='chat')!.id}-${others.find(o=>w.time-o.lastSparkAt<22&&o.activity==='chat')!.lastSparkAt}` : undefined, observedAt: w.time, peakLevel: 1, radius: Math.max(0,...others.map(o=>distance(p,o))) });
+  if (w.incidents.length > 240) {const archived=w.incidents.shift()!;if(TROUBLE_TYPES.has(archived.type)){w.highlights=[...(w.highlights??[]),archived].sort((a,b)=>(b.earned??0)-(a.earned??0)).slice(0,6);}}
+  const created=w.incidents.at(-1)!;
+  if(parentId){const parent=w.incidents.find(e=>e.id===parentId);if(parent){created.lineage=[...parent.lineage??[],{id:parent.id,title:parent.title,time:parent.time,type:parent.type,sourceRefs:[...parent.sourceRefs]}].slice(-8);parent.until=Math.max(parent.until,Math.min(2500,parent.time+120,created.until));created.interventionId??=parent.interventionId;}}
+  if(TROUBLE_TYPES.has(type)){created.repeatIndex=w.metrics[`repeat_${type}`]??0;w.metrics[`repeat_${type}`]=(created.repeatIndex??0)+1;w.metrics.troubleCount=(w.metrics.troubleCount??0)+1;}
+  refreshScores(w);
   w.metrics.incidents++;
   for (const id of [p.id, ...others.map(other => other.id)]) if (!w.affectedIds.includes(id)) w.affectedIds.push(id);
   if (!w.incidentTypes.includes(type)) w.incidentTypes.push(type);
-  p.lastIncident = w.time;
+  if(TROUBLE_TYPES.has(type))p.lastIncident = w.time;
 }
 function releaseSeat(w: World, p: Passenger): void {
   if (p.seatId) {
@@ -197,6 +214,7 @@ function releaseSeat(w: World, p: Passenger): void {
 function plan(w: World, p: Passenger, goal: Vec, intent: Intent): void {
   if (p.seatId) releaseSeat(w, p);
   if (intent !== 'seat') p.targetSeatId = null;
+  p.causalFieldId=undefined;
   p.goal = { x: goal.x, z: goal.z }; p.intent = intent; p.goalUntil = w.time + 24; p.blockedFor = 0;
   p.state = intent === 'exit' ? 'exiting' : 'walking';
   const lane = p.z < 0 ? -.35 : .35;
@@ -291,7 +309,7 @@ function decide(w: World, p: Passenger, grid: Grid): void {
     return;
   }
   if (p.goal && p.goalUntil > w.time && p.blockedFor < 3) return;
-  if (p.goal && p.goalUntil <= w.time) { p.goal = null; p.path = []; p.targetSeatId = null; p.state = 'standing'; react(w, p, 'いったん待とう'); }
+  if (p.goal && p.goalUntil <= w.time) { p.causalFieldId=undefined;p.goal = null; p.path = []; p.targetSeatId = null; p.state = 'standing'; react(w, p, 'いったん待とう'); }
   if (p.state === 'seated') {
     const needy = locals.find(other => other.age >= 70 && other.state !== 'seated' && other.intent !== 'exit'
       && !(other.targetSeatId && w.seats.find(seat => seat.id === other.targetSeatId)?.reservedBy === other.id)
@@ -381,7 +399,7 @@ function walk(w: World, p: Passenger, grid: Grid, dt: number): void {
           if (seat.end) incident(w, 'end-seat', '端の席へ', '隣との距離を取りやすい、端の席が選ばれた。', p, [], ['T025']);
         } else { p.state = 'waiting'; react(w, p, '先にどうぞ'); }
       } else if (p.intent !== 'exit') p.state = 'standing';
-      p.goal = null; p.targetSeatId = null;
+      p.goal = null; p.targetSeatId = null;p.causalFieldId=undefined;
     }
     return;
   }
@@ -442,10 +460,66 @@ function stimulus(w: World, p: Passenger, grid: Grid, dt: number): void {
   if (contact && w.time - p.lastIncident > 30) {
     incident(w, p.bagMode === 'back' ? 'bag-touch' : 'front-tight', p.bagMode === 'back' ? 'リュックが当たる' : '前抱えの窮屈さ', '荷物の向きと近さが、相手の動ける余地を狭めている。', p, [contact], [p.bagMode === 'back' ? 'T111' : 'T123']);
   }
-  if (p.stress > 65 && irritation > .18 && close.length && w.time - p.lastIncident > 35) {
+  if (p.stress > 48 + p.patience * 30 && irritation > .18 && (close.length || noise > .1) && w.time - p.lastIncident > 35) {
     react(w, p, 'ちょっと、通れません');
-    incident(w, 'complaint', '不満が声になる', '接触や通りにくさが続き、近くへ声が届いた。', p, close.slice(0, 2), ['T093', 'T338'], 12);
+    incident(w, 'complaint', '不満が声になる', '接触や通りにくさが続き、近くへ声が届いた。', p, (close.length ? close : locals.filter(other => other.activity === 'chat')).slice(0, 2), ['T093', 'T338'], 18);
   }
+  if (noise > .15 && p.patience < .5 && p.activity !== 'chat' && w.time - p.lastIncident > 32) {
+    react(w,p,'少し静かに…');
+    incident(w,'noise-request','声が気になる','会話に集中できず、声の方へ注意が向いた。',p,locals.filter(o=>o.activity==='chat').slice(0,3),['T189','T192'],16);
+    if (p.sociability < .4 && !p.seatId && p.intent !== 'exit') {p.avoidPoint={x:p.x,z:p.z};p.avoidUntil=w.time+12;p.nextDecision=w.time;}
+
+  }
+}
+
+// ===== SECTION: Causal reactions, measured scale and bounded score =====
+const TROUBLE_TYPES = new Set(['bag-touch','front-tight','blocked','complaint','avoid','noise-request','seat-taken']);
+export function incidentLevel(event: Incident): number {
+  const count = new Set(event.affectedIds ?? event.participants).size;
+  const radius = event.radius ?? 0;
+  const duration=Math.max(0,(event.observedAt??event.time)-event.time);
+  return count >= 24 && radius >= 8 && duration>=40 ? 5 : count >= 12 && radius >= 3 && duration>=20 ? 4 : count >= 5 ? 3 : count >= 2 ? 2 : 1;
+}
+function refreshScores(w:World):void {
+  for(const e of w.incidents){
+    if(!TROUBLE_TYPES.has(e.type))continue;
+    e.observedAt=Math.min(w.time,e.until);
+    const level=incidentLevel(e);
+    if(e.countedLevel!==level){if(e.countedLevel){const key=`level${e.countedLevel}` as 'level1';w.metrics[key]=Math.max(0,(w.metrics[key]??0)-1);}const key=`level${level}` as 'level1';w.metrics[key]=(w.metrics[key]??0)+1;e.countedLevel=level;}
+    const count=new Set(e.affectedIds??e.participants).size;
+    let depth=0,parent=e.parentId;const visited=new Set([e.id]);let attributed=Boolean(e.interventionId);
+    while(parent && depth<8 && !visited.has(parent)){visited.add(parent);const source=w.incidents.find(e=>e.id===parent);if(!source)break;attributed ||= Boolean(source.interventionId);parent=source.parentId;depth++;}
+    const value=Math.round([10,30,80,180,400][level-1]*(1+Math.min(count,40)*.04)*(1+Math.min(Math.max(0,Math.min(w.time,e.until)-e.time),120)*.005)*(1+depth*.1)/Math.sqrt(1+(e.repeatIndex??0)));
+    const delta=Math.max(0,value-(e.earned??0));e.earned=(e.earned??0)+delta;
+    w.metrics.chaosScore=(w.metrics.chaosScore??0)+delta;
+    if(attributed)w.metrics.interventionScore=(w.metrics.interventionScore??0)+delta;
+    w.metrics.maxChain=Math.max(w.metrics.maxChain??0,depth);w.metrics.maxAffected=Math.max(w.metrics.maxAffected??0,count);
+  }
+}
+export function journeyScore(w: World): {score:number; troubles:number; levels:number[]; maxAffected:number; chain:number; interventionScore:number; types:number} {
+ const levels=[1,2,3,4,5].map(n=>w.metrics[`level${n}` as 'level1']??0);
+ return {score:Math.round(w.metrics.chaosScore??0),troubles:w.metrics.troubleCount??0,levels,maxAffected:w.metrics.maxAffected??0,chain:w.metrics.maxChain??0,interventionScore:Math.round(w.metrics.interventionScore??0),types:w.incidentTypes.filter(t=>TROUBLE_TYPES.has(t)).length};
+}
+function evolveIncidents(w:World,grid:Grid):void {
+  for(const event of w.incidents){
+    if(event.status!=='active'||!TROUBLE_TYPES.has(event.type))continue;
+    const affected=event.affectedIds??(event.affectedIds=[...event.participants]);
+    // Propagation is caused by a visible vocal reaction; background contacts cannot broadcast.
+    if(['complaint','noise-request'].includes(event.type))for(const p of near(w,grid,event.point,2.6)){
+      if(affected.includes(p.id)||p.activity==='sleep'||p.patience>.8)continue;
+      affected.push(p.id);if(!w.affectedIds.includes(p.id))w.affectedIds.push(p.id);(event.exposures??={})[p.id]={x:p.x,z:p.z};event.radius=Math.max(event.radius??0,distance(p,event.point));react(w,p,p.patience>.5?'落ち着いて':'何があった？',5);
+      if(p.patience>.5){p.stress=Math.max(0,p.stress-2);continue;}
+      p.stress=clamp(p.stress+2,0,100);
+      if(p.activity==='chat'&&p.sociability>.55&&w.time-p.lastIncident>35){
+        incident(w,'complaint','声が重なる','注意への返事に周囲も反応し、会話が広がった。',p,[],['T189','T338'],18,event.id);
+      }
+    }
+    for(const child of w.incidents)if(child.parentId===event.id)for(const id of child.affectedIds??child.participants)if(!affected.includes(id))affected.push(id);
+    for(const child of w.incidents)if(child.parentId===event.id){event.until=Math.max(event.until,Math.min(2500,event.time+120,child.until));}
+    for(const child of w.incidents)if(child.parentId===event.id)for(const [id,point] of Object.entries(child.exposures??{})){if(!(event.exposures??={})[id])event.exposures[id]={...point};event.radius=Math.max(event.radius??0,distance(point,event.point));}
+    event.peakLevel=Math.max(event.peakLevel??1,incidentLevel(event));
+  }
+  refreshScores(w);
 }
 
 // ===== SECTION: Automatic route, fixed-step clock and intervention =====
@@ -458,11 +532,12 @@ function updateMetrics(w: World, _grid: Grid): void {
   w.metrics.affected = w.affectedIds.length;
 }
 function finish(w: World): void {
-  w.phase = 'finished'; w.fields = [];
+  w.phase = 'finished'; w.fields = []; w.accumulator=0;
   const types = w.incidentTypes.length;
-  const label = w.metrics.blockedSeconds > 250 || w.delay > 120 ? '足止めの続いた車内'
+  const result=journeyScore(w);
+  const label = result.levels[4] ? '前代未聞の車内' : result.levels[3] ? '大混乱' : w.metrics.blockedSeconds > 250 || w.delay > 120 ? '足止めの続いた車内'
     : w.metrics.incidents > 50 && types > 6 ? '落ち着かない車内' : 'それぞれの通勤';
-  w.outcome = { label, summary: `${w.metrics.incidents}件の出来事が${w.metrics.affected}人に関わりました。`,
+  w.outcome = { label, summary: `${result.score}点 · トラブル${result.troubles}件、${result.types}種類。最大${result.maxAffected}人へ広がりました。`,
     totalIncidents: w.metrics.incidents, distinctTypes: types, affected: w.metrics.affected,
     delay: w.delay, blockedSeconds: w.metrics.blockedSeconds };
 }
@@ -515,6 +590,7 @@ function stepWorld(w: World): void {
   const grid = buildGrid(w);
   w.fields = w.fields.filter(field => field.expiresAt > w.time);
   for (const event of w.incidents) if (event.until <= w.time) event.status = 'resolved';
+  if (w.step % 10 === 0) evolveIncidents(w, grid);
   for (const seat of w.seats) if (seat.reservedBy && seat.reservedUntil <= w.time) { seat.reservedBy = null; seat.reservedUntil = 0; }
   route(w, grid);
   if (w.phase === 'finished') return;
@@ -561,12 +637,14 @@ export function intervene(w: World, tool: Tool, point: Vec, targetId?: string): 
       incident(w, 'attention', '話題が広がる', '話しかけるきっかけに気づき、近くへ声や視線が向いた。', p, [], ['T185', 'T312']);
     }
   } else {
+    const repeated = w.fields.find(f => f.tool === tool && distance(f,location)<1.5);
+    if (repeated) return {applied:false,message:'同じ場所の反応が続いています。別の様子を観察しましょう。'};
     if (w.fields.length >= 8) w.fields.shift();
     w.fields.push({ id: `f${w.nextFieldId++}`, tool, ...location, radius: tool === 'guide' ? 3 : 2.4,
       strength: 1, startsAt: w.time, expiresAt: w.time + (tool === 'guide' ? 18 : 24) });
-    for (const p of locals) if (p.intent !== 'exit' && !p.seatId) {
+    for (const p of locals) if (p.intent !== 'exit' && !p.seatId && p.activity !== 'sleep') {
       p.goal = null; p.path = []; p.nextDecision = w.time + .3 + random(w) * .8;
-      if (tool === 'guide') plan(w, p, standGoal(w, p, buildGrid(w)), 'stand');
+      if (tool === 'guide') {plan(w, p, standGoal(w, p, buildGrid(w)), 'stand');p.causalFieldId=w.fields.at(-1)!.id;}
     }
   }
   return { applied: true, message: tool === 'guide' ? '周囲の移動先を目立たせました。' : tool === 'spark' ? '話題のきっかけを作りました。' : '局所的な風が生まれました。' };
@@ -641,11 +719,21 @@ function decodeWorld(raw: string, legacy = false, oldRoute = false): World | nul
     if (!unique(w.fields.map(field => field.id)) || !unique(w.incidents.map(event => event.id))) return null;
     for (const field of w.fields) if (!point(field) || !/^f\d+$/.test(field.id) || Number(field.id.slice(1)) >= w.nextFieldId || !['guide', 'draft'].includes(field.tool)
       || !finite(field.radius, 1, 4) || !finite(field.strength, .1, 2) || !finite(field.startsAt, 0, w.time) || !finite(field.expiresAt, w.time, w.time + 25)) return null;
-    for (const event of w.incidents) if (!event || !/^e\d+$/.test(event.id) || Number(event.id.slice(1)) >= w.nextIncidentId || !text(event.type, 40) || !text(event.title, 80)
+    if(w.highlights!==undefined&&(!Array.isArray(w.highlights)||w.highlights.length>6))return null;
+    for (const event of [...w.incidents,...w.highlights??[]]) if (!event || !/^e\d+$/.test(event.id) || Number(event.id.slice(1)) >= w.nextIncidentId || !text(event.type, 40) || !text(event.title, 80)
       || !text(event.detail, 240) || !finite(event.time, 0, w.time) || !finite(event.until, 0, 2500) || !point(event.point)
       || !Array.isArray(event.participants) || event.participants.length > 180 || !event.participants.every(id => /^p\d+$/.test(id))
       || !Array.isArray(event.sourceRefs) || event.sourceRefs.length > 8 || !event.sourceRefs.every(ref => /^T\d{3}$/.test(ref))
       || !['active', 'resolved'].includes(event.status) || !(event.parentId === null || /^e\d+$/.test(event.parentId))) return null;
+    for(const p of w.passengers)if(p.causalFieldId!==undefined&&!/^f\d+$/.test(p.causalFieldId))return null;
+    for (const event of [...w.incidents,...w.highlights??[]]) {
+      if(event.observedAt!==undefined&&!finite(event.observedAt,event.time,Math.min(w.time,event.until)))return null;
+      if(event.lineage!==undefined&&(!Array.isArray(event.lineage)||event.lineage.length>8||!event.lineage.every(e=>!!e&&/^e\d+$/.test(e.id)&&text(e.title,80)&&text(e.type,40)&&finite(e.time,0,event.time)&&Array.isArray(e.sourceRefs)&&e.sourceRefs.length<=8&&e.sourceRefs.every(ref=>/^T\d{3}$/.test(ref)))))return null;
+      if(event.exposures!==undefined&&(typeof event.exposures!=='object'||event.exposures===null||Array.isArray(event.exposures)||Object.keys(event.exposures).length>180||!Object.entries(event.exposures).every(([id,pos])=>/^p\d+$/.test(id)&&point(pos))))return null;
+      if(event.affectedIds !== undefined && (!Array.isArray(event.affectedIds)||event.affectedIds.length>180||!event.affectedIds.every(id=>/^p\d+$/.test(id))||new Set(event.affectedIds).size!==event.affectedIds.length))return null;
+      if(event.cause!==undefined&&!text(event.cause,120)||event.interventionId!==undefined&&!text(event.interventionId,100))return null;
+      for(const key of ['peakLevel','radius','earned','repeatIndex','countedLevel','observedAt'] as const)if(event[key]!==undefined&&!finite(event[key],0,key==='peakLevel'||key==='countedLevel'?5:10000000))return null;
+    }
     if (!w.metrics || !Object.values(w.metrics).every(value => finite(value, 0, 10_000_000))
       || !['stress', 'crowding', 'noise', 'flow', 'incidents', 'affected', 'blockedSeconds', 'boarded', 'alighted', 'missed'].every(key => key in w.metrics)
       || w.metrics.stress > 100 || w.metrics.noise > 100 || w.metrics.flow > 100 || w.metrics.incidents !== w.nextIncidentId) return null;
@@ -656,6 +744,12 @@ function decodeWorld(raw: string, legacy = false, oldRoute = false): World | nul
         || w.outcome.totalIncidents !== w.metrics.incidents || w.outcome.distinctTypes !== w.incidentTypes.length
         || w.outcome.affected !== w.metrics.affected || w.outcome.delay !== w.delay || w.outcome.blockedSeconds !== w.metrics.blockedSeconds) return null;
     } else if (w.outcome !== null || w.stationIndex === terminal && w.phase !== 'boarding' || w.time < times[w.stationIndex]) return null;
+    if(w.scoreHistoryStartsAt!==undefined&&!finite(w.scoreHistoryStartsAt,0,w.time))return null;
+    if(w.metrics.troubleCount===undefined&&w.incidents.some(e=>TROUBLE_TYPES.has(e.type))){
+      w.metrics.troubleCount=0;w.scoreHistoryStartsAt=w.incidents[0]?.time??w.time;
+      for(const e of w.incidents)if(TROUBLE_TYPES.has(e.type)){e.earned=0;e.countedLevel=undefined;e.repeatIndex=w.metrics[`repeat_${e.type}`]??0;w.metrics[`repeat_${e.type}`]=(e.repeatIndex??0)+1;w.metrics.troubleCount++;}
+      refreshScores(w);
+    }
     return w;
   } catch { return null; }
 }

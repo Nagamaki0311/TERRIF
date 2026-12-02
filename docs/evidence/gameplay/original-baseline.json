@@ -1,0 +1,77 @@
+{
+  "commit": "2cc188a",
+  "rows": [
+    {
+      "seed": "commute-1",
+      "incidents": 1642,
+      "types": [
+        "seat-taken",
+        "bag-touch",
+        "bag-front",
+        "sleep",
+        "offer",
+        "chat",
+        "end-seat",
+        "front-tight",
+        "apart",
+        "complaint",
+        "avoid",
+        "yield",
+        "notice"
+      ],
+      "blocked": 13842.100000032826,
+      "time": 2138.2,
+      "remaining": 0,
+      "missed": 6,
+      "roundtrip": false
+    },
+    {
+      "seed": "commute-2",
+      "incidents": 2000,
+      "types": [
+        "offer",
+        "bag-touch",
+        "end-seat",
+        "seat-taken",
+        "sleep",
+        "bag-front",
+        "chat",
+        "apart",
+        "front-tight",
+        "notice",
+        "yield",
+        "complaint",
+        "avoid"
+      ],
+      "blocked": 14847.500000036483,
+      "time": 2132,
+      "remaining": 0,
+      "missed": 5,
+      "roundtrip": true
+    },
+    {
+      "seed": "commute-3",
+      "incidents": 549,
+      "types": [
+        "offer",
+        "end-seat",
+        "seat-taken",
+        "bag-touch",
+        "sleep",
+        "complaint",
+        "avoid",
+        "front-tight",
+        "notice",
+        "yield",
+        "bag-front",
+        "chat",
+        "apart"
+      ],
+      "blocked": 8574.600000013663,
+      "time": 2125.4,
+      "remaining": 0,
+      "missed": 8,
+      "roundtrip": false
+    }
+  ]
+}

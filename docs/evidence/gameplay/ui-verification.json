@@ -1,0 +1,38 @@
+[
+  {
+    "name": "pc",
+    "staged": true,
+    "fixture": "85-passenger valid save with two explicit synthetic sustained Lv4/Lv5 complaints; not a naturally achieved result",
+    "reducedMotion": false,
+    "cutin": "検証用：車内の大きな混乱 · 39人に波及 ほか1件",
+    "condition": "カオス 1626点 · 85人 · 混雑 112% · ざわつき 5%",
+    "record": true,
+    "focused": "e3539",
+    "overflow": 0,
+    "errors": []
+  },
+  {
+    "name": "mobile",
+    "staged": true,
+    "fixture": "85-passenger valid save with two explicit synthetic sustained Lv4/Lv5 complaints; not a naturally achieved result",
+    "reducedMotion": false,
+    "cutin": "検証用：車内の大きな混乱 · 39人に波及 ほか1件",
+    "condition": "カオス 1658点 · 85人 · 混雑 112% · ざわつき 5%",
+    "record": true,
+    "focused": "e3541",
+    "overflow": 0,
+    "errors": []
+  },
+  {
+    "name": "mobile-reduced",
+    "staged": true,
+    "fixture": "85-passenger valid save with two explicit synthetic sustained Lv4/Lv5 complaints; not a naturally achieved result",
+    "reducedMotion": true,
+    "cutin": "検証用：車内の大きな混乱 · 39人に波及 ほか1件",
+    "condition": "カオス 1614点 · 85人 · 混雑 112% · ざわつき 0%",
+    "record": true,
+    "focused": "e3536",
+    "overflow": 0,
+    "errors": []
+  }
+]

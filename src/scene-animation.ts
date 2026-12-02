@@ -2,7 +2,7 @@ import type { Passenger, Seat } from './sim';
 
 export type Direction = 'north' | 'east' | 'south' | 'west';
 export type Motion = 'idle' | 'walk' | 'sit' | 'stand' | Passenger['activity'];
-export type RenderPose = { direction: Direction; motion: Motion; posture: 'standing' | 'seated'; seconds: number; phase: number; seated: number; transitioning: boolean };
+export type RenderPose = { direction: Direction; motion: Motion; posture: 'standing' | 'seated'; seconds: number; phase: number; seated: number; transitioning: boolean; heading?: number };
 type Actor = { pose: RenderPose; desiredSeat: boolean; fromSeat: number; transitionTime: number; transitionDuration: number };
 const mix = (a: number, b: number, t: number) => a + (b - a) * t;
 
@@ -37,6 +37,10 @@ export class SceneAnimation {
     actor.pose.motion = motion;
     actor.pose.posture = seated ? 'seated' : 'standing';
     if (seated || actor.pose.seated === 0) actor.pose.direction = this.direction(person);
+    const target = ({ south: 0, east: Math.PI / 2, north: Math.PI, west: -Math.PI / 2 })[actor.pose.direction];
+    const current = actor.pose.heading ?? target;
+    const difference = Math.atan2(Math.sin(target - current), Math.cos(target - current));
+    actor.pose.heading = reduced ? target : current + difference * (1 - Math.exp(-delta * 16));
     return actor.pose;
   }
   get(id: string): RenderPose | undefined { return this.actors.get(id)?.pose; }

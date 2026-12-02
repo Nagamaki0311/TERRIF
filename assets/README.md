@@ -1,4 +1,29 @@
-# Supplied artwork extraction
+# Artwork sources and unified characters
+
+## Active character renderer
+
+All twenty game identities now use `src/character-rig.ts`: a newly authored,
+deterministic common articulated body with four directions, twelve-sample
+animation cycles, seated/standing transitions, actions, reactions and independent
+luggage. Source sheets informed clothing palettes and hair silhouettes; **no
+source pixels are copied into the generated bodies**. Kind/style IDs and all
+simulation data retain their meaning. The source atlas remains active for the
+train and equipment, while its old passenger bodies are archived, not selected.
+`character-rig-coverage.json` records the generated identities, directions, body
+constants, actions and attachment conventions. Regenerate its evidence with:
+
+```sh
+npm test
+npm run build
+node scripts/verify-character-render.cjs
+```
+
+The browser check uses locally installed Playwright and Chromium; it makes no
+external asset requests. Native 64×80 RGBA surfaces use nearest-neighbor display,
+with a bounded shared sprite cache. The original sheets are design references,
+not pending requirements for these new motions.
+
+## Preserved supplied artwork extraction
 
 The four original sheets in `source/`, eight additional sheets in
 `source/supplement/`, and the v2 `source/supplement-v2/original.png` are
@@ -6,7 +31,7 @@ byte-for-byte copies of the supplied PNGs. All eight additional sheets were
 visually inspected. Their README and the explicitly adopted v2 CODEX_TASK are
 preserved beside the sources. Unregistered candidate sheets are not animations.
 
-Original RGB pixels are never painted over, recolored, smoothed, or redrawn.
+Within the preserved source atlas, original RGB pixels are never painted over, recolored, smoothed, or redrawn.
 Only alpha changes, through the explicit generated masks in `masks/`.
 
 ```sh
@@ -23,7 +48,7 @@ The public pack includes SHA-256 provenance and preserved originals for every
 registered source; its standalone `build-recipe.json` also rebuilds the pack.
 Unregistered original sheets remain in assets without additional public copies.
 
-## Registered coverage
+## Archived character / active equipment source coverage
 
 The combined atlas has **20 appearances, 222 clips, 467 frames**. Fifty-nine
 single-frame supplemental clips replace five older partial chair clips and add
@@ -86,7 +111,7 @@ supplemental frame to its clip, crop, source anchor, duration, direction, layer,
 and measured plane. `supplement-source-hashes.json` covers all nine preserved
 supplemental PNGs, including the sheets deliberately not registered.
 
-## Known source limits
+## Historical source limits (resolved for runtime bodies by the new rig)
 
 - The other nineteen existing appearances still lack verified complete matching
   walk, seated and action sets. The dense new sheets contain ghost exposures,
