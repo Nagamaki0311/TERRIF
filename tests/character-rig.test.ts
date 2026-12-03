@@ -74,8 +74,8 @@ test('all action arms use fixed upper/forearm lengths and floor bags have physic
   for(const kind of CHARACTER_KINDS) assert.ok(Math.abs(luggageGeometry(kind).floorBottom)<1e-12);
 });
 
-test('ten semantic reactions retain common bones and contacts while changing visible gestures',()=>{
-  const cues=['look','surprise','complain','reply','calm','decline','shrug','bag','wake','withdraw'] as const;
+test('semantic and special reactions retain common bones and contacts while changing visible gestures',()=>{
+  const cues=['look','surprise','complain','reply','calm','decline','shrug','bag','wake','withdraw','square-off','parry','retreat','stumble','pick-up'] as const;
   const signatures=new Set<string>();
   for(const cue of cues)for(const direction of CHARACTER_DIRECTIONS)for(const seated of [0,.5,1])for(const seconds of [0,.3,.8]){
     const rig=characterPose(pose({direction,seated,seconds,cue}));

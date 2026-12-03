@@ -1,6 +1,7 @@
-import { drawCharacter, beginCharacterFrame } from './character-rig';
-import { SceneAnimation, headTurnToward, atlasFrame, parseSceneAtlas, surfaceTransform, seatRuns, type SurfaceBasis, type AtlasClip, type SceneAtlas } from './scene-animation';
-import { AISLE_HALF_WIDTH, CAR_LENGTH, CAR_WIDTH, DOORS, TOOL_RADIUS, incidentLevel, type Passenger, type Seat, type Tool, type Vec, type World } from './sim';
+import { ITEMS } from './economy.ts';
+import { drawCharacter, beginCharacterFrame } from './character-rig.ts';
+import { SceneAnimation, headTurnToward, atlasFrame, parseSceneAtlas, surfaceTransform, seatRuns, type SurfaceBasis, type AtlasClip, type SceneAtlas } from './scene-animation.ts';
+import { AISLE_HALF_WIDTH, CAR_LENGTH, CAR_WIDTH, DOORS, TOOL_RADIUS, incidentLevel, type Incident, type Passenger, type Seat, type Tool, type Vec, type World } from './sim.ts';
 
 type ScreenPoint = { x: number; y: number };
 type SceneOptions = {
@@ -8,8 +9,14 @@ type SceneOptions = {
   onPoint: (point: Vec, id?: string) => void;
   onViewChange?: () => void;
 };
+type PlacementPreview = { radius: number; valid: (point: Vec) => boolean; kind?: string };
+type ActiveCamera = {
+  incidentId: string; elapsed: number; duration: number; priority: number;
+  previous: { centre: Vec; zoom: number; mode: 'overview' | 'close' | 'custom' };
+};
 type Hit = { point: Vec; passengerId?: string };
 type DrawItem = { depth: number; draw: () => void };
+type VisualObject = Vec & { kind: NonNullable<World['items']>[number]['kind']; angle: number; alpha: number; fade: number };
 type VisualPosition = Vec & { targetX: number; targetZ: number; moved: boolean; lastMovedAt: number };
 
 const UNIT_X = 30;
@@ -27,6 +34,7 @@ const clamp = (value: number, low: number, high: number) => Math.max(low, Math.m
 
 /** A low-resolution, depth-sorted view of the continuous simulation coordinates. */
 export class TrainScene {
+  private readonly canvas: HTMLCanvasElement;
   private readonly ctx: CanvasRenderingContext2D;
   private readonly options: SceneOptions;
   private readonly resizeObserver: ResizeObserver;
@@ -50,6 +58,7 @@ export class TrainScene {
   private targetCentre: Vec = { x: 0, z: 0 };
   private previousFrame = 0;
   private animationTime = 0;
+  private sceneryScroll = 0;
   private pointer: { id: number; x: number; y: number; lastX: number; lastY: number; dragged: boolean } | null = null;
   private hover: Vec | null = null;
   private pinchDistance: number | null = null;
@@ -57,9 +66,17 @@ export class TrainScene {
   private initialized = false;
   private viewMode: 'overview' | 'close' | 'custom' = 'close';
   private pinchCentre: ScreenPoint | null = null;
+  private objects = new Map<string, VisualObject>();
+  private preview: PlacementPreview | null = null;
+  private cinemaEnabled = true;
+  private cinema: ActiveCamera | null = null;
+  private knownSpecials = new Set<string>();
+  private cameraPauseUntil = 0;
+  private pendingCinema: { id: string; until: number } | null = null;
   private readonly reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
-  constructor(private readonly canvas: HTMLCanvasElement, options: SceneOptions) {
+  constructor(canvas: HTMLCanvasElement, options: SceneOptions) {
+    this.canvas = canvas;
     const context = canvas.getContext('2d', { alpha: false });
     if (!context) throw new Error('車内表示用のCanvasを初期化できませんでした。');
     this.ctx = context;
@@ -101,7 +118,17 @@ export class TrainScene {
   }
 
   render(world: World, selectedId: string | null = null, tool: Tool | null = null, playbackRate = 1): void {
-    if (this.world && this.world !== world) { this.positions.clear(); this.animations.clear(); }
+    if (this.world !== world) {
+      this.positions.clear();
+      this.sceneryScroll = world.time * .65;
+      this.animations.clear();
+      this.objects.clear();
+      this.finishCinematic(true);
+      // Resume an unfinished special once, but do not replay resolved scenes.
+      this.knownSpecials = new Set(world.incidents.filter(event => event.status !== 'active' || event.special?.stage === 'settling').map(event => event.id));
+      this.cameraPauseUntil = 0;
+      this.pendingCinema = null;
+    }
     this.world = world;
     this.selectedId = selectedId;
     this.tool = tool;
@@ -109,12 +136,19 @@ export class TrainScene {
     const elapsed = this.previousFrame ? Math.min((now - this.previousFrame) / 1000, 0.1) : 0;
     this.previousFrame = now;
     const visualElapsed = elapsed * clamp(Number.isFinite(playbackRate) ? playbackRate : 1, 1, 4);
-    if (!world.paused && world.phase !== 'finished') this.animationTime += visualElapsed;
+    if (!world.paused && world.phase !== 'finished') {
+      this.animationTime += visualElapsed;
+      if (world.phase === 'running' && !world.items?.some(item => item.kind === 'hold' && item.expiresAt > world.time)) {
+        this.sceneryScroll += visualElapsed * .65;
+      }
+    }
+    this.updateCinematic(world, elapsed);
     const easing = this.reducedMotion ? 1 : 1 - Math.exp(-elapsed * 14);
     this.zoom += (this.targetZoom - this.zoom) * easing;
     this.centre.x += (this.targetCentre.x - this.centre.x) * easing;
     this.centre.z += (this.targetCentre.z - this.centre.z) * easing;
     this.updatePositions(world, elapsed, visualElapsed);
+    this.updateObjects(world, elapsed);
     const candidates = world.passengers
       .filter(person => person.reactionUntil > world.time && person.reaction && person.id !== selectedId)
       .map(person => {
@@ -173,9 +207,97 @@ export class TrainScene {
     return Math.max(.15, Math.min((bounds.width - 24) / 880, (bounds.height - 76) / 470));
   }
 
+  setPlacementPreview(preview: PlacementPreview | null): void {
+    if (preview && !this.preview) this.finishCinematic(false);
+    this.preview = preview;
+  }
+  setCinematicEnabled(enabled: boolean): void {
+    this.cinemaEnabled = enabled;
+    if (!enabled) this.skipCinematic();
+  }
+  getCinematicActive(): boolean { return this.cinema !== null; }
+  cinematicSpeed(speed: number): number { return this.cinema && this.cinema.priority >= 6 ? Math.min(speed, 1.25) : speed; }
+  skipCinematic(): void { this.pendingCinema = null; this.finishCinematic(true); }
+  private finishCinematic(restore: boolean): void {
+    const camera = this.cinema;
+    if (!camera) return;
+    this.cinema = null;
+    this.cameraPauseUntil = (this.world?.time ?? 0) + 5;
+    if (!restore) {
+      this.pendingCinema = null;
+      this.targetCentre = { ...this.centre };
+      this.targetZoom = this.zoom;
+      this.viewMode = 'custom';
+      return;
+    }
+    this.viewMode = camera.previous.mode;
+    this.targetZoom = this.viewMode === 'overview' ? this.overviewZoom() : camera.previous.zoom;
+    this.targetCentre = { ...camera.previous.centre };
+  }
+
+  // ===== SECTION: Bounded special-event camera =====
+  private updateCinematic(world: World, elapsed: number): void {
+    if (world.paused || world.phase === 'finished') {
+      if (world.phase === 'finished') this.finishCinematic(true);
+      return;
+    }
+    const eligible = world.incidents.filter(event => event.special && event.special.stage !== 'omen'
+      && event.status === 'active' && !this.knownSpecials.has(event.id));
+    const priority = (event: Incident) => {
+      const kind = event.special?.kind;
+      return kind === 'brawl' ? 8 : incidentLevel(event) >= 5 ? 7 : kind === 'duel' ? 6 : incidentLevel(event);
+    };
+    const pending = this.pendingCinema;
+    this.pendingCinema = null;
+    const queued = pending && pending.until > world.time
+      ? world.incidents.find(event => event.id === pending.id && event.status === 'active') : undefined;
+    if (queued) eligible.push(queued);
+    const candidate = eligible.sort((a, b) => priority(b) - priority(a) || b.time - a.time)[0];
+    // Requests expire on presentation; each event is considered once.
+    for (const event of eligible) this.knownSpecials.add(event.id);
+    if (this.knownSpecials.size > 512) this.knownSpecials = new Set([...this.knownSpecials].slice(-320));
+    if (candidate && priority(candidate) >= 3 && this.cinemaEnabled && !this.reducedMotion
+      && !this.preview && !this.pointer && (this.cinema ? priority(candidate) > this.cinema.priority : world.time >= this.cameraPauseUntil)) {
+      const kind = candidate.special?.kind;
+      this.cinema = {
+        incidentId: candidate.id, elapsed: 0, duration: kind === 'brawl' ? 6 : kind === 'duel' ? 4.5 : 3.4,
+        priority: priority(candidate),
+        previous: this.cinema?.previous ?? { centre: {...this.targetCentre}, zoom: this.targetZoom, mode: this.viewMode },
+      };
+      this.viewMode = 'custom';
+    } else if (candidate && (this.cinema || pending?.id === candidate.id) && this.cinemaEnabled && !this.reducedMotion && !this.preview
+      && priority(candidate) >= 6) {
+      // Allow just one high-priority request to wait briefly for the current scene.
+      this.pendingCinema = { id: candidate.id, until: pending?.id === candidate.id ? pending.until : world.time + 12 };
+    }
+    const camera = this.cinema;
+    if (!camera) return;
+    camera.elapsed += elapsed;
+    const event = world.incidents.find(value => value.id === camera.incidentId);
+    if (!event || (event.status === 'resolved' && camera.elapsed >= 2.3) || camera.elapsed >= camera.duration) {
+      this.finishCinematic(true);
+      return;
+    }
+    if (camera.elapsed < .35) return;
+    const special = event.special;
+    const identities = new Set(special?.contestants?.length ? special.contestants : event.participants.slice(0, 12));
+    const points: Vec[] = world.passengers.filter(person => identities.has(person.id)).map(person => this.positions.get(person.id) ?? person);
+    if (!points.length) points.push(event.point);
+    const xMin = Math.min(...points.map(point => point.x + point.z));
+    const xMax = Math.max(...points.map(point => point.x + point.z));
+    const yMin = Math.min(...points.map(point => point.x - point.z));
+    const yMax = Math.max(...points.map(point => point.x - point.z));
+    const a = (xMin + xMax) / 2, b = (yMin + yMax) / 2;
+    this.targetCentre = { x: clamp((a + b) / 2, -12, 12), z: clamp((a - b) / 2, -HALF_WIDTH, HALF_WIDTH) };
+    this.targetZoom = clamp(Math.min(Math.max(camera.previous.zoom * 1.55, 1.05),
+      this.width / this.baseScale / ((xMax - xMin) * UNIT_X + 138),
+      this.height / this.baseScale / ((yMax - yMin) * UNIT_Y + 112)), .15, 3);
+  }
+
   /** Factor based zoom around a screen anchor (the viewport centre by default). */
   zoomBy(factor: number, anchor: ScreenPoint = { x: this.width / 2, y: this.height / 2 }): void {
     if (!Number.isFinite(factor) || factor <= 0) return;
+    this.finishCinematic(false);
     const before = this.unproject(anchor);
     this.zoom = this.targetZoom = clamp(this.targetZoom * factor, .15, 4);
     const after = this.unproject(anchor);
@@ -186,11 +308,13 @@ export class TrainScene {
     this.options.onViewChange?.();
   }
 
-  focus(point: Vec): void {
+  focus(point: Vec, manual = true): void {
+    if (manual) this.finishCinematic(false);
     this.targetCentre = { x: clamp(point.x, -12, 12), z: clamp(point.z, -HALF_WIDTH, HALF_WIDTH) };
   }
 
   resetView(overview = false): void {
+    this.finishCinematic(false);
     this.viewMode = overview ? 'overview' : 'close';
     // Close observation retains the chosen area; only the explicit overview recentres.
     if (overview) this.targetCentre = { x: 0, z: 0 };
@@ -223,7 +347,7 @@ export class TrainScene {
 
   destroy(): void {
     this.atlasGeneration++; this.atlas = null; this.atlasImage = null;
-    this.animations.clear(); this.positions.clear(); this.missingClips.clear();
+    this.animations.clear(); this.positions.clear(); this.objects.clear(); this.missingClips.clear();
     this.resizeObserver.disconnect();
     this.canvas.removeEventListener('pointerdown', this.pointerDown);
     this.canvas.removeEventListener('pointermove', this.pointerMove);
@@ -346,6 +470,12 @@ export class TrainScene {
           items.push({ depth: seat.x + side * .4 - seat.z + SEAT_HALF_DEPTH, draw: () => this.drawSeatEnd(seat, side) });
       }
     }
+    for (const object of this.objects.values()) {
+      const opacity = object.alpha * object.fade;
+      if (opacity === 0) continue;
+      items.push({ depth: object.x - object.z + (object.kind === 'puddle' ? -.04 : 0),
+        draw: () => this.drawObject(object.kind, object, opacity, object.angle) });
+    }
     for (const person of world.passengers) {
       const position = this.positions.get(person.id) ?? person;
       items.push({ depth: position.x - position.z, draw: () => this.drawPerson(person, position, world) });
@@ -360,6 +490,74 @@ export class TrainScene {
     this.drawDoorEdges(world);
     this.drawSelection(world);
     this.drawTroubleImpact(world);
+    ctx.restore();
+  }
+
+  private updateObjects(world: World, elapsed: number): void {
+    const live = new Set<string>();
+    const easing = this.reducedMotion || world.paused ? 1 : 1 - Math.exp(-elapsed * 14);
+    for (const item of world.items ?? []) {
+      if (ITEMS[item.kind].category !== 'placed' && item.kind !== 'air') continue;
+      live.add(item.id);
+      const visual = this.objects.get(item.id) ?? { x: item.x, z: item.z, kind: item.kind, angle: 0, alpha: 1, fade: 1 };
+      const dx = (item.x - visual.x) * easing, dz = (item.z - visual.z) * easing;
+      visual.x += dx;
+      visual.z += dz;
+      if (!this.reducedMotion) visual.angle = (visual.angle + dx * 22 + dz * 22) % (Math.PI * 2);
+      visual.alpha = clamp((item.expiresAt - world.time) * 2, 0, 1);
+      visual.fade = 1;
+      this.objects.set(item.id, visual);
+    }
+    for (const [id, visual] of this.objects) {
+      if (live.has(id)) continue;
+      visual.fade -= this.reducedMotion ? 1 : elapsed * 4;
+      if (visual.fade <= 0) this.objects.delete(id);
+    }
+  }
+
+  // ===== SECTION: Floor-projected prop rendering =====
+  private drawObject(kind: string, point: Vec, alpha: number, rotation = 0): void {
+    const ctx = this.ctx;
+    ctx.save();
+    ctx.globalAlpha = alpha;
+    const x = point.x, z = point.z;
+    const at = (dx: number, dz: number, h = .04) => this.project(x + dx, z + dz, h);
+    if (kind === 'puddle') {
+      const border = [[-.43, -.11], [-.28, -.24], [.03, -.2], [.27, -.14], [.44, -.01], [.35, .15], [.14, .23], [-.12, .16], [-.31, .19]];
+      this.polygon(border.map(([dx, dz]) => at(dx, dz)), '#5c8490', '#425f6e');
+      this.line([at(-.26, -.12), at(-.12, -.16), at(.07, -.12)], '#bfe8e3', 1);
+      this.line([at(.04,.12), at(.22,.1), at(.3,.025)], '#90bfc7', 1);
+    } else if (kind === 'luggage') {
+      this.block(x-.23,z-.16,x+.2,z+.15,.03,.31,['#9a7663','#65515a','#4a414c']);
+      this.block(x-.13,z-.08,x+.1,z+.17,.27,.48,['#c3a87b','#897151','#695543']);
+      this.line([at(-.025,.08,.48),at(-.025,.08,.56),at(.075,.08,.56),at(.075,.08,.48)],'#302e33',1.3);
+    } else if (kind === 'can' || kind === 'bottle') {
+      const direction = {x: Math.cos(rotation), z: Math.sin(rotation)};
+      const p = (along: number, side: number, h: number) => at(
+        direction.x * along - direction.z * side, direction.z * along + direction.x * side, h);
+      const length = kind === 'can' ? .17 : .24;
+      const body = kind === 'can' ? '#ca7c66' : '#7da9b5';
+      this.polygon([p(-length,-.07,.04),p(length,-.07,.04),p(length,.07,.04),p(-length,.07,.04)],'#7d8073');
+      this.polygon([p(-length,-.065,.08),p(length,-.065,.08),p(length,.065,.13),p(-length,.065,.13)],body, '#536575');
+      this.line([p(-length+.03,.06,.13),p(length-.035,.06,.13)],'#e3d9bf',1.25);
+      this.line([p(length,-.065,.08),p(length,.065,.13)],kind==='can'?'#cec9c1':'#5b7885',2);
+      if (kind === 'bottle') {
+        this.line([p(-.06,-.065,.08),p(-.06,.065,.13)], '#bce0a6', 2.2);
+        this.line([p(length,0,.115),p(length+.055,0,.115)], '#e7e0cc', 1.5);
+      }
+    } else if (kind === 'air') {
+      const phase = this.reducedMotion ? 0 : Math.sin(this.animationTime * 1.6) * .06;
+      const edge = clamp(z + .4, -HALF_WIDTH, HALF_WIDTH) - z;
+      ctx.globalAlpha *= .6;
+      for (const dx of [-.55, 0, .55]) {
+        this.line([at(dx-.21,0,.08),at(dx+.12,edge*.4,.08),at(dx+.2+phase,edge,.08)],'#80b0b7',1.1);
+      }
+    } else {
+      const color = kind === 'marker' ? '#d7b76d' : '#bd999b';
+      this.polygon([at(-.18,0),at(0,-.14),at(.18,0),at(0,.14)],'#61777c',color);
+      if (kind === 'marker') this.line([at(-.08,0,.055),at(.09,0,.055),at(.02,-.05,.055)], color, 1.15);
+      else this.line([at(0,-.055,.06),at(0,.055,.06)], color, 1.15);
+    }
     ctx.restore();
   }
 
@@ -406,7 +604,7 @@ export class TrainScene {
         ], color);
       };
       wallRect(x0, x1, 1.18, 1.46, '#728f95');
-      const scroll = world.phase === 'running' ? world.time * 0.65 : world.stationIndex * 6.3;
+      const scroll = this.sceneryScroll;
       for (let i = 0; i < 18; i++) {
         const buildingX = x0 + ((i * 0.8 - scroll) % 14.4 + 14.4) % 14.4 - 0.75;
         const buildingTop = 1.55 + (i * 17 % 11) * 0.065;
@@ -627,7 +825,7 @@ export class TrainScene {
     ctx.closePath(); ctx.clip();
     // Scroll only scenery within the glass aperture; every bay keeps its physical width.
     const repeatWidth = 4;
-    const scroll = world.phase === 'running' ? this.animationTime * .65 : 0;
+    const scroll = this.sceneryScroll;
     const offset = ((scroll + centre) % repeatWidth + repeatWidth) % repeatWidth;
     for (let left = x0 - offset - repeatWidth; left < x1; left += repeatWidth) {
       this.drawAtlasSurface(scenery, this.surface([this.project(left, z, 2.58), this.project(left + repeatWidth, z, 2.58), this.project(left, z, 1.18)]));
@@ -726,7 +924,7 @@ export class TrainScene {
       const radius = Math.min(3, Math.max(.5, event.radius ?? .5)) * pulse;
       const ctx = this.ctx; ctx.save();
       const kind = event.special?.kind ?? '';
-      const color = /bag/.test(kind) ? '#bdc98a' : /chat|debate|silence/.test(kind) ? '#d89ab8' : /climate|migration/.test(kind) ? '#86c8c4' : /seat|offer/.test(kind) ? '#e7c777' : /heads|friends/.test(kind) ? '#9cbde5' : level >= 5 ? '#d8b9ed' : level >= 4 ? '#e6a279' : '#d5be83';
+      const color = /brawl/.test(kind) ? '#f5a28e' : /duel/.test(kind) ? '#ffd485' : /bag/.test(kind) ? '#bdc98a' : /chat|debate|silence/.test(kind) ? '#d89ab8' : /climate|migration/.test(kind) ? '#86c8c4' : /seat|offer/.test(kind) ? '#e7c777' : /heads|friends/.test(kind) ? '#9cbde5' : level >= 5 ? '#d8b9ed' : level >= 4 ? '#e6a279' : '#d5be83';
       ctx.strokeStyle = color;
       const settling = event.special?.stage === 'settling';
       if (event.special?.stage === 'omen') ctx.setLineDash([2, 3]);
@@ -747,7 +945,12 @@ export class TrainScene {
         }
       } else {
         ringAt(event.point, radius, 1);
-        if (event.special?.stage === 'peak' && /chat|debate/.test(kind)) ringAt(event.point, radius * .7, .75);
+        if (event.special?.stage === 'peak' && /chat|debate|duel|brawl/.test(kind)) ringAt(event.point, radius * .7, .75);
+        if (/duel|brawl/.test(kind) && event.special?.stage !== 'omen') {
+          const y = center.y - 26;
+          this.line([{x:center.x-7,y:y-3},{x:center.x-3,y},{x:center.x-7,y:y+3}],color,1.2);
+          this.line([{x:center.x+7,y:y-3},{x:center.x+3,y},{x:center.x+7,y:y+3}],color,1.2);
+        }
       }
       ctx.setLineDash([]);
       const visibleParticipants = event.special?.stage === 'omen' ? event.participants : event.affectedIds ?? event.participants;
@@ -792,10 +995,11 @@ export class TrainScene {
       this.line([{ x: p.x + halfWidth - 5, y: p.y - height }, { x: p.x + halfWidth, y: p.y - height }, { x: p.x + halfWidth, y: p.y - height + 5 }], '#e8df9b');
     }
     const preview = this.hover ?? (selected && (this.positions.get(selected.id) ?? selected));
-    if (preview && this.tool) {
+    if (preview && (this.preview || this.tool)) {
       const p = this.project(preview.x, preview.z, 0.07);
-      const color = this.tool === 'draft' ? '#9bbfb5' : this.tool === 'guide' ? '#decc95' : this.tool === 'attention' ? '#9ed0ed' : '#d79a7d';
-      const radius = TOOL_RADIUS[this.tool];
+      const color = this.preview ? (this.preview.valid(preview) ? '#a3e2bb' : '#ef9f89') : this.tool === 'draft' ? '#9bbfb5' : this.tool === 'guide' ? '#decc95' : this.tool === 'attention' ? '#9ed0ed' : '#d79a7d';
+      const radius = this.preview?.radius ?? (this.tool ? TOOL_RADIUS[this.tool] : 0);
+      if (this.preview?.kind) this.drawObject(this.preview.kind, preview, .55);
       const ring = Array.from({length:33}, (_,i) => this.project(preview.x + Math.cos(i/32*Math.PI*2)*radius, clamp(preview.z + Math.sin(i/32*Math.PI*2)*radius, -HALF_WIDTH, HALF_WIDTH), .05));
       this.ctx.save(); this.ctx.globalAlpha = .6; this.ctx.setLineDash([3,3]); this.line(ring,color,1); this.ctx.restore();
       this.line([{ x: p.x - 11, y: p.y }, { x: p.x, y: p.y - 5 }, { x: p.x + 11, y: p.y }, { x: p.x, y: p.y + 5 }, { x: p.x - 11, y: p.y }], color);
@@ -852,6 +1056,7 @@ export class TrainScene {
     if (this.pointer?.id === event.pointerId) {
       if (Math.hypot(event.clientX - this.pointer.x, event.clientY - this.pointer.y) > 6) this.pointer.dragged = true;
       if (this.pointer.dragged) {
+        this.finishCinematic(false);
         const dx = (local.x - this.pointer.lastX) / this.scale / UNIT_X;
         const dy = (local.y - this.pointer.lastY) / this.scale / UNIT_Y;
         this.targetCentre.x = clamp(this.targetCentre.x - (dx + dy) / 2, -16, 16);
@@ -865,7 +1070,7 @@ export class TrainScene {
     }
     const hit = this.hitTest(event.clientX, event.clientY);
     this.hover = hit?.point ?? null;
-    this.canvas.style.cursor = this.pointer?.dragged ? 'grabbing' : hit?.passengerId ? 'pointer' : this.tool ? 'crosshair' : 'grab';
+    this.canvas.style.cursor = this.pointer?.dragged ? 'grabbing' : hit?.passengerId ? 'pointer' : (this.tool || this.preview) ? 'crosshair' : 'grab';
   };
 
   private pointerUp = (event: PointerEvent): void => {
@@ -879,9 +1084,10 @@ export class TrainScene {
     const dragged = this.pointer.dragged;
     this.pointer = null;
     if (dragged) return;
+    this.finishCinematic(false);
     const hit = this.hitTest(event.clientX, event.clientY);
     if (!hit) { this.options.onSelect(null); return; }
-    if (this.tool) this.options.onPoint(hit.point, hit.passengerId);
+    if (this.tool || this.preview) this.options.onPoint(hit.point, hit.passengerId);
     else this.options.onSelect(hit.passengerId ?? null);
   };
 

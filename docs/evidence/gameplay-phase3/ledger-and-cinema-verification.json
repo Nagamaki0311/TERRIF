@@ -1,0 +1,48 @@
+{
+  "mainSha256": "7eed1bdcfc367666faa670991311fa71e13a3c0246bdc3b0e754053685226583",
+  "results": [],
+  "ledger": {
+    "legacyMigrated": true,
+    "oldScoreNoReward": true,
+    "preservedLegacy": true,
+    "rejectedMismatchedLedger": true,
+    "purchaseCP": 160,
+    "cause": "i0-topic",
+    "actualChat": true,
+    "durableCauseRecord": true,
+    "refusedPlacementRetainedStock": true,
+    "exactLedgerAcrossTwoReloads": true
+  },
+  "natural": [
+    {
+      "seed": "phase3-evening-83",
+      "time": 1326,
+      "kind": "duel",
+      "stage": "peak",
+      "actors": 2,
+      "viewport": "pc",
+      "cinematic": true,
+      "skip": true
+    },
+    {
+      "seed": "commute-2",
+      "time": 1956,
+      "kind": "brawl",
+      "stage": "peak",
+      "actors": 3,
+      "viewport": "mobile",
+      "cinematic": true,
+      "skip": true
+    },
+    {
+      "seed": "commute-2",
+      "time": 1956,
+      "kind": "brawl",
+      "stage": "peak",
+      "actors": 3,
+      "viewport": "mobile-reduced",
+      "cinematic": false,
+      "skip": false
+    }
+  ]
+}

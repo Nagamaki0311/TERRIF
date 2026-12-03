@@ -1,0 +1,50 @@
+{
+  "mainSha256": "fd91c165ad6d3c43ebe90c524fe6602416e4825a134ad57ee4c086810c1cb7c0",
+  "results": [
+    {
+      "name": "pc",
+      "width": 1440,
+      "height": 900,
+      "reduced": false,
+      "training": true,
+      "validPlacement": true,
+      "cancelPreservesStock": true,
+      "recovery": true,
+      "pairedSave": true,
+      "resume": true,
+      "cameraSetting": true,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "name": "mobile",
+      "width": 390,
+      "height": 844,
+      "reduced": false,
+      "training": true,
+      "validPlacement": true,
+      "cancelPreservesStock": true,
+      "recovery": true,
+      "pairedSave": true,
+      "resume": true,
+      "cameraSetting": true,
+      "overflow": 0,
+      "errors": []
+    },
+    {
+      "name": "mobile-reduced",
+      "width": 390,
+      "height": 844,
+      "reduced": true,
+      "training": true,
+      "validPlacement": true,
+      "cancelPreservesStock": true,
+      "recovery": true,
+      "pairedSave": true,
+      "resume": true,
+      "cameraSetting": true,
+      "overflow": 0,
+      "errors": []
+    }
+  ]
+}

@@ -18,7 +18,7 @@ const AUDIO_FILES = {
 } as const;
 
 type SoundName = keyof typeof AUDIO_FILES;
-export type AudioOperation = 'select' | 'move' | 'confirm' | 'cancel' | 'navigate' | 'invalid' | 'depart';
+export type AudioOperation = 'select' | 'move' | 'confirm' | 'cancel' | 'navigate' | 'invalid' | 'depart' | 'earn' | 'purchase' | 'train' | 'unlock' | 'item' | 'roll' | 'shake' | 'hold' | 'resume-train' | 'settle-event';
 const OPERATION_CUES: Record<AudioOperation, readonly [SoundName, number, number]> = {
   select: ['select', 0.3, 1],
   move: ['slide', 0.34, 0.9],
@@ -27,6 +27,16 @@ const OPERATION_CUES: Record<AudioOperation, readonly [SoundName, number, number
   navigate: ['slide', 0.24, 1.08],
   invalid: ['invalid', 0.32, 1],
   depart: ['depart', 0.4, 1],
+  earn: ['rise', .24, 1.17],
+  purchase: ['confirm', .34, .87],
+  train: ['rise', .38, .98],
+  unlock: ['rare', .34, 1.1],
+  item: ['placement', .36, 1.12],
+  roll: ['slide', .23, .78],
+  shake: ['deep', .30, .81],
+  hold: ['depart', .31, .71],
+  'resume-train': ['depart', .31, 1.12],
+  'settle-event': ['confirm', .28, .78],
 };
 const AUDIO_FILE_COUNT = Object.keys(AUDIO_FILES).length;
 interface AudioSettings {
@@ -163,7 +173,7 @@ export class GameAudio {
     if (!this.enabled || this.settings.muted || now - this.lastIncidentSound < 900) return;
     this.lastIncidentSound = now;
     const family = special ?? type;
-    const name: SoundName = /bag|luggage/.test(family) ? 'placement'
+    const name: SoundName = family === 'duel' ? 'deep' : family === 'brawl' ? 'burst' : /bag|luggage/.test(family) ? 'placement'
       : /seat|yield/.test(family) ? 'rise'
       : /debate|chat|noise|silence/.test(family) ? 'deep'
       : /look|attention|turn/.test(family) ? 'reaction' : 'cutin';

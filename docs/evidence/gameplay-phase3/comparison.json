@@ -1,0 +1,3772 @@
+{
+  "sourceHashes": {
+    "src/sim.ts": "3ab9312415865645bb8937b00e8c3a1eba51a23fc993c76e1178e3e7b873e6e2",
+    "src/economy.ts": "2e76688f13f45d9c4a86576f235de159fe9c957e11d073fd11017b8612d52a0c",
+    "scripts/measure-phase3.ts": "17b2cc521a632cbdde19123d295d06b6d4e82f067e9713ce8ff713da2e55fc84"
+  },
+  "baseline": "docs/evidence/gameplay/phase2-comparison.json",
+  "selectedSeeds": [
+    "commute-1",
+    "commute-2",
+    "commute-3",
+    "phase3-evening-83"
+  ],
+  "selectedPolicies": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E",
+    "F"
+  ],
+  "intervalSeconds": 45,
+  "purchaseBudget": 400,
+  "strategies": {
+    "A": "無操作",
+    "B": "育成中心",
+    "C": "アイテム中心",
+    "D": "育成とアイテムを交互に選択",
+    "E": "同じ床面へ空き缶を反復",
+    "F": "混み具合と乗客の行動に合わせて育成・アイテムを選択"
+  },
+  "rows": [
+    {
+      "seed": "commute-1",
+      "policy": "A",
+      "score": 4792,
+      "troubles": 488,
+      "levels": [
+        24,
+        207,
+        248,
+        7,
+        2
+      ],
+      "maxAffected": 31,
+      "chain": 4,
+      "interventionScore": 0,
+      "types": 12,
+      "specials": 15,
+      "specialTypes": 6,
+      "specialScore": 4451,
+      "normalScore": 341,
+      "opportunities": 48,
+      "actions": 0,
+      "maxCrowd": 80,
+      "peakChecks": 5504,
+      "earnedCP": 599,
+      "spentCP": 0,
+      "trainingCP": 0,
+      "itemCP": 0,
+      "closingCP": 999,
+      "used": {},
+      "trained": 0,
+      "roiScorePerCP": null,
+      "duelCount": 3,
+      "brawlCount": 0,
+      "naturalEvents": 488,
+      "attributedEvents": 0,
+      "observedEvents": 488,
+      "firstEvent": 4,
+      "firstCanFromEarningsAt": 343,
+      "belowCanPriceAt": null,
+      "nextCanAfterDepletionAt": null,
+      "waitAfterDepletion": null,
+      "longestEventGap": 69,
+      "longestSpecialGap": 426,
+      "eventInterval": 4.392622950819672,
+      "time": 2143.6,
+      "remaining": 0,
+      "missed": 6,
+      "restart": true,
+      "settlementReplay": false,
+      "specialsObserved": [
+        {
+          "id": "e23",
+          "kind": "chat-circle",
+          "time": 120,
+          "peak": 2,
+          "parent": "e22",
+          "special": true
+        },
+        {
+          "id": "e35",
+          "kind": "heads-turn",
+          "time": 336,
+          "peak": 4,
+          "parent": "e32",
+          "special": true
+        },
+        {
+          "id": "e76",
+          "kind": "debate",
+          "time": 762,
+          "peak": 2,
+          "parent": "e74",
+          "special": true
+        },
+        {
+          "id": "e168",
+          "kind": "migration",
+          "time": 972,
+          "peak": 4,
+          "parent": "e165",
+          "special": true
+        },
+        {
+          "id": "e174",
+          "kind": "heads-turn",
+          "time": 981,
+          "peak": 4,
+          "parent": "e168",
+          "special": true
+        },
+        {
+          "id": "e177",
+          "kind": "chaos",
+          "time": 984,
+          "peak": 5,
+          "parent": "e174",
+          "special": true
+        },
+        {
+          "id": "e220",
+          "kind": "duel",
+          "time": 1134,
+          "peak": 3,
+          "parent": "e218",
+          "contestants": 2,
+          "result": "mediated",
+          "special": true
+        },
+        {
+          "id": "e323",
+          "kind": "migration",
+          "time": 1344,
+          "peak": 2,
+          "parent": "e321",
+          "special": true
+        },
+        {
+          "id": "e324",
+          "kind": "heads-turn",
+          "time": 1350,
+          "peak": 4,
+          "parent": "e323",
+          "special": true
+        },
+        {
+          "id": "e328",
+          "kind": "chaos",
+          "time": 1353,
+          "peak": 5,
+          "parent": "e324",
+          "special": true
+        },
+        {
+          "id": "e344",
+          "kind": "duel",
+          "time": 1365,
+          "peak": 3,
+          "parent": "e341",
+          "contestants": 2,
+          "result": "mediated",
+          "special": true
+        },
+        {
+          "id": "e427",
+          "kind": "migration",
+          "time": 1575,
+          "peak": 2,
+          "parent": "e424",
+          "special": true
+        },
+        {
+          "id": "e433",
+          "kind": "heads-turn",
+          "time": 1587,
+          "peak": 3,
+          "parent": "e427",
+          "special": true
+        },
+        {
+          "id": "e574",
+          "kind": "duel",
+          "time": 1794,
+          "peak": 2,
+          "parent": "e569",
+          "contestants": 2,
+          "result": "dispersed",
+          "special": true
+        },
+        {
+          "id": "e678",
+          "kind": "migration",
+          "time": 2004,
+          "peak": 2,
+          "parent": "e675",
+          "special": true
+        }
+      ]
+    },
+    {
+      "seed": "commute-1",
+      "policy": "B",
+      "score": 4792,
+      "troubles": 488,
+      "levels": [
+        24,
+        207,
+        248,
+        7,
+        2
+      ],
+      "maxAffected": 31,
+      "chain": 4,
+      "interventionScore": 0,
+      "types": 12,
+      "specials": 15,
+      "specialTypes": 6,
+      "specialScore": 4451,
+      "normalScore": 341,
+      "opportunities": 48,
+      "actions": 4,
+      "maxCrowd": 80,
+      "peakChecks": 5504,
+      "earnedCP": 599,
+      "spentCP": 400,
+      "trainingCP": 400,
+      "itemCP": 0,
+      "closingCP": 599,
+      "used": {},
+      "trained": 4,
+      "roiScorePerCP": 0,
+      "duelCount": 3,
+      "brawlCount": 0,
+      "naturalEvents": 488,
+      "attributedEvents": 0,
+      "observedEvents": 488,
+      "firstEvent": 4,
+      "firstCanFromEarningsAt": 343,
+      "belowCanPriceAt": 135,
+      "nextCanAfterDepletionAt": 343,
+      "waitAfterDepletion": 208,
+      "longestEventGap": 69,
+      "longestSpecialGap": 426,
+      "eventInterval": 4.392622950819672,
+      "time": 2143.6,
+      "remaining": 0,
+      "missed": 6,
+      "restart": true,
+      "settlementReplay": false,
+      "specialsObserved": [
+        {
+          "id": "e23",
+          "kind": "chat-circle",
+          "time": 120,
+          "peak": 2,
+          "parent": "e22",
+          "special": true
+        },
+        {
+          "id": "e35",
+          "kind": "heads-turn",
+          "time": 336,
+          "peak": 4,
+          "parent": "e32",
+          "special": true
+        },
+        {
+          "id": "e76",
+          "kind": "debate",
+          "time": 762,
+          "peak": 2,
+          "parent": "e74",
+          "special": true
+        },
+        {
+          "id": "e168",
+          "kind": "migration",
+          "time": 972,
+          "peak": 4,
+          "parent": "e165",
+          "special": true
+        },
+        {
+          "id": "e174",
+          "kind": "heads-turn",
+          "time": 981,
+          "peak": 4,
+          "parent": "e168",
+          "special": true
+        },
+        {
+          "id": "e177",
+          "kind": "chaos",
+          "time": 984,
+          "peak": 5,
+          "parent": "e174",
+          "special": true
+        },
+        {
+          "id": "e220",
+          "kind": "duel",
+          "time": 1134,
+          "peak": 3,
+          "parent": "e218",
+          "contestants": 2,
+          "result": "mediated",
+          "special": true
+        },
+        {
+          "id": "e323",
+          "kind": "migration",
+          "time": 1344,
+          "peak": 2,
+          "parent": "e321",
+          "special": true
+        },
+        {
+          "id": "e324",
+          "kind": "heads-turn",
+          "time": 1350,
+          "peak": 4,
+          "parent": "e323",
+          "special": true
+        },
+        {
+          "id": "e328",
+          "kind": "chaos",
+          "time": 1353,
+          "peak": 5,
+          "parent": "e324",
+          "special": true
+        },
+        {
+          "id": "e344",
+          "kind": "duel",
+          "time": 1365,
+          "peak": 3,
+          "parent": "e341",
+          "contestants": 2,
+          "result": "mediated",
+          "special": true
+        },
+        {
+          "id": "e427",
+          "kind": "migration",
+          "time": 1575,
+          "peak": 2,
+          "parent": "e424",
+          "special": true
+        },
+        {
+          "id": "e433",
+          "kind": "heads-turn",
+          "time": 1587,
+          "peak": 3,
+          "parent": "e427",
+          "special": true
+        },
+        {
+          "id": "e574",
+          "kind": "duel",
+          "time": 1794,
+          "peak": 2,
+          "parent": "e569",
+          "contestants": 2,
+          "result": "dispersed",
+          "special": true
+        },
+        {
+          "id": "e678",
+          "kind": "migration",
+          "time": 2004,
+          "peak": 2,
+          "parent": "e675",
+          "special": true
+        }
+      ]
+    },
+    {
+      "seed": "commute-1",
+      "policy": "C",
+      "score": 4113,
+      "troubles": 352,
+      "levels": [
+        9,
+        176,
+        154,
+        12,
+        1
+      ],
+      "maxAffected": 27,
+      "chain": 4,
+      "interventionScore": 356,
+      "types": 10,
+      "specials": 14,
+      "specialTypes": 4,
+      "specialScore": 3812,
+      "normalScore": 301,
+      "opportunities": 48,
+      "actions": 5,
+      "maxCrowd": 81,
+      "peakChecks": 5187,
+      "earnedCP": 514,
+      "spentCP": 400,
+      "trainingCP": 0,
+      "itemCP": 400,
+      "closingCP": 514,
+      "used": {
+        "noise": 5
+      },
+      "trained": 0,
+      "roiScorePerCP": 0.89,
+      "duelCount": 1,
+      "brawlCount": 0,
+      "naturalEvents": 351,
+      "attributedEvents": 1,
+      "observedEvents": 352,
+      "firstEvent": 4,
+      "firstCanFromEarningsAt": 102,
+      "belowCanPriceAt": null,
+      "nextCanAfterDepletionAt": null,
+      "waitAfterDepletion": null,
+      "longestEventGap": 42,
+      "longestSpecialGap": 258,
+      "eventInterval": 6.111079545454545,
+      "time": 2151.1,
+      "remaining": 0,
+      "missed": 3,
+      "restart": true,
+      "settlementReplay": false,
+      "specialsObserved": [
+        {
+          "id": "e34",
+          "kind": "heads-turn",
+          "time": 93,
+          "peak": 4,
+          "parent": "e32",
+          "intervention": "i2-noise",
+          "special": true
+        },
+        {
+          "id": "e69",
+          "kind": "heads-turn",
+          "time": 336,
+          "peak": 4,
+          "parent": "e65",
+          "special": true
+        },
+        {
+          "id": "e105",
+          "kind": "migration",
+          "time": 591,
+          "peak": 2,
+          "parent": "e104",
+          "special": true
+        },
+        {
+          "id": "e134",
+          "kind": "heads-turn",
+          "time": 804,
+          "peak": 4,
+          "parent": "e133",
+          "special": true
+        },
+        {
+          "id": "e196",
+          "kind": "migration",
+          "time": 1020,
+          "peak": 2,
+          "parent": "e194",
+          "special": true
+        },
+        {
+          "id": "e197",
+          "kind": "heads-turn",
+          "time": 1032,
+          "peak": 4,
+          "parent": "e196",
+          "special": true
+        },
+        {
+          "id": "e198",
+          "kind": "chaos",
+          "time": 1035,
+          "peak": 5,
+          "parent": "e197",
+          "special": true
+        },
+        {
+          "id": "e236",
+          "kind": "migration",
+          "time": 1260,
+          "peak": 2,
+          "parent": "e232",
+          "special": true
+        },
+        {
+          "id": "e286",
+          "kind": "migration",
+          "time": 1470,
+          "peak": 2,
+          "parent": "e283",
+          "special": true
+        },
+        {
+          "id": "e288",
+          "kind": "heads-turn",
+          "time": 1479,
+          "peak": 4,
+          "parent": "e286",
+          "special": true
+        },
+        {
+          "id": "e289",
+          "kind": "chaos",
+          "time": 1482,
+          "peak": 4,
+          "parent": "e288",
+          "special": true
+        },
+        {
+          "id": "e375",
+          "kind": "heads-turn",
+          "time": 1710,
+          "peak": 4,
+          "parent": "e371",
+          "special": true
+        },
+        {
+          "id": "e471",
+          "kind": "heads-turn",
+          "time": 1923,
+          "peak": 4,
+          "parent": "e468",
+          "special": true
+        },
+        {
+          "id": "e478",
+          "kind": "duel",
+          "time": 1926,
+          "peak": 2,
+          "parent": "e468",
+          "contestants": 2,
+          "result": "dispersed",
+          "special": true
+        }
+      ]
+    },
+    {
+      "seed": "commute-1",
+      "policy": "D",
+      "score": 3777,
+      "troubles": 391,
+      "levels": [
+        23,
+        165,
+        192,
+        10,
+        1
+      ],
+      "maxAffected": 31,
+      "chain": 4,
+      "interventionScore": 0,
+      "types": 12,
+      "specials": 11,
+      "specialTypes": 6,
+      "specialScore": 3434,
+      "normalScore": 343,
+      "opportunities": 48,
+      "actions": 5,
+      "maxCrowd": 82,
+      "peakChecks": 5485,
+      "earnedCP": 472,
+      "spentCP": 400,
+      "trainingCP": 200,
+      "itemCP": 200,
+      "closingCP": 472,
+      "used": {
+        "noise": 2,
+        "can": 1
+      },
+      "trained": 2,
+      "roiScorePerCP": 0,
+      "duelCount": 2,
+      "brawlCount": 0,
+      "naturalEvents": 391,
+      "attributedEvents": 0,
+      "observedEvents": 391,
+      "firstEvent": 4,
+      "firstCanFromEarningsAt": 351,
+      "belowCanPriceAt": 225,
+      "nextCanAfterDepletionAt": 351,
+      "waitAfterDepletion": 126,
+      "longestEventGap": 91,
+      "longestSpecialGap": 423,
+      "eventInterval": 5.479028132992328,
+      "time": 2142.3,
+      "remaining": 0,
+      "missed": 2,
+      "restart": true,
+      "settlementReplay": false,
+      "specialsObserved": [
+        {
+          "id": "e30",
+          "kind": "chat-circle",
+          "time": 132,
+          "peak": 2,
+          "parent": "e29",
+          "special": true
+        },
+        {
+          "id": "e61",
+          "kind": "heads-turn",
+          "time": 342,
+          "peak": 4,
+          "parent": "e51",
+          "special": true
+        },
+        {
+          "id": "e95",
+          "kind": "offer-wave",
+          "time": 762,
+          "peak": 3,
+          "parent": "e93",
+          "special": true
+        },
+        {
+          "id": "e161",
+          "kind": "heads-turn",
+          "time": 1053,
+          "peak": 4,
+          "parent": "e153",
+          "special": true
+        },
+        {
+          "id": "e215",
+          "kind": "migration",
+          "time": 1263,
+          "peak": 2,
+          "parent": "e208",
+          "special": true
+        },
+        {
+          "id": "e221",
+          "kind": "heads-turn",
+          "time": 1272,
+          "peak": 4,
+          "parent": "e215",
+          "special": true
+        },
+        {
+          "id": "e222",
+          "kind": "chaos",
+          "time": 1275,
+          "peak": 5,
+          "parent": "e221",
+          "special": true
+        },
+        {
+          "id": "e295",
+          "kind": "heads-turn",
+          "time": 1521,
+          "peak": 2,
+          "parent": "e293",
+          "special": true
+        },
+        {
+          "id": "e365",
+          "kind": "duel",
+          "time": 1704,
+          "peak": 2,
+          "parent": "e364",
+          "contestants": 2,
+          "result": "mediated",
+          "special": true
+        },
+        {
+          "id": "e457",
+          "kind": "heads-turn",
+          "time": 1914,
+          "peak": 2,
+          "parent": "e451",
+          "special": true
+        },
+        {
+          "id": "e484",
+          "kind": "duel",
+          "time": 1983,
+          "peak": 2,
+          "parent": "e483",
+          "contestants": 2,
+          "result": "retreated",
+          "special": true
+        }
+      ]
+    },
+    {
+      "seed": "commute-1",
+      "policy": "E",
+      "score": 2854,
+      "troubles": 465,
+      "levels": [
+        30,
+        172,
+        251,
+        12,
+        0
+      ],
+      "maxAffected": 33,
+      "chain": 2,
+      "interventionScore": 347,
+      "types": 11,
+      "specials": 11,
+      "specialTypes": 5,
+      "specialScore": 2491,
+      "normalScore": 363,
+      "opportunities": 48,
+      "actions": 10,
+      "maxCrowd": 82,
+      "peakChecks": 5773,
+      "earnedCP": 356,
+      "spentCP": 400,
+      "trainingCP": 0,
+      "itemCP": 400,
+      "closingCP": 356,
+      "used": {
+        "can": 10
+      },
+      "trained": 0,
+      "roiScorePerCP": 0.8675,
+      "duelCount": 3,
+      "brawlCount": 1,
+      "naturalEvents": 464,
+      "attributedEvents": 1,
+      "observedEvents": 465,
+      "firstEvent": 4,
+      "firstCanFromEarningsAt": 114,
+      "belowCanPriceAt": null,
+      "nextCanAfterDepletionAt": null,
+      "waitAfterDepletion": null,
+      "longestEventGap": 46,
+      "longestSpecialGap": 429,
+      "eventInterval": 4.599354838709677,
+      "time": 2138.7,
+      "remaining": 0,
+      "missed": 3,
+      "restart": true,
+      "settlementReplay": false,
+      "specialsObserved": [
+        {
+          "id": "e23",
+          "kind": "heads-turn",
+          "time": 105,
+          "peak": 4,
+          "parent": "e22",
+          "intervention": "i2-can",
+          "special": true
+        },
+        {
+          "id": "e46",
+          "kind": "heads-turn",
+          "time": 336,
+          "peak": 4,
+          "parent": "e41",
+          "special": true
+        },
+        {
+          "id": "e93",
+          "kind": "debate",
+          "time": 765,
+          "peak": 2,
+          "parent": "e89",
+          "special": true
+        },
+        {
+          "id": "e175",
+          "kind": "heads-turn",
+          "time": 975,
+          "peak": 4,
+          "parent": "e167",
+          "special": true
+        },
+        {
+          "id": "e192",
+          "kind": "duel",
+          "time": 1020,
+          "peak": 3,
+          "parent": "e184",
+          "contestants": 2,
+          "result": "dispersed",
+          "special": true
+        },
+        {
+          "id": "e224",
+          "kind": "brawl",
+          "time": 1158,
+          "peak": 3,
+          "parent": "e222",
+          "contestants": 3,
+          "result": "mediated",
+          "special": true
+        },
+        {
+          "id": "e271",
+          "kind": "duel",
+          "time": 1296,
+          "peak": 2,
+          "parent": "e266",
+          "contestants": 2,
+          "result": "mediated",
+          "special": true
+        },
+        {
+          "id": "e372",
+          "kind": "heads-turn",
+          "time": 1506,
+          "peak": 2,
+          "parent": "e364",
+          "special": true
+        },
+        {
+          "id": "e480",
+          "kind": "heads-turn",
+          "time": 1725,
+          "peak": 4,
+          "parent": "e475",
+          "special": true
+        },
+        {
+          "id": "e594",
+          "kind": "migration",
+          "time": 1935,
+          "peak": 2,
+          "parent": "e587",
+          "special": true
+        },
+        {
+          "id": "e616",
+          "kind": "duel",
+          "time": 1974,
+          "peak": 3,
+          "parent": "e615",
+          "contestants": 2,
+          "result": "retreated",
+          "special": true
+        }
+      ]
+    },
+    {
+      "seed": "commute-1",
+      "policy": "F",
+      "score": 3868,
+      "troubles": 503,
+      "levels": [
+        30,
+        184,
+        280,
+        8,
+        1
+      ],
+      "maxAffected": 32,
+      "chain": 4,
+      "interventionScore": 338,
+      "types": 11,
+      "specials": 12,
+      "specialTypes": 5,
+      "specialScore": 3512,
+      "normalScore": 356,
+      "opportunities": 48,
+      "actions": 5,
+      "maxCrowd": 82,
+      "peakChecks": 5832,
+      "earnedCP": 483,
+      "spentCP": 380,
+      "trainingCP": 100,
+      "itemCP": 280,
+      "closingCP": 503,
+      "used": {
+        "noise": 3,
+        "can": 1
+      },
+      "trained": 1,
+      "roiScorePerCP": 0.8894736842105263,
+      "duelCount": 4,
+      "brawlCount": 0,
+      "naturalEvents": 502,
+      "attributedEvents": 1,
+      "observedEvents": 503,
+      "firstEvent": 4,
+      "firstCanFromEarningsAt": 102,
+      "belowCanPriceAt": null,
+      "nextCanAfterDepletionAt": null,
+      "waitAfterDepletion": null,
+      "longestEventGap": 56,
+      "longestSpecialGap": 426,
+      "eventInterval": 4.23558648111332,
+      "time": 2130.5,
+      "remaining": 0,
+      "missed": 3,
+      "restart": true,
+      "settlementReplay": false,
+      "specialsObserved": [
+        {
+          "id": "e30",
+          "kind": "heads-turn",
+          "time": 93,
+          "peak": 4,
+          "parent": "e26",
+          "intervention": "i1-noise",
+          "special": true
+        },
+        {
+          "id": "e53",
+          "kind": "heads-turn",
+          "time": 336,
+          "peak": 3,
+          "parent": "e49",
+          "special": true
+        },
+        {
+          "id": "e98",
+          "kind": "offer-wave",
+          "time": 759,
+          "peak": 4,
+          "parent": "e97",
+          "special": true
+        },
+        {
+          "id": "e171",
+          "kind": "duel",
+          "time": 951,
+          "peak": 2,
+          "parent": "e170",
+          "contestants": 2,
+          "result": "dispersed",
+          "special": true
+        },
+        {
+          "id": "e226",
+          "kind": "heads-turn",
+          "time": 1161,
+          "peak": 4,
+          "parent": "e216",
+          "special": true
+        },
+        {
+          "id": "e224",
+          "kind": "duel",
+          "time": 1161,
+          "peak": 2,
+          "parent": "e216",
+          "contestants": 2,
+          "result": "retreated",
+          "special": true
+        },
+        {
+          "id": "e316",
+          "kind": "duel",
+          "time": 1371,
+          "peak": 4,
+          "parent": "e308",
+          "contestants": 2,
+          "result": "mediated",
+          "special": true
+        },
+        {
+          "id": "e447",
+          "kind": "heads-turn",
+          "time": 1581,
+          "peak": 3,
+          "parent": "e436",
+          "special": true
+        },
+        {
+          "id": "e569",
+          "kind": "migration",
+          "time": 1791,
+          "peak": 2,
+          "parent": "e564",
+          "special": true
+        },
+        {
+          "id": "e581",
+          "kind": "heads-turn",
+          "time": 1803,
+          "peak": 3,
+          "parent": "e569",
+          "special": true
+        },
+        {
+          "id": "e585",
+          "kind": "chaos",
+          "time": 1806,
+          "peak": 5,
+          "parent": "e581",
+          "special": true
+        },
+        {
+          "id": "e693",
+          "kind": "duel",
+          "time": 1962,
+          "peak": 2,
+          "parent": "e685",
+          "contestants": 2,
+          "result": "retreated",
+          "special": true
+        }
+      ]
+    },
+    {
+      "seed": "commute-2",
+      "policy": "A",
+      "score": 4016,
+      "troubles": 438,
+      "levels": [
+        18,
+        189,
+        223,
+        7,
+        1
+      ],
+      "maxAffected": 26,
+      "chain": 4,
+      "interventionScore": 0,
+      "types": 12,
+      "specials": 13,
+      "specialTypes": 6,
+      "specialScore": 3681,
+      "normalScore": 335,
+      "opportunities": 48,
+      "actions": 0,
+      "maxCrowd": 77,
+      "peakChecks": 4747,
+      "earnedCP": 502,
+      "spentCP": 0,
+      "trainingCP": 0,
+      "itemCP": 0,
+      "closingCP": 902,
+      "used": {},
+      "trained": 0,
+      "roiScorePerCP": null,
+      "duelCount": 3,
+      "brawlCount": 0,
+      "naturalEvents": 438,
+      "attributedEvents": 0,
+      "observedEvents": 438,
+      "firstEvent": 1,
+      "firstCanFromEarningsAt": 486,
+      "belowCanPriceAt": null,
+      "nextCanAfterDepletionAt": null,
+      "waitAfterDepletion": null,
+      "longestEventGap": 91,
+      "longestSpecialGap": 480,
+      "eventInterval": 4.8762557077625575,
+      "time": 2135.8,
+      "remaining": 0,
+      "missed": 6,
+      "restart": true,
+      "settlementReplay": false,
+      "specialsObserved": [
+        {
+          "id": "e49",
+          "kind": "chat-circle",
+          "time": 477,
+          "peak": 2,
+          "parent": "e48",
+          "special": true
+        },
+        {
+          "id": "e88",
+          "kind": "debate",
+          "time": 705,
+          "peak": 2,
+          "parent": "e84",
+          "special": true
+        },
+        {
+          "id": "e153",
+          "kind": "migration",
+          "time": 915,
+          "peak": 3,
+          "parent": "e149",
+          "special": true
+        },
+        {
+          "id": "e155",
+          "kind": "heads-turn",
+          "time": 924,
+          "peak": 4,
+          "parent": "e153",
+          "special": true
+        },
+        {
+          "id": "e158",
+          "kind": "chaos",
+          "time": 927,
+          "peak": 2,
+          "parent": "e155",
+          "special": true
+        },
+        {
+          "id": "e245",
+          "kind": "heads-turn",
+          "time": 1137,
+          "peak": 4,
+          "parent": "e236",
+          "special": true
+        },
+        {
+          "id": "e319",
+          "kind": "duel",
+          "time": 1344,
+          "peak": 3,
+          "parent": "e311",
+          "contestants": 2,
+          "result": "mediated",
+          "special": true
+        },
+        {
+          "id": "e412",
+          "kind": "heads-turn",
+          "time": 1554,
+          "peak": 4,
+          "parent": "e403",
+          "special": true
+        },
+        {
+          "id": "e482",
+          "kind": "duel",
+          "time": 1686,
+          "peak": 2,
+          "parent": "e478",
+          "contestants": 2,
+          "result": "mediated",
+          "special": true
+        },
+        {
+          "id": "e580",
+          "kind": "migration",
+          "time": 1896,
+          "peak": 2,
+          "parent": "e573",
+          "special": true
+        },
+        {
+          "id": "e586",
+          "kind": "heads-turn",
+          "time": 1905,
+          "peak": 2,
+          "parent": "e580",
+          "special": true
+        },
+        {
+          "id": "e587",
+          "kind": "duel",
+          "time": 1908,
+          "peak": 2,
+          "parent": "e577",
+          "contestants": 2,
+          "result": "mediated",
+          "special": true
+        },
+        {
+          "id": "e588",
+          "kind": "chaos",
+          "time": 1908,
+          "peak": 5,
+          "parent": "e586",
+          "special": true
+        }
+      ]
+    },
+    {
+      "seed": "commute-2",
+      "policy": "B",
+      "score": 4016,
+      "troubles": 438,
+      "levels": [
+        18,
+        189,
+        223,
+        7,
+        1
+      ],
+      "maxAffected": 26,
+      "chain": 4,
+      "interventionScore": 0,
+      "types": 12,
+      "specials": 13,
+      "specialTypes": 6,
+      "specialScore": 3681,
+      "normalScore": 335,
+      "opportunities": 48,
+      "actions": 4,
+      "maxCrowd": 77,
+      "peakChecks": 4747,
+      "earnedCP": 502,
+      "spentCP": 400,
+      "trainingCP": 400,
+      "itemCP": 0,
+      "closingCP": 502,
+      "used": {},
+      "trained": 4,
+      "roiScorePerCP": 0,
+      "duelCount": 3,
+      "brawlCount": 0,
+      "naturalEvents": 438,
+      "attributedEvents": 0,
+      "observedEvents": 438,
+      "firstEvent": 1,
+      "firstCanFromEarningsAt": 486,
+      "belowCanPriceAt": 135,
+      "nextCanAfterDepletionAt": 486,
+      "waitAfterDepletion": 351,
+      "longestEventGap": 91,
+      "longestSpecialGap": 480,
+      "eventInterval": 4.8762557077625575,
+      "time": 2135.8,
+      "remaining": 0,
+      "missed": 6,
+      "restart": true,
+      "settlementReplay": false,
+      "specialsObserved": [
+        {
+          "id": "e49",
+          "kind": "chat-circle",
+          "time": 477,
+          "peak": 2,
+          "parent": "e48",
+          "special": true
+        },
+        {
+          "id": "e88",
+          "kind": "debate",
+          "time": 705,
+          "peak": 2,
+          "parent": "e84",
+          "special": true
+        },
+        {
+          "id": "e153",
+          "kind": "migration",
+          "time": 915,
+          "peak": 3,
+          "parent": "e149",
+          "special": true
+        },
+        {
+          "id": "e155",
+          "kind": "heads-turn",
+          "time": 924,
+          "peak": 4,
+          "parent": "e153",
+          "special": true
+        },
+        {
+          "id": "e158",
+          "kind": "chaos",
+          "time": 927,
+          "peak": 2,
+          "parent": "e155",
+          "special": true
+        },
+        {
+          "id": "e245",
+          "kind": "heads-turn",
+          "time": 1137,
+          "peak": 4,
+          "parent": "e236",
+          "special": true
+        },
+        {
+          "id": "e319",
+          "kind": "duel",
+          "time": 1344,
+          "peak": 3,
+          "parent": "e311",
+          "contestants": 2,
+          "result": "mediated",
+          "special": true
+        },
+        {
+          "id": "e412",
+          "kind": "heads-turn",
+          "time": 1554,
+          "peak": 4,
+          "parent": "e403",
+          "special": true
+        },
+        {
+          "id": "e482",
+          "kind": "duel",
+          "time": 1686,
+          "peak": 2,
+          "parent": "e478",
+          "contestants": 2,
+          "result": "mediated",
+          "special": true
+        },
+        {
+          "id": "e580",
+          "kind": "migration",
+          "time": 1896,
+          "peak": 2,
+          "parent": "e573",
+          "special": true
+        },
+        {
+          "id": "e586",
+          "kind": "heads-turn",
+          "time": 1905,
+          "peak": 2,
+          "parent": "e580",
+          "special": true
+        },
+        {
+          "id": "e587",
+          "kind": "duel",
+          "time": 1908,
+          "peak": 2,
+          "parent": "e577",
+          "contestants": 2,
+          "result": "mediated",
+          "special": true
+        },
+        {
+          "id": "e588",
+          "kind": "chaos",
+          "time": 1908,
+          "peak": 5,
+          "parent": "e586",
+          "special": true
+        }
+      ]
+    },
+    {
+      "seed": "commute-2",
+      "policy": "C",
+      "score": 4774,
+      "troubles": 491,
+      "levels": [
+        25,
+        193,
+        259,
+        12,
+        2
+      ],
+      "maxAffected": 29,
+      "chain": 4,
+      "interventionScore": 331,
+      "types": 12,
+      "specials": 13,
+      "specialTypes": 5,
+      "specialScore": 4411,
+      "normalScore": 363,
+      "opportunities": 48,
+      "actions": 6,
+      "maxCrowd": 81,
+      "peakChecks": 5348,
+      "earnedCP": 596,
+      "spentCP": 380,
+      "trainingCP": 0,
+      "itemCP": 380,
+      "closingCP": 616,
+      "used": {
+        "can": 2,
+        "noise": 3,
+        "bottle": 1
+      },
+      "trained": 0,
+      "roiScorePerCP": 0.8710526315789474,
+      "duelCount": 1,
+      "brawlCount": 0,
+      "naturalEvents": 489,
+      "attributedEvents": 2,
+      "observedEvents": 491,
+      "firstEvent": 1,
+      "firstCanFromEarningsAt": 102,
+      "belowCanPriceAt": null,
+      "nextCanAfterDepletionAt": null,
+      "waitAfterDepletion": null,
+      "longestEventGap": 96,
+      "longestSpecialGap": 465,
+      "eventInterval": 4.338492871690427,
+      "time": 2130.2,
+      "remaining": 0,
+      "missed": 1,
+      "restart": true,
+      "settlementReplay": false,
+      "specialsObserved": [
+        {
+          "id": "e45",
+          "kind": "heads-turn",
+          "time": 93,
+          "peak": 4,
+          "parent": "e44",
+          "intervention": "i2-bottle",
+          "special": true
+        },
+        {
+          "id": "e103",
+          "kind": "migration",
+          "time": 555,
+          "peak": 2,
+          "parent": "e101",
+          "special": true
+        },
+        {
+          "id": "e109",
+          "kind": "heads-turn",
+          "time": 564,
+          "peak": 4,
+          "parent": "e103",
+          "special": true
+        },
+        {
+          "id": "e110",
+          "kind": "chaos",
+          "time": 567,
+          "peak": 5,
+          "parent": "e109",
+          "special": true
+        },
+        {
+          "id": "e136",
+          "kind": "debate",
+          "time": 777,
+          "peak": 2,
+          "parent": "e132",
+          "special": true
+        },
+        {
+          "id": "e246",
+          "kind": "heads-turn",
+          "time": 1011,
+          "peak": 4,
+          "parent": "e244",
+          "special": true
+        },
+        {
+          "id": "e339",
+          "kind": "migration",
+          "time": 1221,
+          "peak": 3,
+          "parent": "e333",
+          "special": true
+        },
+        {
+          "id": "e350",
+          "kind": "heads-turn",
+          "time": 1233,
+          "peak": 4,
+          "parent": "e339",
+          "special": true
+        },
+        {
+          "id": "e352",
+          "kind": "chaos",
+          "time": 1236,
+          "peak": 5,
+          "parent": "e350",
+          "special": true
+        },
+        {
+          "id": "e465",
+          "kind": "heads-turn",
+          "time": 1446,
+          "peak": 4,
+          "parent": "e454",
+          "special": true
+        },
+        {
+          "id": "e558",
+          "kind": "heads-turn",
+          "time": 1656,
+          "peak": 4,
+          "parent": "e552",
+          "special": true
+        },
+        {
+          "id": "e673",
+          "kind": "heads-turn",
+          "time": 1866,
+          "peak": 4,
+          "parent": "e662",
+          "special": true
+        },
+        {
+          "id": "e766",
+          "kind": "duel",
+          "time": 2046,
+          "peak": 2,
+          "parent": "e757",
+          "contestants": 2,
+          "result": "dispersed",
+          "special": true
+        }
+      ]
+    },
+    {
+      "seed": "commute-2",
+      "policy": "D",
+      "score": 4485,
+      "troubles": 494,
+      "levels": [
+        20,
+        207,
+        254,
+        12,
+        1
+      ],
+      "maxAffected": 29,
+      "chain": 4,
+      "interventionScore": 301,
+      "types": 13,
+      "specials": 14,
+      "specialTypes": 7,
+      "specialScore": 4114,
+      "normalScore": 371,
+      "opportunities": 48,
+      "actions": 5,
+      "maxCrowd": 80,
+      "peakChecks": 5279,
+      "earnedCP": 560,
+      "spentCP": 400,
+      "trainingCP": 200,
+      "itemCP": 200,
+      "closingCP": 560,
+      "used": {
+        "noise": 2,
+        "can": 1
+      },
+      "trained": 2,
+      "roiScorePerCP": 0.7525,
+      "duelCount": 2,
+      "brawlCount": 1,
+      "naturalEvents": 493,
+      "attributedEvents": 1,
+      "observedEvents": 494,
+      "firstEvent": 1,
+      "firstCanFromEarningsAt": 147,
+      "belowCanPriceAt": null,
+      "nextCanAfterDepletionAt": null,
+      "waitAfterDepletion": null,
+      "longestEventGap": 65,
+      "longestSpecialGap": 339,
+      "eventInterval": 4.310728744939271,
+      "time": 2129.5,
+      "remaining": 0,
+      "missed": 4,
+      "restart": true,
+      "settlementReplay": false,
+      "specialsObserved": [
+        {
+          "id": "e53",
+          "kind": "heads-turn",
+          "time": 138,
+          "peak": 2,
+          "parent": "e47",
+          "intervention": "i1-noise",
+          "special": true
+        },
+        {
+          "id": "e68",
+          "kind": "chat-circle",
+          "time": 477,
+          "peak": 2,
+          "parent": "e64",
+          "special": true
+        },
+        {
+          "id": "e114",
+          "kind": "debate",
+          "time": 711,
+          "peak": 2,
+          "parent": "e109",
+          "special": true
+        },
+        {
+          "id": "e189",
+          "kind": "debate",
+          "time": 927,
+          "peak": 2,
+          "parent": "e187",
+          "special": true
+        },
+        {
+          "id": "e192",
+          "kind": "duel",
+          "time": 936,
+          "peak": 3,
+          "parent": "e186",
+          "contestants": 2,
+          "result": "dispersed",
+          "special": true
+        },
+        {
+          "id": "e272",
+          "kind": "migration",
+          "time": 1146,
+          "peak": 3,
+          "parent": "e267",
+          "special": true
+        },
+        {
+          "id": "e277",
+          "kind": "heads-turn",
+          "time": 1155,
+          "peak": 2,
+          "parent": "e272",
+          "special": true
+        },
+        {
+          "id": "e280",
+          "kind": "chaos",
+          "time": 1158,
+          "peak": 5,
+          "parent": "e277",
+          "special": true
+        },
+        {
+          "id": "e364",
+          "kind": "migration",
+          "time": 1368,
+          "peak": 3,
+          "parent": "e362",
+          "special": true
+        },
+        {
+          "id": "e371",
+          "kind": "heads-turn",
+          "time": 1374,
+          "peak": 2,
+          "parent": "e364",
+          "special": true
+        },
+        {
+          "id": "e399",
+          "kind": "duel",
+          "time": 1446,
+          "peak": 4,
+          "parent": "e397",
+          "contestants": 2,
+          "result": "mediated",
+          "special": true
+        },
+        {
+          "id": "e508",
+          "kind": "heads-turn",
+          "time": 1656,
+          "peak": 4,
+          "parent": "e499",
+          "special": true
+        },
+        {
+          "id": "e633",
+          "kind": "heads-turn",
+          "time": 1869,
+          "peak": 4,
+          "parent": "e630",
+          "special": true
+        },
+        {
+          "id": "e672",
+          "kind": "brawl",
+          "time": 1947,
+          "peak": 4,
+          "parent": "e669",
+          "contestants": 3,
+          "result": "retreated",
+          "special": true
+        }
+      ]
+    },
+    {
+      "seed": "commute-2",
+      "policy": "E",
+      "score": 4016,
+      "troubles": 438,
+      "levels": [
+        18,
+        189,
+        223,
+        7,
+        1
+      ],
+      "maxAffected": 26,
+      "chain": 4,
+      "interventionScore": 0,
+      "types": 12,
+      "specials": 13,
+      "specialTypes": 6,
+      "specialScore": 3681,
+      "normalScore": 335,
+      "opportunities": 48,
+      "actions": 10,
+      "maxCrowd": 77,
+      "peakChecks": 4747,
+      "earnedCP": 502,
+      "spentCP": 400,
+      "trainingCP": 0,
+      "itemCP": 400,
+      "closingCP": 502,
+      "used": {
+        "can": 10
+      },
+      "trained": 0,
+      "roiScorePerCP": 0,
+      "duelCount": 3,
+      "brawlCount": 0,
+      "naturalEvents": 438,
+      "attributedEvents": 0,
+      "observedEvents": 438,
+      "firstEvent": 1,
+      "firstCanFromEarningsAt": 486,
+      "belowCanPriceAt": 405,
+      "nextCanAfterDepletionAt": 486,
+      "waitAfterDepletion": 81,
+      "longestEventGap": 91,
+      "longestSpecialGap": 480,
+      "eventInterval": 4.8762557077625575,
+      "time": 2135.8,
+      "remaining": 0,
+      "missed": 6,
+      "restart": true,
+      "settlementReplay": false,
+      "specialsObserved": [
+        {
+          "id": "e49",
+          "kind": "chat-circle",
+          "time": 477,
+          "peak": 2,
+          "parent": "e48",
+          "special": true
+        },
+        {
+          "id": "e88",
+          "kind": "debate",
+          "time": 705,
+          "peak": 2,
+          "parent": "e84",
+          "special": true
+        },
+        {
+          "id": "e153",
+          "kind": "migration",
+          "time": 915,
+          "peak": 3,
+          "parent": "e149",
+          "special": true
+        },
+        {
+          "id": "e155",
+          "kind": "heads-turn",
+          "time": 924,
+          "peak": 4,
+          "parent": "e153",
+          "special": true
+        },
+        {
+          "id": "e158",
+          "kind": "chaos",
+          "time": 927,
+          "peak": 2,
+          "parent": "e155",
+          "special": true
+        },
+        {
+          "id": "e245",
+          "kind": "heads-turn",
+          "time": 1137,
+          "peak": 4,
+          "parent": "e236",
+          "special": true
+        },
+        {
+          "id": "e319",
+          "kind": "duel",
+          "time": 1344,
+          "peak": 3,
+          "parent": "e311",
+          "contestants": 2,
+          "result": "mediated",
+          "special": true
+        },
+        {
+          "id": "e412",
+          "kind": "heads-turn",
+          "time": 1554,
+          "peak": 4,
+          "parent": "e403",
+          "special": true
+        },
+        {
+          "id": "e482",
+          "kind": "duel",
+          "time": 1686,
+          "peak": 2,
+          "parent": "e478",
+          "contestants": 2,
+          "result": "mediated",
+          "special": true
+        },
+        {
+          "id": "e580",
+          "kind": "migration",
+          "time": 1896,
+          "peak": 2,
+          "parent": "e573",
+          "special": true
+        },
+        {
+          "id": "e586",
+          "kind": "heads-turn",
+          "time": 1905,
+          "peak": 2,
+          "parent": "e580",
+          "special": true
+        },
+        {
+          "id": "e587",
+          "kind": "duel",
+          "time": 1908,
+          "peak": 2,
+          "parent": "e577",
+          "contestants": 2,
+          "result": "mediated",
+          "special": true
+        },
+        {
+          "id": "e588",
+          "kind": "chaos",
+          "time": 1908,
+          "peak": 5,
+          "parent": "e586",
+          "special": true
+        }
+      ]
+    },
+    {
+      "seed": "commute-2",
+      "policy": "F",
+      "score": 2936,
+      "troubles": 471,
+      "levels": [
+        23,
+        206,
+        231,
+        11,
+        0
+      ],
+      "maxAffected": 30,
+      "chain": 3,
+      "interventionScore": 349,
+      "types": 14,
+      "specials": 12,
+      "specialTypes": 7,
+      "specialScore": 2583,
+      "normalScore": 353,
+      "opportunities": 48,
+      "actions": 5,
+      "maxCrowd": 71,
+      "peakChecks": 4244,
+      "earnedCP": 367,
+      "spentCP": 380,
+      "trainingCP": 100,
+      "itemCP": 280,
+      "closingCP": 387,
+      "used": {
+        "can": 2,
+        "puddle": 1,
+        "noise": 1
+      },
+      "trained": 1,
+      "roiScorePerCP": 0.9184210526315789,
+      "duelCount": 2,
+      "brawlCount": 1,
+      "naturalEvents": 469,
+      "attributedEvents": 2,
+      "observedEvents": 471,
+      "firstEvent": 1,
+      "firstCanFromEarningsAt": 147,
+      "belowCanPriceAt": null,
+      "nextCanAfterDepletionAt": null,
+      "waitAfterDepletion": null,
+      "longestEventGap": 96,
+      "longestSpecialGap": 360,
+      "eventInterval": 4.549469214437368,
+      "time": 2142.8,
+      "remaining": 0,
+      "missed": 12,
+      "restart": true,
+      "settlementReplay": false,
+      "specialsObserved": [
+        {
+          "id": "e50",
+          "kind": "heads-turn",
+          "time": 138,
+          "peak": 4,
+          "parent": "e41",
+          "intervention": "i2-noise",
+          "special": true
+        },
+        {
+          "id": "e70",
+          "kind": "seat-rush",
+          "time": 498,
+          "peak": 2,
+          "parent": "e69",
+          "special": true
+        },
+        {
+          "id": "e116",
+          "kind": "migration",
+          "time": 759,
+          "peak": 2,
+          "parent": "e112",
+          "special": true
+        },
+        {
+          "id": "e121",
+          "kind": "heads-turn",
+          "time": 771,
+          "peak": 2,
+          "parent": "e116",
+          "special": true
+        },
+        {
+          "id": "e123",
+          "kind": "chaos",
+          "time": 774,
+          "peak": 2,
+          "parent": "e121",
+          "special": true
+        },
+        {
+          "id": "e212",
+          "kind": "debate",
+          "time": 984,
+          "peak": 2,
+          "parent": "e203",
+          "special": true
+        },
+        {
+          "id": "e280",
+          "kind": "heads-turn",
+          "time": 1194,
+          "peak": 4,
+          "parent": "e272",
+          "special": true
+        },
+        {
+          "id": "e329",
+          "kind": "duel",
+          "time": 1281,
+          "peak": 4,
+          "parent": "e326",
+          "contestants": 2,
+          "result": "mediated",
+          "special": true
+        },
+        {
+          "id": "e436",
+          "kind": "heads-turn",
+          "time": 1491,
+          "peak": 4,
+          "parent": "e422",
+          "special": true
+        },
+        {
+          "id": "e550",
+          "kind": "duel",
+          "time": 1683,
+          "peak": 2,
+          "parent": "e549",
+          "contestants": 2,
+          "result": "retreated",
+          "special": true
+        },
+        {
+          "id": "e683",
+          "kind": "heads-turn",
+          "time": 1896,
+          "peak": 2,
+          "parent": "e679",
+          "special": true
+        },
+        {
+          "id": "e685",
+          "kind": "brawl",
+          "time": 1911,
+          "peak": 3,
+          "parent": "e679",
+          "contestants": 3,
+          "result": "mediated",
+          "special": true
+        }
+      ]
+    },
+    {
+      "seed": "commute-3",
+      "policy": "A",
+      "score": 1356,
+      "troubles": 122,
+      "levels": [
+        0,
+        92,
+        24,
+        6,
+        0
+      ],
+      "maxAffected": 21,
+      "chain": 1,
+      "interventionScore": 0,
+      "types": 8,
+      "specials": 6,
+      "specialTypes": 2,
+      "specialScore": 1214,
+      "normalScore": 142,
+      "opportunities": 48,
+      "actions": 0,
+      "maxCrowd": 71,
+      "peakChecks": 4121,
+      "earnedCP": 169,
+      "spentCP": 0,
+      "trainingCP": 0,
+      "itemCP": 0,
+      "closingCP": 569,
+      "used": {},
+      "trained": 0,
+      "roiScorePerCP": null,
+      "duelCount": 0,
+      "brawlCount": 0,
+      "naturalEvents": 122,
+      "attributedEvents": 0,
+      "observedEvents": 122,
+      "firstEvent": 3,
+      "firstCanFromEarningsAt": 522,
+      "belowCanPriceAt": null,
+      "nextCanAfterDepletionAt": null,
+      "waitAfterDepletion": null,
+      "longestEventGap": 258,
+      "longestSpecialGap": 516,
+      "eventInterval": 17.530327868852456,
+      "time": 2138.7,
+      "remaining": 0,
+      "missed": 7,
+      "restart": true,
+      "settlementReplay": false,
+      "specialsObserved": [
+        {
+          "id": "e23",
+          "kind": "heads-turn",
+          "time": 513,
+          "peak": 3,
+          "parent": "e20",
+          "special": true
+        },
+        {
+          "id": "e71",
+          "kind": "offer-wave",
+          "time": 831,
+          "peak": 2,
+          "parent": "e70",
+          "special": true
+        },
+        {
+          "id": "e108",
+          "kind": "heads-turn",
+          "time": 1257,
+          "peak": 3,
+          "parent": "e105",
+          "special": true
+        },
+        {
+          "id": "e133",
+          "kind": "heads-turn",
+          "time": 1644,
+          "peak": 4,
+          "parent": "e132",
+          "special": true
+        },
+        {
+          "id": "e158",
+          "kind": "heads-turn",
+          "time": 1854,
+          "peak": 4,
+          "parent": "e157",
+          "special": true
+        },
+        {
+          "id": "e203",
+          "kind": "heads-turn",
+          "time": 2082,
+          "peak": 4,
+          "parent": "e198",
+          "special": true
+        }
+      ]
+    },
+    {
+      "seed": "commute-3",
+      "policy": "B",
+      "score": 1356,
+      "troubles": 122,
+      "levels": [
+        0,
+        92,
+        24,
+        6,
+        0
+      ],
+      "maxAffected": 21,
+      "chain": 1,
+      "interventionScore": 0,
+      "types": 8,
+      "specials": 6,
+      "specialTypes": 2,
+      "specialScore": 1214,
+      "normalScore": 142,
+      "opportunities": 48,
+      "actions": 4,
+      "maxCrowd": 71,
+      "peakChecks": 4121,
+      "earnedCP": 169,
+      "spentCP": 400,
+      "trainingCP": 400,
+      "itemCP": 0,
+      "closingCP": 169,
+      "used": {},
+      "trained": 4,
+      "roiScorePerCP": 0,
+      "duelCount": 0,
+      "brawlCount": 0,
+      "naturalEvents": 122,
+      "attributedEvents": 0,
+      "observedEvents": 122,
+      "firstEvent": 3,
+      "firstCanFromEarningsAt": 522,
+      "belowCanPriceAt": 135,
+      "nextCanAfterDepletionAt": 522,
+      "waitAfterDepletion": 387,
+      "longestEventGap": 258,
+      "longestSpecialGap": 516,
+      "eventInterval": 17.530327868852456,
+      "time": 2138.7,
+      "remaining": 0,
+      "missed": 7,
+      "restart": true,
+      "settlementReplay": false,
+      "specialsObserved": [
+        {
+          "id": "e23",
+          "kind": "heads-turn",
+          "time": 513,
+          "peak": 3,
+          "parent": "e20",
+          "special": true
+        },
+        {
+          "id": "e71",
+          "kind": "offer-wave",
+          "time": 831,
+          "peak": 2,
+          "parent": "e70",
+          "special": true
+        },
+        {
+          "id": "e108",
+          "kind": "heads-turn",
+          "time": 1257,
+          "peak": 3,
+          "parent": "e105",
+          "special": true
+        },
+        {
+          "id": "e133",
+          "kind": "heads-turn",
+          "time": 1644,
+          "peak": 4,
+          "parent": "e132",
+          "special": true
+        },
+        {
+          "id": "e158",
+          "kind": "heads-turn",
+          "time": 1854,
+          "peak": 4,
+          "parent": "e157",
+          "special": true
+        },
+        {
+          "id": "e203",
+          "kind": "heads-turn",
+          "time": 2082,
+          "peak": 4,
+          "parent": "e198",
+          "special": true
+        }
+      ]
+    },
+    {
+      "seed": "commute-3",
+      "policy": "C",
+      "score": 3315,
+      "troubles": 206,
+      "levels": [
+        8,
+        127,
+        59,
+        12,
+        0
+      ],
+      "maxAffected": 26,
+      "chain": 4,
+      "interventionScore": 338,
+      "types": 11,
+      "specials": 11,
+      "specialTypes": 5,
+      "specialScore": 3105,
+      "normalScore": 210,
+      "opportunities": 48,
+      "actions": 5,
+      "maxCrowd": 70,
+      "peakChecks": 3983,
+      "earnedCP": 414,
+      "spentCP": 400,
+      "trainingCP": 0,
+      "itemCP": 400,
+      "closingCP": 414,
+      "used": {
+        "noise": 5
+      },
+      "trained": 0,
+      "roiScorePerCP": 0.845,
+      "duelCount": 1,
+      "brawlCount": 0,
+      "naturalEvents": 205,
+      "attributedEvents": 1,
+      "observedEvents": 206,
+      "firstEvent": 3,
+      "firstCanFromEarningsAt": 102,
+      "belowCanPriceAt": null,
+      "nextCanAfterDepletionAt": null,
+      "waitAfterDepletion": null,
+      "longestEventGap": 240,
+      "longestSpecialGap": 420,
+      "eventInterval": 10.325242718446601,
+      "time": 2127,
+      "remaining": 0,
+      "missed": 9,
+      "restart": true,
+      "settlementReplay": false,
+      "specialsObserved": [
+        {
+          "id": "e30",
+          "kind": "heads-turn",
+          "time": 93,
+          "peak": 4,
+          "parent": "e25",
+          "intervention": "i2-noise",
+          "special": true
+        },
+        {
+          "id": "e54",
+          "kind": "heads-turn",
+          "time": 513,
+          "peak": 2,
+          "parent": "e49",
+          "special": true
+        },
+        {
+          "id": "e92",
+          "kind": "offer-wave",
+          "time": 831,
+          "peak": 4,
+          "parent": "e91",
+          "special": true
+        },
+        {
+          "id": "e106",
+          "kind": "heads-turn",
+          "time": 1176,
+          "peak": 4,
+          "parent": "e104",
+          "special": true
+        },
+        {
+          "id": "e158",
+          "kind": "migration",
+          "time": 1389,
+          "peak": 2,
+          "parent": "e157",
+          "special": true
+        },
+        {
+          "id": "e162",
+          "kind": "heads-turn",
+          "time": 1398,
+          "peak": 4,
+          "parent": "e158",
+          "special": true
+        },
+        {
+          "id": "e163",
+          "kind": "chaos",
+          "time": 1401,
+          "peak": 4,
+          "parent": "e162",
+          "special": true
+        },
+        {
+          "id": "e187",
+          "kind": "migration",
+          "time": 1620,
+          "peak": 3,
+          "parent": "e185",
+          "special": true
+        },
+        {
+          "id": "e192",
+          "kind": "heads-turn",
+          "time": 1629,
+          "peak": 2,
+          "parent": "e187",
+          "special": true
+        },
+        {
+          "id": "e264",
+          "kind": "heads-turn",
+          "time": 1839,
+          "peak": 4,
+          "parent": "e255",
+          "special": true
+        },
+        {
+          "id": "e296",
+          "kind": "duel",
+          "time": 1959,
+          "peak": 3,
+          "parent": "e294",
+          "contestants": 2,
+          "result": "mediated",
+          "special": true
+        }
+      ]
+    },
+    {
+      "seed": "commute-3",
+      "policy": "D",
+      "score": 1349,
+      "troubles": 122,
+      "levels": [
+        2,
+        100,
+        15,
+        5,
+        0
+      ],
+      "maxAffected": 22,
+      "chain": 1,
+      "interventionScore": 310,
+      "types": 7,
+      "specials": 6,
+      "specialTypes": 2,
+      "specialScore": 1234,
+      "normalScore": 115,
+      "opportunities": 48,
+      "actions": 5,
+      "maxCrowd": 68,
+      "peakChecks": 3395,
+      "earnedCP": 168,
+      "spentCP": 400,
+      "trainingCP": 200,
+      "itemCP": 200,
+      "closingCP": 168,
+      "used": {
+        "noise": 2,
+        "can": 1
+      },
+      "trained": 2,
+      "roiScorePerCP": 0.775,
+      "duelCount": 0,
+      "brawlCount": 0,
+      "naturalEvents": 121,
+      "attributedEvents": 1,
+      "observedEvents": 122,
+      "firstEvent": 3,
+      "firstCanFromEarningsAt": 147,
+      "belowCanPriceAt": null,
+      "nextCanAfterDepletionAt": null,
+      "waitAfterDepletion": null,
+      "longestEventGap": 210,
+      "longestSpecialGap": 480,
+      "eventInterval": 17.451639344262293,
+      "time": 2129.1,
+      "remaining": 0,
+      "missed": 11,
+      "restart": true,
+      "settlementReplay": false,
+      "specialsObserved": [
+        {
+          "id": "e28",
+          "kind": "heads-turn",
+          "time": 138,
+          "peak": 3,
+          "parent": "e22",
+          "intervention": "i1-noise",
+          "special": true
+        },
+        {
+          "id": "e40",
+          "kind": "heads-turn",
+          "time": 513,
+          "peak": 2,
+          "parent": "e35",
+          "special": true
+        },
+        {
+          "id": "e70",
+          "kind": "offer-wave",
+          "time": 831,
+          "peak": 2,
+          "parent": "e69",
+          "special": true
+        },
+        {
+          "id": "e91",
+          "kind": "offer-wave",
+          "time": 1245,
+          "peak": 3,
+          "parent": "e89",
+          "special": true
+        },
+        {
+          "id": "e137",
+          "kind": "heads-turn",
+          "time": 1725,
+          "peak": 4,
+          "parent": "e131",
+          "special": true
+        },
+        {
+          "id": "e213",
+          "kind": "heads-turn",
+          "time": 2085,
+          "peak": 4,
+          "parent": "e212",
+          "special": true
+        }
+      ]
+    },
+    {
+      "seed": "commute-3",
+      "policy": "E",
+      "score": 3068,
+      "troubles": 245,
+      "levels": [
+        7,
+        133,
+        100,
+        4,
+        1
+      ],
+      "maxAffected": 27,
+      "chain": 3,
+      "interventionScore": 551,
+      "types": 11,
+      "specials": 12,
+      "specialTypes": 5,
+      "specialScore": 2841,
+      "normalScore": 227,
+      "opportunities": 48,
+      "actions": 10,
+      "maxCrowd": 74,
+      "peakChecks": 4880,
+      "earnedCP": 383,
+      "spentCP": 400,
+      "trainingCP": 0,
+      "itemCP": 400,
+      "closingCP": 383,
+      "used": {
+        "can": 10
+      },
+      "trained": 0,
+      "roiScorePerCP": 1.3775,
+      "duelCount": 1,
+      "brawlCount": 0,
+      "naturalEvents": 243,
+      "attributedEvents": 2,
+      "observedEvents": 245,
+      "firstEvent": 3,
+      "firstCanFromEarningsAt": 102,
+      "belowCanPriceAt": null,
+      "nextCanAfterDepletionAt": null,
+      "waitAfterDepletion": null,
+      "longestEventGap": 200,
+      "longestSpecialGap": 546,
+      "eventInterval": 8.708163265306123,
+      "time": 2133.5,
+      "remaining": 0,
+      "missed": 4,
+      "restart": true,
+      "settlementReplay": false,
+      "specialsObserved": [
+        {
+          "id": "e19",
+          "kind": "heads-turn",
+          "time": 93,
+          "peak": 4,
+          "parent": "e18",
+          "intervention": "i2-can",
+          "special": true
+        },
+        {
+          "id": "e27",
+          "kind": "heads-turn",
+          "time": 330,
+          "peak": 2,
+          "parent": "e26",
+          "intervention": "i7-can",
+          "special": true
+        },
+        {
+          "id": "e46",
+          "kind": "migration",
+          "time": 540,
+          "peak": 2,
+          "parent": "e42",
+          "special": true
+        },
+        {
+          "id": "e49",
+          "kind": "heads-turn",
+          "time": 546,
+          "peak": 3,
+          "parent": "e46",
+          "special": true
+        },
+        {
+          "id": "e128",
+          "kind": "seat-rush",
+          "time": 1089,
+          "peak": 2,
+          "parent": "e127",
+          "special": true
+        },
+        {
+          "id": "e156",
+          "kind": "migration",
+          "time": 1317,
+          "peak": 2,
+          "parent": "e154",
+          "special": true
+        },
+        {
+          "id": "e197",
+          "kind": "migration",
+          "time": 1527,
+          "peak": 2,
+          "parent": "e193",
+          "special": true
+        },
+        {
+          "id": "e202",
+          "kind": "heads-turn",
+          "time": 1545,
+          "peak": 2,
+          "parent": "e197",
+          "special": true
+        },
+        {
+          "id": "e203",
+          "kind": "chaos",
+          "time": 1548,
+          "peak": 5,
+          "parent": "e202",
+          "special": true
+        },
+        {
+          "id": "e296",
+          "kind": "migration",
+          "time": 1758,
+          "peak": 2,
+          "parent": "e290",
+          "special": true
+        },
+        {
+          "id": "e366",
+          "kind": "heads-turn",
+          "time": 1968,
+          "peak": 4,
+          "parent": "e358",
+          "special": true
+        },
+        {
+          "id": "e396",
+          "kind": "duel",
+          "time": 2064,
+          "peak": 2,
+          "parent": "e394",
+          "contestants": 2,
+          "result": "mediated",
+          "special": true
+        }
+      ]
+    },
+    {
+      "seed": "commute-3",
+      "policy": "F",
+      "score": 3315,
+      "troubles": 206,
+      "levels": [
+        8,
+        127,
+        59,
+        12,
+        0
+      ],
+      "maxAffected": 26,
+      "chain": 4,
+      "interventionScore": 338,
+      "types": 11,
+      "specials": 11,
+      "specialTypes": 5,
+      "specialScore": 3105,
+      "normalScore": 210,
+      "opportunities": 48,
+      "actions": 5,
+      "maxCrowd": 70,
+      "peakChecks": 3983,
+      "earnedCP": 414,
+      "spentCP": 400,
+      "trainingCP": 0,
+      "itemCP": 400,
+      "closingCP": 414,
+      "used": {
+        "noise": 5
+      },
+      "trained": 0,
+      "roiScorePerCP": 0.845,
+      "duelCount": 1,
+      "brawlCount": 0,
+      "naturalEvents": 205,
+      "attributedEvents": 1,
+      "observedEvents": 206,
+      "firstEvent": 3,
+      "firstCanFromEarningsAt": 102,
+      "belowCanPriceAt": null,
+      "nextCanAfterDepletionAt": null,
+      "waitAfterDepletion": null,
+      "longestEventGap": 240,
+      "longestSpecialGap": 420,
+      "eventInterval": 10.325242718446601,
+      "time": 2127,
+      "remaining": 0,
+      "missed": 9,
+      "restart": true,
+      "settlementReplay": false,
+      "specialsObserved": [
+        {
+          "id": "e30",
+          "kind": "heads-turn",
+          "time": 93,
+          "peak": 4,
+          "parent": "e25",
+          "intervention": "i2-noise",
+          "special": true
+        },
+        {
+          "id": "e54",
+          "kind": "heads-turn",
+          "time": 513,
+          "peak": 2,
+          "parent": "e49",
+          "special": true
+        },
+        {
+          "id": "e92",
+          "kind": "offer-wave",
+          "time": 831,
+          "peak": 4,
+          "parent": "e91",
+          "special": true
+        },
+        {
+          "id": "e106",
+          "kind": "heads-turn",
+          "time": 1176,
+          "peak": 4,
+          "parent": "e104",
+          "special": true
+        },
+        {
+          "id": "e158",
+          "kind": "migration",
+          "time": 1389,
+          "peak": 2,
+          "parent": "e157",
+          "special": true
+        },
+        {
+          "id": "e162",
+          "kind": "heads-turn",
+          "time": 1398,
+          "peak": 4,
+          "parent": "e158",
+          "special": true
+        },
+        {
+          "id": "e163",
+          "kind": "chaos",
+          "time": 1401,
+          "peak": 4,
+          "parent": "e162",
+          "special": true
+        },
+        {
+          "id": "e187",
+          "kind": "migration",
+          "time": 1620,
+          "peak": 3,
+          "parent": "e185",
+          "special": true
+        },
+        {
+          "id": "e192",
+          "kind": "heads-turn",
+          "time": 1629,
+          "peak": 2,
+          "parent": "e187",
+          "special": true
+        },
+        {
+          "id": "e264",
+          "kind": "heads-turn",
+          "time": 1839,
+          "peak": 4,
+          "parent": "e255",
+          "special": true
+        },
+        {
+          "id": "e296",
+          "kind": "duel",
+          "time": 1959,
+          "peak": 3,
+          "parent": "e294",
+          "contestants": 2,
+          "result": "mediated",
+          "special": true
+        }
+      ]
+    },
+    {
+      "seed": "phase3-evening-83",
+      "policy": "A",
+      "score": 3911,
+      "troubles": 428,
+      "levels": [
+        28,
+        159,
+        237,
+        3,
+        1
+      ],
+      "maxAffected": 24,
+      "chain": 3,
+      "interventionScore": 0,
+      "types": 12,
+      "specials": 13,
+      "specialTypes": 6,
+      "specialScore": 3589,
+      "normalScore": 322,
+      "opportunities": 48,
+      "actions": 0,
+      "maxCrowd": 75,
+      "peakChecks": 4631,
+      "earnedCP": 488,
+      "spentCP": 0,
+      "trainingCP": 0,
+      "itemCP": 0,
+      "closingCP": 888,
+      "used": {},
+      "trained": 0,
+      "roiScorePerCP": null,
+      "duelCount": 3,
+      "brawlCount": 2,
+      "naturalEvents": 428,
+      "attributedEvents": 0,
+      "observedEvents": 428,
+      "firstEvent": 2,
+      "firstCanFromEarningsAt": 817,
+      "belowCanPriceAt": null,
+      "nextCanAfterDepletionAt": null,
+      "waitAfterDepletion": null,
+      "longestEventGap": 418,
+      "longestSpecialGap": 480,
+      "eventInterval": 4.977102803738317,
+      "time": 2130.2,
+      "remaining": 0,
+      "missed": 3,
+      "restart": true,
+      "settlementReplay": false,
+      "specialsObserved": [
+        {
+          "id": "e58",
+          "kind": "debate",
+          "time": 477,
+          "peak": 2,
+          "parent": "e56",
+          "special": true
+        },
+        {
+          "id": "e107",
+          "kind": "debate",
+          "time": 687,
+          "peak": 2,
+          "parent": "e101",
+          "special": true
+        },
+        {
+          "id": "e178",
+          "kind": "migration",
+          "time": 897,
+          "peak": 2,
+          "parent": "e174",
+          "special": true
+        },
+        {
+          "id": "e180",
+          "kind": "heads-turn",
+          "time": 903,
+          "peak": 4,
+          "parent": "e178",
+          "special": true
+        },
+        {
+          "id": "e182",
+          "kind": "chaos",
+          "time": 906,
+          "peak": 5,
+          "parent": "e180",
+          "special": true
+        },
+        {
+          "id": "e248",
+          "kind": "migration",
+          "time": 1116,
+          "peak": 3,
+          "parent": "e245",
+          "special": true
+        },
+        {
+          "id": "e249",
+          "kind": "heads-turn",
+          "time": 1122,
+          "peak": 3,
+          "parent": "e248",
+          "special": true
+        },
+        {
+          "id": "e319",
+          "kind": "duel",
+          "time": 1317,
+          "peak": 4,
+          "parent": "e315",
+          "contestants": 2,
+          "result": "mediated",
+          "special": true
+        },
+        {
+          "id": "e407",
+          "kind": "heads-turn",
+          "time": 1527,
+          "peak": 2,
+          "parent": "e397",
+          "special": true
+        },
+        {
+          "id": "e404",
+          "kind": "duel",
+          "time": 1527,
+          "peak": 3,
+          "parent": "e391",
+          "contestants": 2,
+          "result": "mediated",
+          "special": true
+        },
+        {
+          "id": "e522",
+          "kind": "brawl",
+          "time": 1728,
+          "peak": 2,
+          "parent": "e519",
+          "contestants": 3,
+          "result": "dispersed",
+          "special": true
+        },
+        {
+          "id": "e616",
+          "kind": "duel",
+          "time": 1905,
+          "peak": 2,
+          "parent": "e609",
+          "contestants": 2,
+          "result": "retreated",
+          "special": true
+        },
+        {
+          "id": "e683",
+          "kind": "brawl",
+          "time": 2070,
+          "peak": 2,
+          "parent": "e681",
+          "contestants": 3,
+          "result": "dispersed",
+          "special": true
+        }
+      ]
+    },
+    {
+      "seed": "phase3-evening-83",
+      "policy": "B",
+      "score": 3911,
+      "troubles": 428,
+      "levels": [
+        28,
+        159,
+        237,
+        3,
+        1
+      ],
+      "maxAffected": 24,
+      "chain": 3,
+      "interventionScore": 0,
+      "types": 12,
+      "specials": 13,
+      "specialTypes": 6,
+      "specialScore": 3589,
+      "normalScore": 322,
+      "opportunities": 48,
+      "actions": 4,
+      "maxCrowd": 75,
+      "peakChecks": 4631,
+      "earnedCP": 488,
+      "spentCP": 400,
+      "trainingCP": 400,
+      "itemCP": 0,
+      "closingCP": 488,
+      "used": {},
+      "trained": 4,
+      "roiScorePerCP": 0,
+      "duelCount": 3,
+      "brawlCount": 2,
+      "naturalEvents": 428,
+      "attributedEvents": 0,
+      "observedEvents": 428,
+      "firstEvent": 2,
+      "firstCanFromEarningsAt": 817,
+      "belowCanPriceAt": 135,
+      "nextCanAfterDepletionAt": 817,
+      "waitAfterDepletion": 682,
+      "longestEventGap": 418,
+      "longestSpecialGap": 480,
+      "eventInterval": 4.977102803738317,
+      "time": 2130.2,
+      "remaining": 0,
+      "missed": 3,
+      "restart": true,
+      "settlementReplay": false,
+      "specialsObserved": [
+        {
+          "id": "e58",
+          "kind": "debate",
+          "time": 477,
+          "peak": 2,
+          "parent": "e56",
+          "special": true
+        },
+        {
+          "id": "e107",
+          "kind": "debate",
+          "time": 687,
+          "peak": 2,
+          "parent": "e101",
+          "special": true
+        },
+        {
+          "id": "e178",
+          "kind": "migration",
+          "time": 897,
+          "peak": 2,
+          "parent": "e174",
+          "special": true
+        },
+        {
+          "id": "e180",
+          "kind": "heads-turn",
+          "time": 903,
+          "peak": 4,
+          "parent": "e178",
+          "special": true
+        },
+        {
+          "id": "e182",
+          "kind": "chaos",
+          "time": 906,
+          "peak": 5,
+          "parent": "e180",
+          "special": true
+        },
+        {
+          "id": "e248",
+          "kind": "migration",
+          "time": 1116,
+          "peak": 3,
+          "parent": "e245",
+          "special": true
+        },
+        {
+          "id": "e249",
+          "kind": "heads-turn",
+          "time": 1122,
+          "peak": 3,
+          "parent": "e248",
+          "special": true
+        },
+        {
+          "id": "e319",
+          "kind": "duel",
+          "time": 1317,
+          "peak": 4,
+          "parent": "e315",
+          "contestants": 2,
+          "result": "mediated",
+          "special": true
+        },
+        {
+          "id": "e407",
+          "kind": "heads-turn",
+          "time": 1527,
+          "peak": 2,
+          "parent": "e397",
+          "special": true
+        },
+        {
+          "id": "e404",
+          "kind": "duel",
+          "time": 1527,
+          "peak": 3,
+          "parent": "e391",
+          "contestants": 2,
+          "result": "mediated",
+          "special": true
+        },
+        {
+          "id": "e522",
+          "kind": "brawl",
+          "time": 1728,
+          "peak": 2,
+          "parent": "e519",
+          "contestants": 3,
+          "result": "dispersed",
+          "special": true
+        },
+        {
+          "id": "e616",
+          "kind": "duel",
+          "time": 1905,
+          "peak": 2,
+          "parent": "e609",
+          "contestants": 2,
+          "result": "retreated",
+          "special": true
+        },
+        {
+          "id": "e683",
+          "kind": "brawl",
+          "time": 2070,
+          "peak": 2,
+          "parent": "e681",
+          "contestants": 3,
+          "result": "dispersed",
+          "special": true
+        }
+      ]
+    },
+    {
+      "seed": "phase3-evening-83",
+      "policy": "C",
+      "score": 4067,
+      "troubles": 487,
+      "levels": [
+        25,
+        165,
+        280,
+        16,
+        1
+      ],
+      "maxAffected": 31,
+      "chain": 4,
+      "interventionScore": 319,
+      "types": 12,
+      "specials": 14,
+      "specialTypes": 6,
+      "specialScore": 3707,
+      "normalScore": 360,
+      "opportunities": 48,
+      "actions": 5,
+      "maxCrowd": 80,
+      "peakChecks": 5728,
+      "earnedCP": 508,
+      "spentCP": 400,
+      "trainingCP": 0,
+      "itemCP": 400,
+      "closingCP": 508,
+      "used": {
+        "noise": 5
+      },
+      "trained": 0,
+      "roiScorePerCP": 0.7975,
+      "duelCount": 2,
+      "brawlCount": 0,
+      "naturalEvents": 486,
+      "attributedEvents": 1,
+      "observedEvents": 487,
+      "firstEvent": 2,
+      "firstCanFromEarningsAt": 102,
+      "belowCanPriceAt": null,
+      "nextCanAfterDepletionAt": null,
+      "waitAfterDepletion": null,
+      "longestEventGap": 219,
+      "longestSpecialGap": 219,
+      "eventInterval": 4.377207392197125,
+      "time": 2131.7,
+      "remaining": 0,
+      "missed": 0,
+      "restart": true,
+      "settlementReplay": false,
+      "specialsObserved": [
+        {
+          "id": "e49",
+          "kind": "chat-circle",
+          "time": 93,
+          "peak": 2,
+          "parent": "e42",
+          "special": true
+        },
+        {
+          "id": "e62",
+          "kind": "heads-turn",
+          "time": 183,
+          "peak": 4,
+          "parent": "e58",
+          "intervention": "i4-noise",
+          "special": true
+        },
+        {
+          "id": "e73",
+          "kind": "chat-circle",
+          "time": 402,
+          "peak": 2,
+          "parent": "e72",
+          "special": true
+        },
+        {
+          "id": "e110",
+          "kind": "heads-turn",
+          "time": 612,
+          "peak": 4,
+          "parent": "e97",
+          "special": true
+        },
+        {
+          "id": "e160",
+          "kind": "debate",
+          "time": 825,
+          "peak": 2,
+          "parent": "e156",
+          "special": true
+        },
+        {
+          "id": "e204",
+          "kind": "duel",
+          "time": 906,
+          "peak": 3,
+          "parent": "e200",
+          "contestants": 2,
+          "result": "mediated",
+          "special": true
+        },
+        {
+          "id": "e266",
+          "kind": "heads-turn",
+          "time": 1116,
+          "peak": 4,
+          "parent": "e263",
+          "special": true
+        },
+        {
+          "id": "e274",
+          "kind": "duel",
+          "time": 1140,
+          "peak": 2,
+          "parent": "e269",
+          "contestants": 2,
+          "result": "dispersed",
+          "special": true
+        },
+        {
+          "id": "e357",
+          "kind": "migration",
+          "time": 1350,
+          "peak": 2,
+          "parent": "e348",
+          "special": true
+        },
+        {
+          "id": "e367",
+          "kind": "heads-turn",
+          "time": 1362,
+          "peak": 2,
+          "parent": "e357",
+          "special": true
+        },
+        {
+          "id": "e369",
+          "kind": "chaos",
+          "time": 1365,
+          "peak": 5,
+          "parent": "e367",
+          "special": true
+        },
+        {
+          "id": "e458",
+          "kind": "heads-turn",
+          "time": 1575,
+          "peak": 4,
+          "parent": "e450",
+          "special": true
+        },
+        {
+          "id": "e584",
+          "kind": "migration",
+          "time": 1785,
+          "peak": 3,
+          "parent": "e580",
+          "special": true
+        },
+        {
+          "id": "e696",
+          "kind": "heads-turn",
+          "time": 1995,
+          "peak": 4,
+          "parent": "e691",
+          "special": true
+        }
+      ]
+    },
+    {
+      "seed": "phase3-evening-83",
+      "policy": "D",
+      "score": 3625,
+      "troubles": 423,
+      "levels": [
+        13,
+        161,
+        237,
+        12,
+        0
+      ],
+      "maxAffected": 31,
+      "chain": 4,
+      "interventionScore": 329,
+      "types": 12,
+      "specials": 14,
+      "specialTypes": 6,
+      "specialScore": 3268,
+      "normalScore": 357,
+      "opportunities": 48,
+      "actions": 5,
+      "maxCrowd": 77,
+      "peakChecks": 4858,
+      "earnedCP": 453,
+      "spentCP": 400,
+      "trainingCP": 200,
+      "itemCP": 200,
+      "closingCP": 453,
+      "used": {
+        "noise": 2,
+        "can": 1
+      },
+      "trained": 2,
+      "roiScorePerCP": 0.8225,
+      "duelCount": 2,
+      "brawlCount": 0,
+      "naturalEvents": 422,
+      "attributedEvents": 1,
+      "observedEvents": 423,
+      "firstEvent": 2,
+      "firstCanFromEarningsAt": 102,
+      "belowCanPriceAt": null,
+      "nextCanAfterDepletionAt": null,
+      "waitAfterDepletion": null,
+      "longestEventGap": 243,
+      "longestSpecialGap": 258,
+      "eventInterval": 5.048936170212765,
+      "time": 2135.7,
+      "remaining": 0,
+      "missed": 2,
+      "restart": true,
+      "settlementReplay": false,
+      "specialsObserved": [
+        {
+          "id": "e43",
+          "kind": "chat-circle",
+          "time": 93,
+          "peak": 2,
+          "parent": "e42",
+          "special": true
+        },
+        {
+          "id": "e56",
+          "kind": "heads-turn",
+          "time": 228,
+          "peak": 4,
+          "parent": "e55",
+          "intervention": "i2-can",
+          "special": true
+        },
+        {
+          "id": "e68",
+          "kind": "debate",
+          "time": 477,
+          "peak": 2,
+          "parent": "e66",
+          "special": true
+        },
+        {
+          "id": "e120",
+          "kind": "migration",
+          "time": 732,
+          "peak": 2,
+          "parent": "e119",
+          "special": true
+        },
+        {
+          "id": "e122",
+          "kind": "heads-turn",
+          "time": 738,
+          "peak": 4,
+          "parent": "e120",
+          "special": true
+        },
+        {
+          "id": "e123",
+          "kind": "chaos",
+          "time": 741,
+          "peak": 2,
+          "parent": "e122",
+          "special": true
+        },
+        {
+          "id": "e180",
+          "kind": "migration",
+          "time": 957,
+          "peak": 2,
+          "parent": "e179",
+          "special": true
+        },
+        {
+          "id": "e199",
+          "kind": "heads-turn",
+          "time": 972,
+          "peak": 2,
+          "parent": "e180",
+          "special": true
+        },
+        {
+          "id": "e254",
+          "kind": "migration",
+          "time": 1182,
+          "peak": 4,
+          "parent": "e249",
+          "special": true
+        },
+        {
+          "id": "e281",
+          "kind": "duel",
+          "time": 1266,
+          "peak": 2,
+          "parent": "e274",
+          "contestants": 2,
+          "result": "dispersed",
+          "special": true
+        },
+        {
+          "id": "e378",
+          "kind": "heads-turn",
+          "time": 1476,
+          "peak": 4,
+          "parent": "e366",
+          "special": true
+        },
+        {
+          "id": "e493",
+          "kind": "debate",
+          "time": 1686,
+          "peak": 2,
+          "parent": "e481",
+          "special": true
+        },
+        {
+          "id": "e591",
+          "kind": "heads-turn",
+          "time": 1896,
+          "peak": 2,
+          "parent": "e584",
+          "special": true
+        },
+        {
+          "id": "e670",
+          "kind": "duel",
+          "time": 2064,
+          "peak": 2,
+          "parent": "e665",
+          "contestants": 2,
+          "result": "dispersed",
+          "special": true
+        }
+      ]
+    },
+    {
+      "seed": "phase3-evening-83",
+      "policy": "E",
+      "score": 2979,
+      "troubles": 392,
+      "levels": [
+        15,
+        136,
+        231,
+        10,
+        0
+      ],
+      "maxAffected": 28,
+      "chain": 2,
+      "interventionScore": 239,
+      "types": 11,
+      "specials": 11,
+      "specialTypes": 5,
+      "specialScore": 2625,
+      "normalScore": 354,
+      "opportunities": 48,
+      "actions": 10,
+      "maxCrowd": 76,
+      "peakChecks": 4642,
+      "earnedCP": 372,
+      "spentCP": 400,
+      "trainingCP": 0,
+      "itemCP": 400,
+      "closingCP": 372,
+      "used": {
+        "can": 10
+      },
+      "trained": 0,
+      "roiScorePerCP": 0.5975,
+      "duelCount": 1,
+      "brawlCount": 2,
+      "naturalEvents": 391,
+      "attributedEvents": 1,
+      "observedEvents": 392,
+      "firstEvent": 2,
+      "firstCanFromEarningsAt": 102,
+      "belowCanPriceAt": null,
+      "nextCanAfterDepletionAt": null,
+      "waitAfterDepletion": null,
+      "longestEventGap": 225,
+      "longestSpecialGap": 240,
+      "eventInterval": 5.425255102040816,
+      "time": 2126.7,
+      "remaining": 0,
+      "missed": 3,
+      "restart": true,
+      "settlementReplay": false,
+      "specialsObserved": [
+        {
+          "id": "e41",
+          "kind": "heads-turn",
+          "time": 93,
+          "peak": 4,
+          "parent": "e39",
+          "special": true
+        },
+        {
+          "id": "e51",
+          "kind": "heads-turn",
+          "time": 318,
+          "peak": 4,
+          "parent": "e49",
+          "intervention": "i7-can",
+          "special": true
+        },
+        {
+          "id": "e72",
+          "kind": "offer-wave",
+          "time": 528,
+          "peak": 2,
+          "parent": "e69",
+          "special": true
+        },
+        {
+          "id": "e122",
+          "kind": "heads-turn",
+          "time": 768,
+          "peak": 4,
+          "parent": "e119",
+          "special": true
+        },
+        {
+          "id": "e188",
+          "kind": "brawl",
+          "time": 981,
+          "peak": 4,
+          "parent": "e183",
+          "contestants": 3,
+          "result": "mediated",
+          "special": true
+        },
+        {
+          "id": "e245",
+          "kind": "heads-turn",
+          "time": 1191,
+          "peak": 4,
+          "parent": "e238",
+          "special": true
+        },
+        {
+          "id": "e336",
+          "kind": "heads-turn",
+          "time": 1404,
+          "peak": 2,
+          "parent": "e332",
+          "special": true
+        },
+        {
+          "id": "e418",
+          "kind": "heads-turn",
+          "time": 1614,
+          "peak": 4,
+          "parent": "e415",
+          "special": true
+        },
+        {
+          "id": "e521",
+          "kind": "debate",
+          "time": 1836,
+          "peak": 3,
+          "parent": "e517",
+          "special": true
+        },
+        {
+          "id": "e575",
+          "kind": "duel",
+          "time": 1926,
+          "peak": 4,
+          "parent": "e558",
+          "contestants": 2,
+          "result": "dispersed",
+          "special": true
+        },
+        {
+          "id": "e585",
+          "kind": "brawl",
+          "time": 1932,
+          "peak": 2,
+          "parent": "e575",
+          "contestants": 3,
+          "result": "retreated",
+          "special": true
+        }
+      ]
+    },
+    {
+      "seed": "phase3-evening-83",
+      "policy": "F",
+      "score": 4190,
+      "troubles": 427,
+      "levels": [
+        29,
+        139,
+        248,
+        11,
+        0
+      ],
+      "maxAffected": 32,
+      "chain": 3,
+      "interventionScore": 329,
+      "types": 11,
+      "specials": 14,
+      "specialTypes": 5,
+      "specialScore": 3824,
+      "normalScore": 366,
+      "opportunities": 48,
+      "actions": 5,
+      "maxCrowd": 80,
+      "peakChecks": 5249,
+      "earnedCP": 523,
+      "spentCP": 380,
+      "trainingCP": 100,
+      "itemCP": 280,
+      "closingCP": 543,
+      "used": {
+        "noise": 3,
+        "can": 1
+      },
+      "trained": 1,
+      "roiScorePerCP": 0.8657894736842106,
+      "duelCount": 3,
+      "brawlCount": 0,
+      "naturalEvents": 426,
+      "attributedEvents": 1,
+      "observedEvents": 427,
+      "firstEvent": 2,
+      "firstCanFromEarningsAt": 102,
+      "belowCanPriceAt": null,
+      "nextCanAfterDepletionAt": null,
+      "waitAfterDepletion": null,
+      "longestEventGap": 210,
+      "longestSpecialGap": 213,
+      "eventInterval": 4.985714285714286,
+      "time": 2128.9,
+      "remaining": 0,
+      "missed": 0,
+      "restart": true,
+      "settlementReplay": false,
+      "specialsObserved": [
+        {
+          "id": "e43",
+          "kind": "chat-circle",
+          "time": 93,
+          "peak": 2,
+          "parent": "e37",
+          "special": true
+        },
+        {
+          "id": "e55",
+          "kind": "heads-turn",
+          "time": 183,
+          "peak": 4,
+          "parent": "e54",
+          "intervention": "i3-can",
+          "special": true
+        },
+        {
+          "id": "e65",
+          "kind": "chat-circle",
+          "time": 393,
+          "peak": 2,
+          "parent": "e64",
+          "special": true
+        },
+        {
+          "id": "e84",
+          "kind": "chat-circle",
+          "time": 603,
+          "peak": 2,
+          "parent": "e82",
+          "special": true
+        },
+        {
+          "id": "e94",
+          "kind": "duel",
+          "time": 690,
+          "peak": 4,
+          "parent": "e93",
+          "contestants": 2,
+          "result": "mediated",
+          "special": true
+        },
+        {
+          "id": "e172",
+          "kind": "migration",
+          "time": 900,
+          "peak": 3,
+          "parent": "e168",
+          "special": true
+        },
+        {
+          "id": "e186",
+          "kind": "heads-turn",
+          "time": 918,
+          "peak": 2,
+          "parent": "e172",
+          "special": true
+        },
+        {
+          "id": "e185",
+          "kind": "duel",
+          "time": 918,
+          "peak": 2,
+          "parent": "e178",
+          "contestants": 2,
+          "result": "mediated",
+          "special": true
+        },
+        {
+          "id": "e187",
+          "kind": "chaos",
+          "time": 921,
+          "peak": 4,
+          "parent": "e186",
+          "special": true
+        },
+        {
+          "id": "e257",
+          "kind": "heads-turn",
+          "time": 1131,
+          "peak": 4,
+          "parent": "e253",
+          "special": true
+        },
+        {
+          "id": "e342",
+          "kind": "heads-turn",
+          "time": 1341,
+          "peak": 3,
+          "parent": "e333",
+          "special": true
+        },
+        {
+          "id": "e430",
+          "kind": "heads-turn",
+          "time": 1554,
+          "peak": 4,
+          "parent": "e428",
+          "special": true
+        },
+        {
+          "id": "e545",
+          "kind": "heads-turn",
+          "time": 1764,
+          "peak": 4,
+          "parent": "e533",
+          "special": true
+        },
+        {
+          "id": "e626",
+          "kind": "duel",
+          "time": 1950,
+          "peak": 2,
+          "parent": "e619",
+          "contestants": 2,
+          "result": "retreated",
+          "special": true
+        }
+      ]
+    }
+  ],
+  "errors": []
+}

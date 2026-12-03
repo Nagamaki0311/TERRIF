@@ -39,7 +39,9 @@ export function characterPose(pose: RenderPose, reaction = false): RigPose {
   const breath = Math.sin(phase) * .004;
   const hip = { x: 0, z: 0, h: lerp(BODY.standingHip, BODY.seatedHip, seated) - walk * .012 * (1 - Math.cos(phase * 2)) };
   const cue = pose.cue;
-  const cueLean = cue === 'withdraw' ? -.095 : cue === 'complain' ? .04 : cue === 'decline' ? -.03 : 0;
+  const cueLean = cue === 'square-off' ? .065 : cue === 'parry' ? .06 * Math.sin(phase)
+    : cue === 'retreat' ? -.11 : cue === 'stumble' ? .085 * Math.sin(phase)
+    : cue === 'pick-up' ? .08 : cue === 'withdraw' ? -.095 : cue === 'complain' ? .04 : cue === 'decline' ? -.03 : 0;
   const lean = cueLean + (pose.motion === 'sleep' ? .065 + Math.sin(phase) * .015 : pose.transitioning ? Math.sin(seated * Math.PI) * .10 : reaction ? -.035 : .008);
   const joints: Record<string, Joint> = { hip, support: { x: 0, z: 0, h: lerp(0, BODY.seat, seated) } };
   for (const [label, side] of [['L', -1], ['R', 1]] as const) {
@@ -57,6 +59,8 @@ export function characterPose(pose: RenderPose, reaction = false): RigPose {
     joints.head = add(joints.head, mul(right, shift));
     if (cue === 'surprise' || cue === 'wake') joints.head.h += .02;
     if (cue === 'shrug') joints.head.h -= .015;
+    if (cue === 'pick-up') joints.head.h -= .055;
+    if (cue === 'stumble') joints.head = add(joints.head, mul(right, .03 * Math.sin(phase)));
     if (cue === 'calm') joints.head = add(joints.head, mul(forward, .025));
   }
   for (const [label, side] of [['L', -1], ['R', 1]] as const) {
@@ -74,6 +78,11 @@ export function characterPose(pose: RenderPose, reaction = false): RigPose {
         decline: [side * .15, .22, .29], shrug: [side * .31, .04, .27],
         bag: [side * .10, .16, .13 + Math.sin(phase) * .025],
         wake: [side * .12, .13, side < 0 ? .47 : .08], withdraw: [side * .11, .20, .23],
+        'square-off': [side*.235, .18, .27],
+        parry: [side*.24, .18 + .07*Math.sin(phase+side), .28 + .035*Math.cos(phase+side)],
+        retreat: [side*.23, .22, .36],
+        stumble: [side*.36, .065 + .09*Math.sin(phase+side), .27],
+        'pick-up': [side*.13, .21, side < 0 ? .11 : .065],
       }[cue];
       hand = add(add(torso, mul(right, gestures[0])), { x: forward.x * gestures[1], z: forward.z * gestures[1], h: gestures[2] });
     }
