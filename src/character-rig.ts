@@ -42,7 +42,11 @@ export function characterPose(pose: RenderPose, reaction = false): RigPose {
   const cueLean = cue === 'square-off' ? .065 : cue === 'parry' ? .06 * Math.sin(phase)
     : cue === 'retreat' ? -.11 : cue === 'stumble' ? .085 * Math.sin(phase)
     : cue === 'pick-up' ? .08 : cue === 'withdraw' ? -.095 : cue === 'complain' ? .04 : cue === 'decline' ? -.03 : 0;
-  const lean = cueLean + (pose.motion === 'sleep' ? .065 + Math.sin(phase) * .015 : pose.transitioning ? Math.sin(seated * Math.PI) * .10 : reaction ? -.035 : .008);
+  // Preserve the support and bones. Only the upper body anticipates and recoils for a few frames.
+  const cartoon = pose.cartoonPhase === 1 ? { stretch: -.035, lean: -.036 }
+    : pose.cartoonPhase === 2 ? { stretch: .052, lean: .055 }
+    : pose.cartoonPhase === 3 ? { stretch: -.012, lean: -.019 } : { stretch: 0, lean: 0 };
+  const lean = cueLean + cartoon.lean + (pose.motion === 'sleep' ? .065 + Math.sin(phase) * .015 : pose.transitioning ? Math.sin(seated * Math.PI) * .10 : reaction ? -.035 : .008);
   const joints: Record<string, Joint> = { hip, support: { x: 0, z: 0, h: lerp(0, BODY.seat, seated) } };
   for (const [label, side] of [['L', -1], ['R', 1]] as const) {
     const legHip = add(hip, mul(right, side * .085));
@@ -50,7 +54,7 @@ export function characterPose(pose: RenderPose, reaction = false): RigPose {
     const foot = add(mul(right, side * .085), { x: forward.x * (seated * .412 + walk * stride * .15), z: forward.z * (seated * .412 + walk * stride * .15), h: BODY.ankle + walk * Math.max(0, stride) * .075 });
     joints[`hip${label}`] = legHip; joints[`knee${label}`] = kneeBetween(legHip, foot, forward); joints[`foot${label}`] = foot;
   }
-  const torso = add(hip, { x: forward.x * lean, z: forward.z * lean, h: breath });
+  const torso = add(hip, { x: forward.x * lean, z: forward.z * lean, h: breath + cartoon.stretch });
   joints.chest = add(torso, { x: 0, z: 0, h: .24 });
   joints.neck = add(torso, { x: 0, z: 0, h: BODY.neck });
   joints.head = add(joints.neck, { x: forward.x * (pose.motion === 'sleep' ? .025 : 0), z: forward.z * (pose.motion === 'sleep' ? .025 : 0), h: .145 });
@@ -117,7 +121,7 @@ type Face = { vertices: Joint[]; color: string; order: number };
 const tint = (hex: string, delta: number) => '#' + [1, 3, 5].map(i => Math.max(0, Math.min(255, parseInt(hex.slice(i, i + 2), 16) + delta)).toString(16).padStart(2, '0')).join('');
 const INK = '#26313a';
 /** Independent runtime-generated art. Existing source pixels are not claimed as its provenance. */
-function paintCharacter(ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D, person: Passenger, pose: RenderPose, reaction = false): void {
+function paintCharacter(ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D, person: Pick<Passenger, 'kind' | 'appearance' | 'luggage' | 'bagMode'>, pose: RenderPose, reaction = false): void {
   const rig = characterPose(pose, reaction), { joints: j, forward: f, right: r } = rig, look = characterDesign(person);
   const faces: Face[] = [];
   const face = (vertices: Joint[], color: string, bias = 0) => faces.push({ vertices, color, order: vertices.reduce((sum, p) => sum + p.x - p.z, 0) / vertices.length + bias });
@@ -249,14 +253,14 @@ let rasterBudget = Infinity;
 let rasterSpent = 0;
 /** Limit only repeated phase rasterization; exact identity/direction/posture changes remain immediate. */
 export function beginCharacterFrame(): void { rasterBudget = 3; rasterSpent = 0; }
-export function drawCharacter(ctx: CanvasRenderingContext2D, person: Passenger, pose: RenderPose, reaction = false): void {
+export function drawCharacter(ctx: CanvasRenderingContext2D, person: Pick<Passenger, 'kind' | 'appearance' | 'luggage' | 'bagMode'>, pose: RenderPose, reaction = false): void {
   const phase = Math.round((pose.seconds * animationFrequency(pose.motion) + pose.phase * Math.PI * 2) / (Math.PI * 2) * 12);
   const seated = Math.round(pose.seated * 16) / 16;
   const rawAngle = pose.heading ?? heading(pose.direction);
   const angle = Math.round(Math.atan2(Math.sin(rawAngle), Math.cos(rawAngle)) / (Math.PI / 12)) * (Math.PI / 12);
-  const key = [person.kind, person.appearance.style, pose.motion, ((phase % 12) + 12) % 12, seated, angle, person.luggage ? person.bagMode : 'none', Number(reaction), pose.cue ?? '', pose.headTurn ?? 0].join('/');
+  const key = [person.kind, person.appearance.style, pose.motion, ((phase % 12) + 12) % 12, seated, angle, person.luggage ? person.bagMode : 'none', Number(reaction), pose.cue ?? '', pose.headTurn ?? 0, pose.cartoonPhase ?? 0].join('/');
   let sprite = sprites.get(key);
-  const semanticKey = [person.kind, person.appearance.style, pose.motion, seated, angle, person.luggage ? person.bagMode : 'none', Number(reaction), pose.cue ?? '', pose.headTurn ?? 0].join('/');
+  const semanticKey = [person.kind, person.appearance.style, pose.motion, seated, angle, person.luggage ? person.bagMode : 'none', Number(reaction), pose.cue ?? '', pose.headTurn ?? 0, pose.cartoonPhase ?? 0].join('/');
   if (!sprite && rasterSpent >= rasterBudget) {
     // A skipped visual phase never substitutes another identity, direction, pose, action or bag state.
     const previous = priorPoses.get(semanticKey);

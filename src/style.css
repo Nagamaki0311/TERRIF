@@ -186,3 +186,13 @@ dialog section > p { margin: 12px 0; line-height: 1.8; }
 #large-event[data-kind="brawl"] { background: linear-gradient(110deg,#502f40,#75384a,#182c38); border-color:#f1aa95; }
 #large-event small, .journey-record small { display: block; }
 .reduced-effects #large-event.active { animation: none; visibility: visible; }
+
+.prepare-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 8px 0; }
+.formation-passenger { display: flex; align-items: center; gap: 8px; }
+.formation-passenger canvas { flex: 0 0 auto; }
+.roster-actions { display: flex; gap: 5px; flex-wrap: wrap; justify-content: flex-end; }
+.formation-passenger .profile-portrait { width: 34px; height: 40px; }
+@media (max-width: 520px) {
+  .prepare-actions button { flex: 1 0 auto; }
+  .roster-actions { max-width: 140px; }
+}

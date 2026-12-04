@@ -15,9 +15,26 @@ const AUDIO_FILES = {
   cancel: 'ui-cancel.wav',
   invalid: 'ui-invalid.wav',
   depart: 'ui-depart.wav',
+  cartoonPop: 'cartoon-pop.wav',
+  cartoonImpact: 'cartoon-impact.wav',
+  cartoonBurst: 'cartoon-burst.wav',
+  cartoonSteam: 'cartoon-steam.wav',
+  cartoonStars: 'cartoon-stars.wav',
+  cartoonScuffle: 'cartoon-scuffle.wav',
+  cartoonResolve: 'cartoon-resolve.wav',
 } as const;
 
 type SoundName = keyof typeof AUDIO_FILES;
+export type CartoonCue = 'pop' | 'impact' | 'burst' | 'steam' | 'stars' | 'scuffle' | 'resolve';
+const CARTOON_CUES: Record<CartoonCue, readonly [SoundName, number, number]> = {
+  pop: ['cartoonPop', .25, 1.06],
+  impact: ['cartoonImpact', .34, 1],
+  burst: ['cartoonBurst', .37, 1],
+  steam: ['cartoonSteam', .20, 1],
+  stars: ['cartoonStars', .23, 1],
+  scuffle: ['cartoonScuffle', .31, 1.02],
+  resolve: ['cartoonResolve', .24, 1],
+};
 export type AudioOperation = 'select' | 'move' | 'confirm' | 'cancel' | 'navigate' | 'invalid' | 'depart' | 'earn' | 'purchase' | 'train' | 'unlock' | 'item' | 'roll' | 'shake' | 'hold' | 'resume-train' | 'settle-event';
 const OPERATION_CUES: Record<AudioOperation, readonly [SoundName, number, number]> = {
   select: ['select', 0.3, 1],
@@ -76,6 +93,8 @@ export class GameAudio {
   private enabled = false;
   private playbackGeneration = 0;
   private pendingGesture: { kind: AudioOperation | 'placement'; at: number } | null = null;
+  private lastCartoonSound = -Infinity;
+  private lastCartoonCue: CartoonCue | null = null;
 
   get muted(): boolean { return this.settings.muted; }
   get musicEnabled(): boolean { return this.settings.musicEnabled; }
@@ -166,6 +185,20 @@ export class GameAudio {
 
   playOmen(): void { this.playSample('reaction', .16, .86); }
 
+  /** Play on the visual beat. Skipped frames and locked audio never queue old accents. */
+  playCartoon(cue: CartoonCue, scale = 1): void {
+    if (!this.enabled || this.settings.muted) return;
+    const now = performance.now();
+    const repeatedInterval = cue === 'scuffle' ? 420 : 125;
+    if (now - this.lastCartoonSound < (cue === this.lastCartoonCue ? repeatedInterval : 76)) return;
+    this.lastCartoonSound = now;
+    this.lastCartoonCue = cue;
+    const weight = Number.isFinite(scale) ? Math.max(.5, Math.min(2, scale)) : 1;
+    const [sample, gain, rate] = CARTOON_CUES[cue];
+    this.playSample(sample, gain * (.65 + weight * .35), rate * (1.06 - weight * .06));
+    if (cue === 'burst' || cue === 'scuffle') this.duckMusic(.52);
+  }
+
   /** Event families reuse the original body/resonance samples; one accent per 900ms. */
   private lastIncidentSound = -Infinity;
   playIncident(type: string, level = 1, special?: string): void {
@@ -193,6 +226,8 @@ export class GameAudio {
   stop(): void {
     this.playbackGeneration++;
     this.lastIncidentSound = -Infinity;
+    this.lastCartoonSound = -Infinity;
+    this.lastCartoonCue = null;
     this.pendingGesture = null;
     this.stopMusic();
     for (const source of this.voices.keys()) {

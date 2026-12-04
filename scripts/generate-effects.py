@@ -2,6 +2,7 @@
 Damped resonators reuse the project's original /tmp/terrif-compose.py technique.
 """
 import json
+import sys
 import wave
 from pathlib import Path
 import numpy as np
@@ -91,8 +92,52 @@ sounds.update({
     'ui-depart.wav': layer(.72, [(0,air(.56,.23),.55,-.16),
         (.3,modal(.36,[(104,.3,.075),(216,.13,.055),(571,.04,.04)],.018),.6,.16)],.11),
 })
+
+# Independent original cartoon foley. Separate seed keeps the original bank
+# byte-for-byte reproducible while these sounds are adjusted.
+rng = np.random.default_rng(270313)
+
+
+def sweep(duration, start, end, decay, harmonic=.23):
+    t = np.arange(round(duration * RATE)) / RATE
+    # Integrate an exponentially falling resonance rather than stepping pitch.
+    cycles = end*t + (start-end)*decay*(1-np.exp(-t/decay))
+    phase = 2*np.pi*cycles
+    envelope = (1-np.exp(-t/.002)) * np.exp(-t/(duration*.23))
+    return envelope * (np.sin(phase) + harmonic*np.sin(phase*2.17))
+
+
+def knock(pitch=1):
+    return modal(.18, [(114*pitch,.48,.046), (282*pitch,.29,.028),
+                       (558*pitch,.23,.017), (1131*pitch,.10,.009)], .10)
+
+
+cartoon = {
+    'cartoon-pop.wav': layer(.18, [(0,sweep(.12,640,194,.014),.8,.06),
+        (.003,knock(1.8),.34,-.08)], .06),
+    'cartoon-impact.wav': layer(.28, [(0,knock(),1,-.08),
+        (.012,sweep(.21,165,75,.024),.56,.12), (.005,air(.12,.03),.23,-.09)], .09),
+    'cartoon-burst.wav': layer(.47, [(0,knock(.78),1,-.18),
+        (.024,knock(1.36),.58,.25), (.01,sweep(.29,176,62,.031),.7,.04),
+        (.029,air(.31,.09),.46,.16)], .13),
+    'cartoon-steam.wav': layer(.42, [(0,air(.39,.095),.9,-.10),
+        (.052,sweep(.23,920,660,.071,.07),.12,.18)], .05),
+    'cartoon-stars.wav': layer(.43, [(0,modal(.19,[(1046,.41,.075),(2098,.1,.034)], .009),.72,-.26),
+        (.047,modal(.22,[(1568,.34,.075),(2709,.09,.042)], .009),.68,.24),
+        (.108,modal(.24,[(1760,.34,.069),(3161,.08,.039)], .008),.52,-.03)], .12),
+    'cartoon-scuffle.wav': layer(.57, [(0,knock(1.18),.82,-.22),
+        (.018,air(.45,.15),.46,0), (.071,sweep(.14,490,168,.022),.45,.25),
+        (.148,knock(.88),.77,.31), (.218,knock(1.26),.54,-.28),
+        (.313,knock(.73),.76,.08)], .08),
+    'cartoon-resolve.wav': layer(.52, [(0,air(.27,.065),.53,.07),
+        (.035,sweep(.25,299,133,.068,.12),.69,-.14),
+        (.18,modal(.26,[(142,.33,.078),(321,.1,.049)], .009),.5,.08)], .11),
+}
+
+cartoon_only = '--cartoon-only' in sys.argv
+bank = cartoon if cartoon_only else {**sounds, **cartoon}
 metrics = []
-for name, signal in sounds.items():
+for name, signal in bank.items():
     assert np.isfinite(signal).all() and np.max(np.abs(signal)) < .8
     with wave.open(str(ROOT/name), 'wb') as output:
         output.setnchannels(2)
@@ -103,9 +148,11 @@ for name, signal in sounds.items():
                     'peak': round(float(np.max(np.abs(signal))),4),
                     'rms': round(float(np.sqrt(np.mean(signal**2))),4)})
 credits = json.loads((ROOT/'credits.json').read_text())
-credits['effects'] = 'Original layered damped wood and metal resonators, body impacts, rising harmonic blooms, filtered pneumatic airflow, mechanical UI clicks, and short stereo room tails. No external samples.'
-credits['files'] = ['night-express.ogg', *sounds.keys()]
-credits['effectsGenerator'] = 'scripts/generate-effects.py; fixed seeds 270311 (events) and 270312 (air and UI); 22050 Hz / stereo / 16-bit PCM'
-credits['effectsValidation'] = metrics
+credits['effects'] = 'Original damped resonators, body impacts, pneumatic airflow, mechanical UI clicks and cartoon foley using swept resonances, filtered air, wood strikes and bell overtones. No external samples.'
+credits['files'] = ['night-express.ogg', *sounds, *cartoon]
+credits['effectsGenerator'] = 'scripts/generate-effects.py; --cartoon-only regenerates just the cartoon bank; seeds 270311, 270312, 270313; 22050 Hz / stereo / 16-bit PCM'
+credits['effectsValidation'] = ([
+    info for info in credits['effectsValidation'] if info['file'] not in cartoon
+] if cartoon_only else []) + metrics
 (ROOT/'credits.json').write_text(json.dumps(credits, ensure_ascii=False, indent=2)+'\n')
 print(json.dumps(metrics, indent=2))

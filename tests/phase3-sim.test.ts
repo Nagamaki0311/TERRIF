@@ -1,15 +1,15 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {applyItem, createWorld, previewItem, removeItem, restoreWorld, serializeWorld, tick, type Incident} from '../src/sim.ts';
+import {applyItem, createWorld, previewItem, recordRiderBoarded, removeItem, restoreWorld, serializeWorld, tick, type Incident} from '../src/sim.ts';
 import {buyItem, createProfile, restoreProfile, serializeProfile, startRun, useItem, refundItem} from '../src/economy.ts';
 
 test('item preview is pure and placed items roundtrip; paused management removes once',()=>{
  const world=createWorld('item-floor');
  const before=serializeWorld(world);
- assert.equal(previewItem(world,'can',{x:0,z:1.4}).applied,false);
- assert.equal(previewItem(world,'can',{x:0,z:0}).applied,true);
+ assert.equal(previewItem(world,'bottle',{x:0,z:1.4}).applied,false);
+ assert.equal(previewItem(world,'bottle',{x:0,z:0}).applied,true);
  assert.equal(serializeWorld(world),before);
- assert.equal(applyItem(world,'can',{x:0,z:0}).applied,true);
+ assert.equal(applyItem(world,'bottle',{x:0,z:0}).applied,true);
  assert.ok(world.items?.length===1);
  const saved=serializeWorld(world);
  assert.equal(serializeWorld(restoreWorld(saved)!),saved);
@@ -59,6 +59,9 @@ test('actual conflict advances from omen and away from missing contestants, neve
     stress:95,fatigue:8,patience:.3,nextDecision:200,lastIncident:102});
  }
  const [first,second]=world.passengers;
+ first.profileId = 'rider-1';
+ first.training = {level: 2, traits: {thickSkin: 1}};
+ recordRiderBoarded(world, first.profileId);
  const parent:Incident={
   id:'e0',type:'complaint',title:'不満の声',detail:'声が重なる',time:101,until:120,
   point:{x:first.x,z:first.z},participants:[first.id,second.id],sourceRefs:['T338'],status:'active',parentId:null,
@@ -77,7 +80,11 @@ test('actual conflict advances from omen and away from missing contestants, neve
  assert.equal(duel.status,'resolved');
  assert.equal(second.intent,'exit');
  assert.equal(duel.special.result,'dispersed');
- assert.ok(restoreWorld(serializeWorld(world)));
+ assert.equal(world.riderActivity?.['rider-1'].duels, 1);
+ const restored = restoreWorld(serializeWorld(world));
+ assert.ok(restored);
+ tick(restored, 1);
+ assert.equal(restored.riderActivity?.['rider-1'].duels, 1);
 });
 
 
@@ -85,28 +92,28 @@ test('invalid placement preserves a purchased item across reload, and consuming 
   let world = createWorld('item-floor');
   let profile = createProfile();
   startRun(profile);
-  assert.ok(buyItem(profile, 'marker').ok);
+  assert.ok(buyItem(profile, 'bottle').ok);
   const balance = profile.cp;
-  assert.equal(useItem(profile, 'marker', () => applyItem(world, 'marker', {x:0,z:1.4})).ok, false);
-  assert.equal(profile.inventory.marker, 1);
+  assert.equal(useItem(profile, 'bottle', () => applyItem(world, 'bottle', {x:0,z:1.4})).ok, false);
+  assert.equal(profile.inventory.bottle, 1);
   assert.equal(profile.cp, balance);
-  assert.ok(useItem(profile, 'marker', () => applyItem(world, 'marker', {x:0,z:0})).ok);
+  assert.ok(useItem(profile, 'bottle', () => applyItem(world, 'bottle', {x:0,z:0})).ok);
 
   const data = JSON.stringify({world:serializeWorld(world), profile:serializeProfile(profile)});
   const stored = JSON.parse(data);
   world = restoreWorld(stored.world)!;
   profile = restoreProfile(stored.profile)!;
   assert.ok(world && profile);
-  assert.equal(profile.inventory.marker, 0);
-  assert.equal(profile.run?.used.marker, 1);
+  assert.equal(profile.inventory.bottle, 0);
+  assert.equal(profile.run?.used.bottle, 1);
   assert.equal(profile.cp, balance);
   assert.equal(world.items?.length, 1);
-  assert.equal(useItem(profile, 'marker', () => applyItem(world, 'marker', {x:1,z:0})).ok, false);
+  assert.equal(useItem(profile, 'bottle', () => applyItem(world, 'bottle', {x:1,z:0})).ok, false);
   world.paused = true;
   const id = world.items![0].id;
-  assert.ok(refundItem(profile, 'marker', () => removeItem(world, id)).ok);
-  assert.equal(refundItem(profile, 'marker', () => removeItem(world, id)).ok, false);
-  assert.equal(profile.inventory.marker, 1);
+  assert.ok(refundItem(profile, 'bottle', () => removeItem(world, id)).ok);
+  assert.equal(refundItem(profile, 'bottle', () => removeItem(world, id)).ok, false);
+  assert.equal(profile.inventory.bottle, 1);
   assert.equal(world.items?.length, 0);
 });
 
@@ -156,4 +163,55 @@ test('influence training makes an existing complaint reach a more distant rider'
   tick(trained, 1);
   assert.ok(!original.incidents[0].affectedIds?.includes(listener.id));
   assert.ok(trained.incidents[0].affectedIds?.includes(listener.id));
+});
+
+test('selected riders board the scheduled station, retain their destination, and cannot board twice',()=>{
+ const template=createWorld('scheduled-source').passengers[0];
+ const rider={id:'rider-1',kind:template.kind,age:template.age,appearance:template.appearance,training:{level:2,traits:{temper:1}}};
+ const world=createWorld('scheduled-run',[{rider,board:1,alight:3}]);
+ assert.ok(!world.passengers.some(p=>p.profileId===rider.id));
+ assert.equal(world.rosterSchedule?.[0].status,'scheduled');
+ Object.assign(world,{time:510,step:5100,stationIndex:1,phase:'boarding',stopStartedAt:510,boardingRemaining:10,nextBoardingAt:510});
+ for(let i=0;i<8&&!world.passengers.some(p=>p.profileId===rider.id);i++)tick(world,1);
+ const p=world.passengers.find(p=>p.profileId===rider.id);
+ assert.equal(p?.destination,3);
+ assert.equal(p?.boardedAt,1);
+ assert.equal(world.rosterSchedule?.[0].status,'boarded');
+ assert.ok(restoreWorld(serializeWorld(world)));
+ world.passengers=world.passengers.filter(other=>other!==p);
+ for(let i=0;i<9;i++)tick(world,1);
+ assert.ok(!world.passengers.some(other=>other.profileId===rider.id));
+});
+
+test('formation rider drink is temporary, and recoverable items return exactly once when the trip finishes',()=>{
+ const template=createWorld('awaken-source').passengers[0];
+ const rider={id:'rider-1',kind:template.kind,age:template.age,appearance:template.appearance,training:{level:2,traits:{influence:1}}};
+ const world=createWorld('item-floor',[rider]);
+ const riderInWorld=world.passengers.find(person=>person.profileId===rider.id)!;
+ assert.ok(applyItem(world,'drink',riderInWorld,riderInWorld.id).applied);
+ assert.ok(!applyItem(world,'drink',riderInWorld,riderInWorld.id).applied);
+ assert.equal(riderInWorld.awakened,true);
+ assert.equal(restoreWorld(serializeWorld(world))?.passengers.find(person=>person.profileId===rider.id)?.awakened,true);
+ Object.assign(world,{time:2399.9,step:23999,stationIndex:6,phase:'boarding',stopStartedAt:2390,boardingRemaining:0});
+ assert.ok(applyItem(world,'bottle',{x:0,z:0}).applied);
+ tick(world,.1);
+ assert.equal(world.phase,'finished');
+ assert.equal(riderInWorld.awakened,undefined);
+ assert.equal(world.recoveredItems?.length,1);
+ assert.ok(restoreWorld(serializeWorld(world)));
+ tick(world,1);
+ assert.equal(world.recoveredItems?.length,1);
+});
+
+test('legacy can preserves its historical item ID and recovers a bottle after expiration', () => {
+  const world = createWorld('legacy-active-can');
+  Object.assign(world, {phase: 'running', time: 100, step: 1000, boardingRemaining: 0, nextItemId: 1});
+  world.items = [{id: 'i0-can', kind: 'can', x: 9, z: 0, startsAt: 75, expiresAt: 101}];
+  const resumed = restoreWorld(serializeWorld(world));
+  assert.ok(resumed);
+  tick(resumed, 1);
+  assert.deepEqual(resumed.recoveredItems, [{id: 'i0-can', kind: 'bottle'}]);
+  assert.ok(restoreWorld(serializeWorld(resumed)));
+  tick(resumed, 1);
+  assert.deepEqual(resumed.recoveredItems, [{id: 'i0-can', kind: 'bottle'}]);
 });

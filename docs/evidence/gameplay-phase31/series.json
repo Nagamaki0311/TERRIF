@@ -1,0 +1,2627 @@
+{
+  "sourceHashes": {
+    "src/sim.ts": "dc89358dfa21507fa18021b85dcbeb6f266adf6f487ce724366cbc6061b95863",
+    "src/economy.ts": "3063c62d9d912ebf6267a5a6283fcaccd4299d7211615623f1930004d9601767",
+    "scripts/measure-phase31.ts": "9dc547cd040e933e53c89d86b1760312aee910f356e7476dcf2295ce118fafa0"
+  },
+  "results": [
+    {
+      "seed": "commute-1",
+      "policy": "F",
+      "variant": "unselected",
+      "openingCP": 400,
+      "formation": [],
+      "rideSeconds": {
+        "rider-1": 2064
+      },
+      "score": 6193,
+      "troubles": 529,
+      "levels": [
+        27,
+        204,
+        291,
+        5,
+        2
+      ],
+      "maxAffected": 31,
+      "chain": 3,
+      "interventionScore": 5367,
+      "types": 12,
+      "specials": 22,
+      "specialTypes": 5,
+      "specialScore": 5846,
+      "normalScore": 347,
+      "opportunities": 71,
+      "actions": 71,
+      "maxCrowd": 80,
+      "peakChecks": 5376,
+      "earnedCP": 1238,
+      "spentCP": 375,
+      "trainingCP": 85,
+      "itemCP": 290,
+      "closingCP": 1263,
+      "used": {
+        "bottle": 68,
+        "puddle": 2
+      },
+      "trained": 1,
+      "roiScorePerCP": 14.312,
+      "duelCount": 2,
+      "brawlCount": 0,
+      "naturalEvents": 484,
+      "attributedEvents": 45,
+      "observedEvents": 529,
+      "firstEvent": 4,
+      "firstCanFromEarningsAt": 222,
+      "belowCanPriceAt": null,
+      "nextCanAfterDepletionAt": null,
+      "waitAfterDepletion": null,
+      "longestEventGap": 95,
+      "longestSpecialGap": 234,
+      "eventInterval": 4.025141776937619,
+      "time": 2129.3,
+      "remaining": 0,
+      "missed": 6,
+      "restart": true,
+      "settlementReplay": false,
+      "specialsObserved": [
+        {
+          "id": "e31",
+          "kind": "debate",
+          "time": 219,
+          "peak": 2,
+          "parent": "e30",
+          "special": true
+        },
+        {
+          "id": "e53",
+          "kind": "migration",
+          "time": 303,
+          "peak": 2,
+          "parent": "e52",
+          "intervention": "i9-bottle",
+          "special": true
+        },
+        {
+          "id": "e54",
+          "kind": "heads-turn",
+          "time": 309,
+          "peak": 3,
+          "parent": "e53",
+          "intervention": "i9-bottle",
+          "special": true
+        },
+        {
+          "id": "e56",
+          "kind": "chaos",
+          "time": 312,
+          "peak": 2,
+          "parent": "e54",
+          "intervention": "i9-bottle",
+          "special": true
+        },
+        {
+          "id": "e80",
+          "kind": "heads-turn",
+          "time": 519,
+          "peak": 4,
+          "parent": "e76",
+          "intervention": "i16-bottle",
+          "special": true
+        },
+        {
+          "id": "e127",
+          "kind": "heads-turn",
+          "time": 753,
+          "peak": 4,
+          "parent": "e123",
+          "intervention": "i24-bottle",
+          "special": true
+        },
+        {
+          "id": "e169",
+          "kind": "migration",
+          "time": 873,
+          "peak": 3,
+          "parent": "e168",
+          "intervention": "i28-bottle",
+          "special": true
+        },
+        {
+          "id": "e206",
+          "kind": "heads-turn",
+          "time": 963,
+          "peak": 4,
+          "parent": "e204",
+          "intervention": "i31-bottle",
+          "special": true
+        },
+        {
+          "id": "e250",
+          "kind": "migration",
+          "time": 1083,
+          "peak": 3,
+          "parent": "e245",
+          "intervention": "i34-bottle",
+          "special": true
+        },
+        {
+          "id": "e264",
+          "kind": "heads-turn",
+          "time": 1110,
+          "peak": 3,
+          "parent": "e250",
+          "intervention": "i34-bottle",
+          "special": true
+        },
+        {
+          "id": "e266",
+          "kind": "chaos",
+          "time": 1113,
+          "peak": 5,
+          "parent": "e264",
+          "intervention": "i34-bottle",
+          "special": true
+        },
+        {
+          "id": "e352",
+          "kind": "migration",
+          "time": 1308,
+          "peak": 2,
+          "parent": "e351",
+          "intervention": "i42-bottle",
+          "special": true
+        },
+        {
+          "id": "e363",
+          "kind": "heads-turn",
+          "time": 1323,
+          "peak": 2,
+          "parent": "e352",
+          "intervention": "i42-bottle",
+          "special": true
+        },
+        {
+          "id": "e411",
+          "kind": "duel",
+          "time": 1404,
+          "peak": 4,
+          "parent": "e405",
+          "contestants": 2,
+          "result": "dispersed",
+          "special": true
+        },
+        {
+          "id": "e480",
+          "kind": "migration",
+          "time": 1527,
+          "peak": 2,
+          "parent": "e478",
+          "intervention": "i49-bottle",
+          "special": true
+        },
+        {
+          "id": "e486",
+          "kind": "heads-turn",
+          "time": 1533,
+          "peak": 2,
+          "parent": "e480",
+          "intervention": "i49-bottle",
+          "special": true
+        },
+        {
+          "id": "e487",
+          "kind": "chaos",
+          "time": 1536,
+          "peak": 4,
+          "parent": "e486",
+          "intervention": "i49-bottle",
+          "special": true
+        },
+        {
+          "id": "e580",
+          "kind": "duel",
+          "time": 1713,
+          "peak": 2,
+          "parent": "e577",
+          "contestants": 2,
+          "result": "mediated",
+          "special": true
+        },
+        {
+          "id": "e657",
+          "kind": "heads-turn",
+          "time": 1854,
+          "peak": 3,
+          "parent": "e656",
+          "intervention": "i60-bottle",
+          "special": true
+        },
+        {
+          "id": "e702",
+          "kind": "migration",
+          "time": 1935,
+          "peak": 2,
+          "parent": "e701",
+          "intervention": "i63-bottle",
+          "special": true
+        },
+        {
+          "id": "e714",
+          "kind": "heads-turn",
+          "time": 1962,
+          "peak": 4,
+          "parent": "e702",
+          "intervention": "i63-bottle",
+          "special": true
+        },
+        {
+          "id": "e716",
+          "kind": "chaos",
+          "time": 1965,
+          "peak": 5,
+          "parent": "e714",
+          "intervention": "i63-bottle",
+          "special": true
+        }
+      ]
+    },
+    {
+      "seed": "commute-2",
+      "policy": "F",
+      "variant": "unselected",
+      "openingCP": 1263,
+      "formation": [],
+      "rideSeconds": {
+        "rider-2": 2094
+      },
+      "score": 5806,
+      "troubles": 429,
+      "levels": [
+        25,
+        178,
+        214,
+        9,
+        3
+      ],
+      "maxAffected": 27,
+      "chain": 3,
+      "interventionScore": 4982,
+      "types": 11,
+      "specials": 22,
+      "specialTypes": 4,
+      "specialScore": 5460,
+      "normalScore": 346,
+      "opportunities": 72,
+      "actions": 70,
+      "maxCrowd": 79,
+      "peakChecks": 4891,
+      "earnedCP": 1161,
+      "spentCP": 325,
+      "trainingCP": 85,
+      "itemCP": 240,
+      "closingCP": 2099,
+      "used": {
+        "bottle": 67,
+        "puddle": 2
+      },
+      "trained": 1,
+      "roiScorePerCP": 15.329230769230769,
+      "duelCount": 2,
+      "brawlCount": 0,
+      "naturalEvents": 392,
+      "attributedEvents": 37,
+      "observedEvents": 429,
+      "firstEvent": 1,
+      "firstCanFromEarningsAt": 114,
+      "belowCanPriceAt": null,
+      "nextCanAfterDepletionAt": null,
+      "waitAfterDepletion": null,
+      "longestEventGap": 198,
+      "longestSpecialGap": 219,
+      "eventInterval": 4.973426573426573,
+      "time": 2133.6,
+      "remaining": 0,
+      "missed": 4,
+      "restart": true,
+      "settlementReplay": false,
+      "specialsObserved": [
+        {
+          "id": "e44",
+          "kind": "heads-turn",
+          "time": 111,
+          "peak": 4,
+          "parent": "e43",
+          "intervention": "i2-bottle",
+          "special": true
+        },
+        {
+          "id": "e56",
+          "kind": "heads-turn",
+          "time": 321,
+          "peak": 4,
+          "parent": "e55",
+          "intervention": "i9-bottle",
+          "special": true
+        },
+        {
+          "id": "e74",
+          "kind": "migration",
+          "time": 513,
+          "peak": 2,
+          "parent": "e73",
+          "intervention": "i16-bottle",
+          "special": true
+        },
+        {
+          "id": "e84",
+          "kind": "heads-turn",
+          "time": 531,
+          "peak": 3,
+          "parent": "e74",
+          "intervention": "i16-bottle",
+          "special": true
+        },
+        {
+          "id": "e88",
+          "kind": "chaos",
+          "time": 534,
+          "peak": 5,
+          "parent": "e84",
+          "intervention": "i16-bottle",
+          "special": true
+        },
+        {
+          "id": "e124",
+          "kind": "heads-turn",
+          "time": 756,
+          "peak": 4,
+          "parent": "e123",
+          "intervention": "i24-bottle",
+          "special": true
+        },
+        {
+          "id": "e187",
+          "kind": "migration",
+          "time": 963,
+          "peak": 2,
+          "parent": "e185",
+          "intervention": "i30-bottle",
+          "special": true
+        },
+        {
+          "id": "e193",
+          "kind": "heads-turn",
+          "time": 969,
+          "peak": 4,
+          "parent": "e187",
+          "intervention": "i30-bottle",
+          "special": true
+        },
+        {
+          "id": "e195",
+          "kind": "chaos",
+          "time": 972,
+          "peak": 5,
+          "parent": "e193",
+          "intervention": "i30-bottle",
+          "special": true
+        },
+        {
+          "id": "e251",
+          "kind": "migration",
+          "time": 1176,
+          "peak": 2,
+          "parent": "e250",
+          "intervention": "i38-bottle",
+          "special": true
+        },
+        {
+          "id": "e252",
+          "kind": "heads-turn",
+          "time": 1182,
+          "peak": 4,
+          "parent": "e251",
+          "intervention": "i38-bottle",
+          "special": true
+        },
+        {
+          "id": "e330",
+          "kind": "heads-turn",
+          "time": 1392,
+          "peak": 3,
+          "parent": "e325",
+          "special": true
+        },
+        {
+          "id": "e360",
+          "kind": "migration",
+          "time": 1473,
+          "peak": 2,
+          "parent": "e359",
+          "intervention": "i48-bottle",
+          "special": true
+        },
+        {
+          "id": "e370",
+          "kind": "heads-turn",
+          "time": 1482,
+          "peak": 4,
+          "parent": "e360",
+          "intervention": "i48-bottle",
+          "special": true
+        },
+        {
+          "id": "e372",
+          "kind": "chaos",
+          "time": 1485,
+          "peak": 5,
+          "parent": "e370",
+          "intervention": "i48-bottle",
+          "special": true
+        },
+        {
+          "id": "e482",
+          "kind": "heads-turn",
+          "time": 1695,
+          "peak": 4,
+          "parent": "e473",
+          "special": true
+        },
+        {
+          "id": "e500",
+          "kind": "duel",
+          "time": 1713,
+          "peak": 3,
+          "parent": "e496",
+          "contestants": 2,
+          "result": "mediated",
+          "special": true
+        },
+        {
+          "id": "e549",
+          "kind": "migration",
+          "time": 1806,
+          "peak": 2,
+          "parent": "e547",
+          "intervention": "i59-bottle",
+          "special": true
+        },
+        {
+          "id": "e553",
+          "kind": "heads-turn",
+          "time": 1812,
+          "peak": 2,
+          "parent": "e549",
+          "intervention": "i59-bottle",
+          "special": true
+        },
+        {
+          "id": "e554",
+          "kind": "chaos",
+          "time": 1815,
+          "peak": 2,
+          "parent": "e553",
+          "intervention": "i59-bottle",
+          "special": true
+        },
+        {
+          "id": "e624",
+          "kind": "duel",
+          "time": 1935,
+          "peak": 2,
+          "parent": "e620",
+          "contestants": 2,
+          "result": "mediated",
+          "special": true
+        },
+        {
+          "id": "e692",
+          "kind": "heads-turn",
+          "time": 2073,
+          "peak": 2,
+          "parent": "e691",
+          "intervention": "i68-bottle",
+          "special": true
+        }
+      ]
+    },
+    {
+      "seed": "phase31-holdout-64",
+      "policy": "F",
+      "variant": "unselected",
+      "openingCP": 2099,
+      "formation": [],
+      "rideSeconds": {
+        "rider-3": 2029
+      },
+      "score": 5054,
+      "troubles": 433,
+      "levels": [
+        22,
+        166,
+        234,
+        9,
+        2
+      ],
+      "maxAffected": 29,
+      "chain": 3,
+      "interventionScore": 3917,
+      "types": 12,
+      "specials": 17,
+      "specialTypes": 5,
+      "specialScore": 4718,
+      "normalScore": 336,
+      "opportunities": 72,
+      "actions": 70,
+      "maxCrowd": 81,
+      "peakChecks": 5954,
+      "earnedCP": 1010,
+      "spentCP": 325,
+      "trainingCP": 85,
+      "itemCP": 240,
+      "closingCP": 2784,
+      "used": {
+        "bottle": 67,
+        "puddle": 2
+      },
+      "trained": 1,
+      "roiScorePerCP": 12.052307692307693,
+      "duelCount": 1,
+      "brawlCount": 1,
+      "naturalEvents": 410,
+      "attributedEvents": 23,
+      "observedEvents": 433,
+      "firstEvent": 3,
+      "firstCanFromEarningsAt": 186,
+      "belowCanPriceAt": null,
+      "nextCanAfterDepletionAt": null,
+      "waitAfterDepletion": null,
+      "longestEventGap": 240,
+      "longestSpecialGap": 354,
+      "eventInterval": 4.934180138568129,
+      "time": 2136.5,
+      "remaining": 0,
+      "missed": 1,
+      "restart": true,
+      "settlementReplay": false,
+      "specialsObserved": [
+        {
+          "id": "e19",
+          "kind": "heads-turn",
+          "time": 183,
+          "peak": 4,
+          "parent": "e18",
+          "intervention": "i5-bottle",
+          "special": true
+        },
+        {
+          "id": "e24",
+          "kind": "heads-turn",
+          "time": 423,
+          "peak": 4,
+          "parent": "e23",
+          "intervention": "i13-bottle",
+          "special": true
+        },
+        {
+          "id": "e65",
+          "kind": "heads-turn",
+          "time": 777,
+          "peak": 4,
+          "parent": "e59",
+          "special": true
+        },
+        {
+          "id": "e109",
+          "kind": "migration",
+          "time": 858,
+          "peak": 2,
+          "parent": "e100",
+          "intervention": "i26-puddle",
+          "special": true
+        },
+        {
+          "id": "e111",
+          "kind": "heads-turn",
+          "time": 870,
+          "peak": 3,
+          "parent": "e109",
+          "intervention": "i26-puddle",
+          "special": true
+        },
+        {
+          "id": "e115",
+          "kind": "chaos",
+          "time": 873,
+          "peak": 5,
+          "parent": "e111",
+          "intervention": "i26-puddle",
+          "special": true
+        },
+        {
+          "id": "e185",
+          "kind": "heads-turn",
+          "time": 1083,
+          "peak": 4,
+          "parent": "e183",
+          "intervention": "i35-bottle",
+          "special": true
+        },
+        {
+          "id": "e262",
+          "kind": "heads-turn",
+          "time": 1293,
+          "peak": 4,
+          "parent": "e254",
+          "special": true
+        },
+        {
+          "id": "e267",
+          "kind": "duel",
+          "time": 1308,
+          "peak": 4,
+          "parent": "e265",
+          "contestants": 2,
+          "result": "mediated",
+          "special": true
+        },
+        {
+          "id": "e322",
+          "kind": "migration",
+          "time": 1431,
+          "peak": 3,
+          "parent": "e320",
+          "intervention": "i45-bottle",
+          "special": true
+        },
+        {
+          "id": "e335",
+          "kind": "heads-turn",
+          "time": 1464,
+          "peak": 2,
+          "parent": "e322",
+          "intervention": "i45-bottle",
+          "special": true
+        },
+        {
+          "id": "e422",
+          "kind": "migration",
+          "time": 1653,
+          "peak": 2,
+          "parent": "e421",
+          "intervention": "i54-bottle",
+          "special": true
+        },
+        {
+          "id": "e469",
+          "kind": "heads-turn",
+          "time": 1734,
+          "peak": 4,
+          "parent": "e468",
+          "intervention": "i56-bottle",
+          "special": true
+        },
+        {
+          "id": "e572",
+          "kind": "migration",
+          "time": 1923,
+          "peak": 2,
+          "parent": "e570",
+          "intervention": "i63-bottle",
+          "special": true
+        },
+        {
+          "id": "e581",
+          "kind": "heads-turn",
+          "time": 1953,
+          "peak": 4,
+          "parent": "e572",
+          "intervention": "i63-bottle",
+          "special": true
+        },
+        {
+          "id": "e583",
+          "kind": "chaos",
+          "time": 1956,
+          "peak": 5,
+          "parent": "e581",
+          "intervention": "i63-bottle",
+          "special": true
+        },
+        {
+          "id": "e640",
+          "kind": "brawl",
+          "time": 2067,
+          "peak": 3,
+          "parent": "e635",
+          "contestants": 3,
+          "result": "mediated",
+          "special": true
+        }
+      ]
+    },
+    {
+      "seed": "commute-1",
+      "policy": "F",
+      "variant": "auto",
+      "openingCP": 400,
+      "formation": [],
+      "rideSeconds": {
+        "rider-1": 2064
+      },
+      "score": 6193,
+      "troubles": 529,
+      "levels": [
+        27,
+        204,
+        291,
+        5,
+        2
+      ],
+      "maxAffected": 31,
+      "chain": 3,
+      "interventionScore": 5367,
+      "types": 12,
+      "specials": 22,
+      "specialTypes": 5,
+      "specialScore": 5846,
+      "normalScore": 347,
+      "opportunities": 71,
+      "actions": 71,
+      "maxCrowd": 80,
+      "peakChecks": 5376,
+      "earnedCP": 1238,
+      "spentCP": 375,
+      "trainingCP": 85,
+      "itemCP": 290,
+      "closingCP": 1263,
+      "used": {
+        "bottle": 68,
+        "puddle": 2
+      },
+      "trained": 1,
+      "roiScorePerCP": 14.312,
+      "duelCount": 2,
+      "brawlCount": 0,
+      "naturalEvents": 484,
+      "attributedEvents": 45,
+      "observedEvents": 529,
+      "firstEvent": 4,
+      "firstCanFromEarningsAt": 222,
+      "belowCanPriceAt": null,
+      "nextCanAfterDepletionAt": null,
+      "waitAfterDepletion": null,
+      "longestEventGap": 95,
+      "longestSpecialGap": 234,
+      "eventInterval": 4.025141776937619,
+      "time": 2129.3,
+      "remaining": 0,
+      "missed": 6,
+      "restart": true,
+      "settlementReplay": false,
+      "specialsObserved": [
+        {
+          "id": "e31",
+          "kind": "debate",
+          "time": 219,
+          "peak": 2,
+          "parent": "e30",
+          "special": true
+        },
+        {
+          "id": "e53",
+          "kind": "migration",
+          "time": 303,
+          "peak": 2,
+          "parent": "e52",
+          "intervention": "i9-bottle",
+          "special": true
+        },
+        {
+          "id": "e54",
+          "kind": "heads-turn",
+          "time": 309,
+          "peak": 3,
+          "parent": "e53",
+          "intervention": "i9-bottle",
+          "special": true
+        },
+        {
+          "id": "e56",
+          "kind": "chaos",
+          "time": 312,
+          "peak": 2,
+          "parent": "e54",
+          "intervention": "i9-bottle",
+          "special": true
+        },
+        {
+          "id": "e80",
+          "kind": "heads-turn",
+          "time": 519,
+          "peak": 4,
+          "parent": "e76",
+          "intervention": "i16-bottle",
+          "special": true
+        },
+        {
+          "id": "e127",
+          "kind": "heads-turn",
+          "time": 753,
+          "peak": 4,
+          "parent": "e123",
+          "intervention": "i24-bottle",
+          "special": true
+        },
+        {
+          "id": "e169",
+          "kind": "migration",
+          "time": 873,
+          "peak": 3,
+          "parent": "e168",
+          "intervention": "i28-bottle",
+          "special": true
+        },
+        {
+          "id": "e206",
+          "kind": "heads-turn",
+          "time": 963,
+          "peak": 4,
+          "parent": "e204",
+          "intervention": "i31-bottle",
+          "special": true
+        },
+        {
+          "id": "e250",
+          "kind": "migration",
+          "time": 1083,
+          "peak": 3,
+          "parent": "e245",
+          "intervention": "i34-bottle",
+          "special": true
+        },
+        {
+          "id": "e264",
+          "kind": "heads-turn",
+          "time": 1110,
+          "peak": 3,
+          "parent": "e250",
+          "intervention": "i34-bottle",
+          "special": true
+        },
+        {
+          "id": "e266",
+          "kind": "chaos",
+          "time": 1113,
+          "peak": 5,
+          "parent": "e264",
+          "intervention": "i34-bottle",
+          "special": true
+        },
+        {
+          "id": "e352",
+          "kind": "migration",
+          "time": 1308,
+          "peak": 2,
+          "parent": "e351",
+          "intervention": "i42-bottle",
+          "special": true
+        },
+        {
+          "id": "e363",
+          "kind": "heads-turn",
+          "time": 1323,
+          "peak": 2,
+          "parent": "e352",
+          "intervention": "i42-bottle",
+          "special": true
+        },
+        {
+          "id": "e411",
+          "kind": "duel",
+          "time": 1404,
+          "peak": 4,
+          "parent": "e405",
+          "contestants": 2,
+          "result": "dispersed",
+          "special": true
+        },
+        {
+          "id": "e480",
+          "kind": "migration",
+          "time": 1527,
+          "peak": 2,
+          "parent": "e478",
+          "intervention": "i49-bottle",
+          "special": true
+        },
+        {
+          "id": "e486",
+          "kind": "heads-turn",
+          "time": 1533,
+          "peak": 2,
+          "parent": "e480",
+          "intervention": "i49-bottle",
+          "special": true
+        },
+        {
+          "id": "e487",
+          "kind": "chaos",
+          "time": 1536,
+          "peak": 4,
+          "parent": "e486",
+          "intervention": "i49-bottle",
+          "special": true
+        },
+        {
+          "id": "e580",
+          "kind": "duel",
+          "time": 1713,
+          "peak": 2,
+          "parent": "e577",
+          "contestants": 2,
+          "result": "mediated",
+          "special": true
+        },
+        {
+          "id": "e657",
+          "kind": "heads-turn",
+          "time": 1854,
+          "peak": 3,
+          "parent": "e656",
+          "intervention": "i60-bottle",
+          "special": true
+        },
+        {
+          "id": "e702",
+          "kind": "migration",
+          "time": 1935,
+          "peak": 2,
+          "parent": "e701",
+          "intervention": "i63-bottle",
+          "special": true
+        },
+        {
+          "id": "e714",
+          "kind": "heads-turn",
+          "time": 1962,
+          "peak": 4,
+          "parent": "e702",
+          "intervention": "i63-bottle",
+          "special": true
+        },
+        {
+          "id": "e716",
+          "kind": "chaos",
+          "time": 1965,
+          "peak": 5,
+          "parent": "e714",
+          "intervention": "i63-bottle",
+          "special": true
+        }
+      ]
+    },
+    {
+      "seed": "commute-2",
+      "policy": "F",
+      "variant": "auto",
+      "openingCP": 1263,
+      "formation": [
+        {
+          "profileId": "rider-1",
+          "boardStation": 0,
+          "exitStation": 4,
+          "status": "boarded"
+        }
+      ],
+      "rideSeconds": {
+        "rider-1": 1637,
+        "rider-2": 2090
+      },
+      "score": 5847,
+      "troubles": 408,
+      "levels": [
+        21,
+        177,
+        196,
+        10,
+        4
+      ],
+      "maxAffected": 32,
+      "chain": 3,
+      "interventionScore": 5318,
+      "types": 10,
+      "specials": 20,
+      "specialTypes": 3,
+      "specialScore": 5506,
+      "normalScore": 341,
+      "opportunities": 72,
+      "actions": 70,
+      "maxCrowd": 78,
+      "peakChecks": 5135,
+      "earnedCP": 1169,
+      "spentCP": 325,
+      "trainingCP": 85,
+      "itemCP": 240,
+      "closingCP": 2107,
+      "used": {
+        "bottle": 67,
+        "puddle": 2
+      },
+      "trained": 1,
+      "roiScorePerCP": 16.363076923076925,
+      "duelCount": 0,
+      "brawlCount": 0,
+      "naturalEvents": 369,
+      "attributedEvents": 39,
+      "observedEvents": 408,
+      "firstEvent": 1,
+      "firstCanFromEarningsAt": 114,
+      "belowCanPriceAt": null,
+      "nextCanAfterDepletionAt": null,
+      "waitAfterDepletion": null,
+      "longestEventGap": 198,
+      "longestSpecialGap": 219,
+      "eventInterval": 5.231372549019608,
+      "time": 2134.4,
+      "remaining": 0,
+      "missed": 4,
+      "restart": true,
+      "settlementReplay": false,
+      "specialsObserved": [
+        {
+          "id": "e44",
+          "kind": "heads-turn",
+          "time": 111,
+          "peak": 4,
+          "parent": "e43",
+          "intervention": "i2-bottle",
+          "special": true
+        },
+        {
+          "id": "e56",
+          "kind": "heads-turn",
+          "time": 321,
+          "peak": 4,
+          "parent": "e55",
+          "intervention": "i9-bottle",
+          "special": true
+        },
+        {
+          "id": "e74",
+          "kind": "migration",
+          "time": 513,
+          "peak": 2,
+          "parent": "e73",
+          "intervention": "i16-bottle",
+          "special": true
+        },
+        {
+          "id": "e84",
+          "kind": "heads-turn",
+          "time": 531,
+          "peak": 3,
+          "parent": "e74",
+          "intervention": "i16-bottle",
+          "special": true
+        },
+        {
+          "id": "e88",
+          "kind": "chaos",
+          "time": 534,
+          "peak": 5,
+          "parent": "e84",
+          "intervention": "i16-bottle",
+          "special": true
+        },
+        {
+          "id": "e124",
+          "kind": "heads-turn",
+          "time": 756,
+          "peak": 4,
+          "parent": "e123",
+          "intervention": "i24-bottle",
+          "special": true
+        },
+        {
+          "id": "e187",
+          "kind": "migration",
+          "time": 963,
+          "peak": 2,
+          "parent": "e185",
+          "intervention": "i30-bottle",
+          "special": true
+        },
+        {
+          "id": "e193",
+          "kind": "heads-turn",
+          "time": 969,
+          "peak": 4,
+          "parent": "e187",
+          "intervention": "i30-bottle",
+          "special": true
+        },
+        {
+          "id": "e195",
+          "kind": "chaos",
+          "time": 972,
+          "peak": 5,
+          "parent": "e193",
+          "intervention": "i30-bottle",
+          "special": true
+        },
+        {
+          "id": "e251",
+          "kind": "migration",
+          "time": 1176,
+          "peak": 2,
+          "parent": "e250",
+          "intervention": "i38-bottle",
+          "special": true
+        },
+        {
+          "id": "e252",
+          "kind": "heads-turn",
+          "time": 1182,
+          "peak": 4,
+          "parent": "e251",
+          "intervention": "i38-bottle",
+          "special": true
+        },
+        {
+          "id": "e330",
+          "kind": "heads-turn",
+          "time": 1392,
+          "peak": 3,
+          "parent": "e325",
+          "special": true
+        },
+        {
+          "id": "e360",
+          "kind": "migration",
+          "time": 1473,
+          "peak": 2,
+          "parent": "e359",
+          "intervention": "i48-bottle",
+          "special": true
+        },
+        {
+          "id": "e370",
+          "kind": "heads-turn",
+          "time": 1482,
+          "peak": 4,
+          "parent": "e360",
+          "intervention": "i48-bottle",
+          "special": true
+        },
+        {
+          "id": "e372",
+          "kind": "chaos",
+          "time": 1485,
+          "peak": 5,
+          "parent": "e370",
+          "intervention": "i48-bottle",
+          "special": true
+        },
+        {
+          "id": "e487",
+          "kind": "heads-turn",
+          "time": 1695,
+          "peak": 4,
+          "parent": "e481",
+          "special": true
+        },
+        {
+          "id": "e528",
+          "kind": "migration",
+          "time": 1776,
+          "peak": 2,
+          "parent": "e524",
+          "intervention": "i58-bottle",
+          "special": true
+        },
+        {
+          "id": "e533",
+          "kind": "heads-turn",
+          "time": 1782,
+          "peak": 4,
+          "parent": "e528",
+          "intervention": "i58-bottle",
+          "special": true
+        },
+        {
+          "id": "e536",
+          "kind": "chaos",
+          "time": 1785,
+          "peak": 5,
+          "parent": "e533",
+          "intervention": "i58-bottle",
+          "special": true
+        },
+        {
+          "id": "e652",
+          "kind": "heads-turn",
+          "time": 2004,
+          "peak": 2,
+          "parent": "e646",
+          "special": true
+        }
+      ]
+    },
+    {
+      "seed": "phase31-holdout-64",
+      "policy": "F",
+      "variant": "auto",
+      "openingCP": 2107,
+      "formation": [
+        {
+          "profileId": "rider-1",
+          "boardStation": 0,
+          "exitStation": 3,
+          "status": "boarded"
+        },
+        {
+          "profileId": "rider-2",
+          "boardStation": 1,
+          "exitStation": 5,
+          "status": "boarded"
+        }
+      ],
+      "rideSeconds": {
+        "rider-1": 1241,
+        "rider-3": 2030,
+        "rider-2": 1372
+      },
+      "score": 4926,
+      "troubles": 422,
+      "levels": [
+        19,
+        158,
+        233,
+        11,
+        1
+      ],
+      "maxAffected": 31,
+      "chain": 3,
+      "interventionScore": 3887,
+      "types": 11,
+      "specials": 16,
+      "specialTypes": 4,
+      "specialScore": 4586,
+      "normalScore": 340,
+      "opportunities": 72,
+      "actions": 70,
+      "maxCrowd": 80,
+      "peakChecks": 6066,
+      "earnedCP": 985,
+      "spentCP": 380,
+      "trainingCP": 85,
+      "itemCP": 295,
+      "closingCP": 2712,
+      "used": {
+        "bottle": 66,
+        "puddle": 2,
+        "drink": 1
+      },
+      "trained": 1,
+      "roiScorePerCP": 10.228947368421053,
+      "duelCount": 2,
+      "brawlCount": 0,
+      "naturalEvents": 400,
+      "attributedEvents": 22,
+      "observedEvents": 422,
+      "firstEvent": 3,
+      "firstCanFromEarningsAt": 186,
+      "belowCanPriceAt": null,
+      "nextCanAfterDepletionAt": null,
+      "waitAfterDepletion": null,
+      "longestEventGap": 240,
+      "longestSpecialGap": 354,
+      "eventInterval": 5.056635071090048,
+      "time": 2133.9,
+      "remaining": 0,
+      "missed": 1,
+      "restart": true,
+      "settlementReplay": false,
+      "specialsObserved": [
+        {
+          "id": "e19",
+          "kind": "heads-turn",
+          "time": 183,
+          "peak": 4,
+          "parent": "e18",
+          "intervention": "i5-bottle",
+          "special": true
+        },
+        {
+          "id": "e24",
+          "kind": "heads-turn",
+          "time": 423,
+          "peak": 4,
+          "parent": "e23",
+          "intervention": "i13-bottle",
+          "special": true
+        },
+        {
+          "id": "e65",
+          "kind": "heads-turn",
+          "time": 777,
+          "peak": 4,
+          "parent": "e59",
+          "special": true
+        },
+        {
+          "id": "e109",
+          "kind": "migration",
+          "time": 858,
+          "peak": 4,
+          "parent": "e100",
+          "intervention": "i26-puddle",
+          "special": true
+        },
+        {
+          "id": "e110",
+          "kind": "heads-turn",
+          "time": 867,
+          "peak": 3,
+          "parent": "e109",
+          "intervention": "i26-puddle",
+          "special": true
+        },
+        {
+          "id": "e112",
+          "kind": "chaos",
+          "time": 870,
+          "peak": 3,
+          "parent": "e110",
+          "intervention": "i26-puddle",
+          "special": true
+        },
+        {
+          "id": "e167",
+          "kind": "duel",
+          "time": 975,
+          "peak": 3,
+          "parent": "e162",
+          "contestants": 2,
+          "result": "mediated",
+          "special": true
+        },
+        {
+          "id": "e200",
+          "kind": "heads-turn",
+          "time": 1077,
+          "peak": 4,
+          "parent": "e195",
+          "intervention": "i33-bottle",
+          "special": true
+        },
+        {
+          "id": "e251",
+          "kind": "migration",
+          "time": 1233,
+          "peak": 3,
+          "parent": "e249",
+          "intervention": "i39-bottle",
+          "special": true
+        },
+        {
+          "id": "e258",
+          "kind": "heads-turn",
+          "time": 1251,
+          "peak": 4,
+          "parent": "e251",
+          "intervention": "i39-bottle",
+          "special": true
+        },
+        {
+          "id": "e260",
+          "kind": "chaos",
+          "time": 1254,
+          "peak": 5,
+          "parent": "e258",
+          "intervention": "i39-bottle",
+          "special": true
+        },
+        {
+          "id": "e336",
+          "kind": "migration",
+          "time": 1443,
+          "peak": 3,
+          "parent": "e333",
+          "intervention": "i46-bottle",
+          "special": true
+        },
+        {
+          "id": "e339",
+          "kind": "heads-turn",
+          "time": 1455,
+          "peak": 3,
+          "parent": "e336",
+          "intervention": "i46-bottle",
+          "special": true
+        },
+        {
+          "id": "e431",
+          "kind": "heads-turn",
+          "time": 1665,
+          "peak": 2,
+          "parent": "e421",
+          "special": true
+        },
+        {
+          "id": "e484",
+          "kind": "migration",
+          "time": 1773,
+          "peak": 2,
+          "parent": "e483",
+          "intervention": "i57-bottle",
+          "special": true
+        },
+        {
+          "id": "e583",
+          "kind": "duel",
+          "time": 1944,
+          "peak": 2,
+          "parent": "e576",
+          "contestants": 2,
+          "result": "retreated",
+          "special": true
+        }
+      ]
+    },
+    {
+      "seed": "commute-1",
+      "policy": "F",
+      "variant": "context",
+      "openingCP": 400,
+      "formation": [],
+      "rideSeconds": {
+        "rider-1": 2064
+      },
+      "score": 6193,
+      "troubles": 529,
+      "levels": [
+        27,
+        204,
+        291,
+        5,
+        2
+      ],
+      "maxAffected": 31,
+      "chain": 3,
+      "interventionScore": 5367,
+      "types": 12,
+      "specials": 22,
+      "specialTypes": 5,
+      "specialScore": 5846,
+      "normalScore": 347,
+      "opportunities": 71,
+      "actions": 71,
+      "maxCrowd": 80,
+      "peakChecks": 5376,
+      "earnedCP": 1238,
+      "spentCP": 375,
+      "trainingCP": 85,
+      "itemCP": 290,
+      "closingCP": 1263,
+      "used": {
+        "bottle": 68,
+        "puddle": 2
+      },
+      "trained": 1,
+      "roiScorePerCP": 14.312,
+      "duelCount": 2,
+      "brawlCount": 0,
+      "naturalEvents": 484,
+      "attributedEvents": 45,
+      "observedEvents": 529,
+      "firstEvent": 4,
+      "firstCanFromEarningsAt": 222,
+      "belowCanPriceAt": null,
+      "nextCanAfterDepletionAt": null,
+      "waitAfterDepletion": null,
+      "longestEventGap": 95,
+      "longestSpecialGap": 234,
+      "eventInterval": 4.025141776937619,
+      "time": 2129.3,
+      "remaining": 0,
+      "missed": 6,
+      "restart": true,
+      "settlementReplay": false,
+      "specialsObserved": [
+        {
+          "id": "e31",
+          "kind": "debate",
+          "time": 219,
+          "peak": 2,
+          "parent": "e30",
+          "special": true
+        },
+        {
+          "id": "e53",
+          "kind": "migration",
+          "time": 303,
+          "peak": 2,
+          "parent": "e52",
+          "intervention": "i9-bottle",
+          "special": true
+        },
+        {
+          "id": "e54",
+          "kind": "heads-turn",
+          "time": 309,
+          "peak": 3,
+          "parent": "e53",
+          "intervention": "i9-bottle",
+          "special": true
+        },
+        {
+          "id": "e56",
+          "kind": "chaos",
+          "time": 312,
+          "peak": 2,
+          "parent": "e54",
+          "intervention": "i9-bottle",
+          "special": true
+        },
+        {
+          "id": "e80",
+          "kind": "heads-turn",
+          "time": 519,
+          "peak": 4,
+          "parent": "e76",
+          "intervention": "i16-bottle",
+          "special": true
+        },
+        {
+          "id": "e127",
+          "kind": "heads-turn",
+          "time": 753,
+          "peak": 4,
+          "parent": "e123",
+          "intervention": "i24-bottle",
+          "special": true
+        },
+        {
+          "id": "e169",
+          "kind": "migration",
+          "time": 873,
+          "peak": 3,
+          "parent": "e168",
+          "intervention": "i28-bottle",
+          "special": true
+        },
+        {
+          "id": "e206",
+          "kind": "heads-turn",
+          "time": 963,
+          "peak": 4,
+          "parent": "e204",
+          "intervention": "i31-bottle",
+          "special": true
+        },
+        {
+          "id": "e250",
+          "kind": "migration",
+          "time": 1083,
+          "peak": 3,
+          "parent": "e245",
+          "intervention": "i34-bottle",
+          "special": true
+        },
+        {
+          "id": "e264",
+          "kind": "heads-turn",
+          "time": 1110,
+          "peak": 3,
+          "parent": "e250",
+          "intervention": "i34-bottle",
+          "special": true
+        },
+        {
+          "id": "e266",
+          "kind": "chaos",
+          "time": 1113,
+          "peak": 5,
+          "parent": "e264",
+          "intervention": "i34-bottle",
+          "special": true
+        },
+        {
+          "id": "e352",
+          "kind": "migration",
+          "time": 1308,
+          "peak": 2,
+          "parent": "e351",
+          "intervention": "i42-bottle",
+          "special": true
+        },
+        {
+          "id": "e363",
+          "kind": "heads-turn",
+          "time": 1323,
+          "peak": 2,
+          "parent": "e352",
+          "intervention": "i42-bottle",
+          "special": true
+        },
+        {
+          "id": "e411",
+          "kind": "duel",
+          "time": 1404,
+          "peak": 4,
+          "parent": "e405",
+          "contestants": 2,
+          "result": "dispersed",
+          "special": true
+        },
+        {
+          "id": "e480",
+          "kind": "migration",
+          "time": 1527,
+          "peak": 2,
+          "parent": "e478",
+          "intervention": "i49-bottle",
+          "special": true
+        },
+        {
+          "id": "e486",
+          "kind": "heads-turn",
+          "time": 1533,
+          "peak": 2,
+          "parent": "e480",
+          "intervention": "i49-bottle",
+          "special": true
+        },
+        {
+          "id": "e487",
+          "kind": "chaos",
+          "time": 1536,
+          "peak": 4,
+          "parent": "e486",
+          "intervention": "i49-bottle",
+          "special": true
+        },
+        {
+          "id": "e580",
+          "kind": "duel",
+          "time": 1713,
+          "peak": 2,
+          "parent": "e577",
+          "contestants": 2,
+          "result": "mediated",
+          "special": true
+        },
+        {
+          "id": "e657",
+          "kind": "heads-turn",
+          "time": 1854,
+          "peak": 3,
+          "parent": "e656",
+          "intervention": "i60-bottle",
+          "special": true
+        },
+        {
+          "id": "e702",
+          "kind": "migration",
+          "time": 1935,
+          "peak": 2,
+          "parent": "e701",
+          "intervention": "i63-bottle",
+          "special": true
+        },
+        {
+          "id": "e714",
+          "kind": "heads-turn",
+          "time": 1962,
+          "peak": 4,
+          "parent": "e702",
+          "intervention": "i63-bottle",
+          "special": true
+        },
+        {
+          "id": "e716",
+          "kind": "chaos",
+          "time": 1965,
+          "peak": 5,
+          "parent": "e714",
+          "intervention": "i63-bottle",
+          "special": true
+        }
+      ]
+    },
+    {
+      "seed": "commute-2",
+      "policy": "F",
+      "variant": "context",
+      "openingCP": 1243,
+      "formation": [
+        {
+          "profileId": "rider-1",
+          "boardStation": 0,
+          "exitStation": 4,
+          "status": "boarded"
+        }
+      ],
+      "rideSeconds": {
+        "rider-1": 1637,
+        "rider-2": 2090
+      },
+      "score": 5847,
+      "troubles": 408,
+      "levels": [
+        21,
+        177,
+        196,
+        10,
+        4
+      ],
+      "maxAffected": 32,
+      "chain": 3,
+      "interventionScore": 5318,
+      "types": 10,
+      "specials": 20,
+      "specialTypes": 3,
+      "specialScore": 5506,
+      "normalScore": 341,
+      "opportunities": 72,
+      "actions": 70,
+      "maxCrowd": 78,
+      "peakChecks": 5135,
+      "earnedCP": 1169,
+      "spentCP": 325,
+      "trainingCP": 85,
+      "itemCP": 240,
+      "closingCP": 2087,
+      "used": {
+        "bottle": 67,
+        "puddle": 2
+      },
+      "trained": 1,
+      "roiScorePerCP": 16.363076923076925,
+      "duelCount": 0,
+      "brawlCount": 0,
+      "naturalEvents": 369,
+      "attributedEvents": 39,
+      "observedEvents": 408,
+      "firstEvent": 1,
+      "firstCanFromEarningsAt": 114,
+      "belowCanPriceAt": null,
+      "nextCanAfterDepletionAt": null,
+      "waitAfterDepletion": null,
+      "longestEventGap": 198,
+      "longestSpecialGap": 219,
+      "eventInterval": 5.231372549019608,
+      "time": 2134.4,
+      "remaining": 0,
+      "missed": 4,
+      "restart": true,
+      "settlementReplay": false,
+      "specialsObserved": [
+        {
+          "id": "e44",
+          "kind": "heads-turn",
+          "time": 111,
+          "peak": 4,
+          "parent": "e43",
+          "intervention": "i2-bottle",
+          "special": true
+        },
+        {
+          "id": "e56",
+          "kind": "heads-turn",
+          "time": 321,
+          "peak": 4,
+          "parent": "e55",
+          "intervention": "i9-bottle",
+          "special": true
+        },
+        {
+          "id": "e74",
+          "kind": "migration",
+          "time": 513,
+          "peak": 2,
+          "parent": "e73",
+          "intervention": "i16-bottle",
+          "special": true
+        },
+        {
+          "id": "e84",
+          "kind": "heads-turn",
+          "time": 531,
+          "peak": 3,
+          "parent": "e74",
+          "intervention": "i16-bottle",
+          "special": true
+        },
+        {
+          "id": "e88",
+          "kind": "chaos",
+          "time": 534,
+          "peak": 5,
+          "parent": "e84",
+          "intervention": "i16-bottle",
+          "special": true
+        },
+        {
+          "id": "e124",
+          "kind": "heads-turn",
+          "time": 756,
+          "peak": 4,
+          "parent": "e123",
+          "intervention": "i24-bottle",
+          "special": true
+        },
+        {
+          "id": "e187",
+          "kind": "migration",
+          "time": 963,
+          "peak": 2,
+          "parent": "e185",
+          "intervention": "i30-bottle",
+          "special": true
+        },
+        {
+          "id": "e193",
+          "kind": "heads-turn",
+          "time": 969,
+          "peak": 4,
+          "parent": "e187",
+          "intervention": "i30-bottle",
+          "special": true
+        },
+        {
+          "id": "e195",
+          "kind": "chaos",
+          "time": 972,
+          "peak": 5,
+          "parent": "e193",
+          "intervention": "i30-bottle",
+          "special": true
+        },
+        {
+          "id": "e251",
+          "kind": "migration",
+          "time": 1176,
+          "peak": 2,
+          "parent": "e250",
+          "intervention": "i38-bottle",
+          "special": true
+        },
+        {
+          "id": "e252",
+          "kind": "heads-turn",
+          "time": 1182,
+          "peak": 4,
+          "parent": "e251",
+          "intervention": "i38-bottle",
+          "special": true
+        },
+        {
+          "id": "e330",
+          "kind": "heads-turn",
+          "time": 1392,
+          "peak": 3,
+          "parent": "e325",
+          "special": true
+        },
+        {
+          "id": "e360",
+          "kind": "migration",
+          "time": 1473,
+          "peak": 2,
+          "parent": "e359",
+          "intervention": "i48-bottle",
+          "special": true
+        },
+        {
+          "id": "e370",
+          "kind": "heads-turn",
+          "time": 1482,
+          "peak": 4,
+          "parent": "e360",
+          "intervention": "i48-bottle",
+          "special": true
+        },
+        {
+          "id": "e372",
+          "kind": "chaos",
+          "time": 1485,
+          "peak": 5,
+          "parent": "e370",
+          "intervention": "i48-bottle",
+          "special": true
+        },
+        {
+          "id": "e487",
+          "kind": "heads-turn",
+          "time": 1695,
+          "peak": 4,
+          "parent": "e481",
+          "special": true
+        },
+        {
+          "id": "e528",
+          "kind": "migration",
+          "time": 1776,
+          "peak": 2,
+          "parent": "e524",
+          "intervention": "i58-bottle",
+          "special": true
+        },
+        {
+          "id": "e533",
+          "kind": "heads-turn",
+          "time": 1782,
+          "peak": 4,
+          "parent": "e528",
+          "intervention": "i58-bottle",
+          "special": true
+        },
+        {
+          "id": "e536",
+          "kind": "chaos",
+          "time": 1785,
+          "peak": 5,
+          "parent": "e533",
+          "intervention": "i58-bottle",
+          "special": true
+        },
+        {
+          "id": "e652",
+          "kind": "heads-turn",
+          "time": 2004,
+          "peak": 2,
+          "parent": "e646",
+          "special": true
+        }
+      ]
+    },
+    {
+      "seed": "phase31-holdout-64",
+      "policy": "F",
+      "variant": "context",
+      "openingCP": 2067,
+      "formation": [
+        {
+          "profileId": "rider-1",
+          "boardStation": 0,
+          "exitStation": 3,
+          "status": "boarded"
+        },
+        {
+          "profileId": "rider-2",
+          "boardStation": 1,
+          "exitStation": 5,
+          "status": "boarded"
+        }
+      ],
+      "rideSeconds": {
+        "rider-1": 1241,
+        "rider-3": 2030,
+        "rider-2": 1372
+      },
+      "score": 4926,
+      "troubles": 422,
+      "levels": [
+        19,
+        158,
+        233,
+        11,
+        1
+      ],
+      "maxAffected": 31,
+      "chain": 3,
+      "interventionScore": 3887,
+      "types": 11,
+      "specials": 16,
+      "specialTypes": 4,
+      "specialScore": 4586,
+      "normalScore": 340,
+      "opportunities": 72,
+      "actions": 70,
+      "maxCrowd": 80,
+      "peakChecks": 6066,
+      "earnedCP": 985,
+      "spentCP": 380,
+      "trainingCP": 85,
+      "itemCP": 295,
+      "closingCP": 2672,
+      "used": {
+        "bottle": 66,
+        "puddle": 2,
+        "drink": 1
+      },
+      "trained": 1,
+      "roiScorePerCP": 10.228947368421053,
+      "duelCount": 2,
+      "brawlCount": 0,
+      "naturalEvents": 400,
+      "attributedEvents": 22,
+      "observedEvents": 422,
+      "firstEvent": 3,
+      "firstCanFromEarningsAt": 186,
+      "belowCanPriceAt": null,
+      "nextCanAfterDepletionAt": null,
+      "waitAfterDepletion": null,
+      "longestEventGap": 240,
+      "longestSpecialGap": 354,
+      "eventInterval": 5.056635071090048,
+      "time": 2133.9,
+      "remaining": 0,
+      "missed": 1,
+      "restart": true,
+      "settlementReplay": false,
+      "specialsObserved": [
+        {
+          "id": "e19",
+          "kind": "heads-turn",
+          "time": 183,
+          "peak": 4,
+          "parent": "e18",
+          "intervention": "i5-bottle",
+          "special": true
+        },
+        {
+          "id": "e24",
+          "kind": "heads-turn",
+          "time": 423,
+          "peak": 4,
+          "parent": "e23",
+          "intervention": "i13-bottle",
+          "special": true
+        },
+        {
+          "id": "e65",
+          "kind": "heads-turn",
+          "time": 777,
+          "peak": 4,
+          "parent": "e59",
+          "special": true
+        },
+        {
+          "id": "e109",
+          "kind": "migration",
+          "time": 858,
+          "peak": 4,
+          "parent": "e100",
+          "intervention": "i26-puddle",
+          "special": true
+        },
+        {
+          "id": "e110",
+          "kind": "heads-turn",
+          "time": 867,
+          "peak": 3,
+          "parent": "e109",
+          "intervention": "i26-puddle",
+          "special": true
+        },
+        {
+          "id": "e112",
+          "kind": "chaos",
+          "time": 870,
+          "peak": 3,
+          "parent": "e110",
+          "intervention": "i26-puddle",
+          "special": true
+        },
+        {
+          "id": "e167",
+          "kind": "duel",
+          "time": 975,
+          "peak": 3,
+          "parent": "e162",
+          "contestants": 2,
+          "result": "mediated",
+          "special": true
+        },
+        {
+          "id": "e200",
+          "kind": "heads-turn",
+          "time": 1077,
+          "peak": 4,
+          "parent": "e195",
+          "intervention": "i33-bottle",
+          "special": true
+        },
+        {
+          "id": "e251",
+          "kind": "migration",
+          "time": 1233,
+          "peak": 3,
+          "parent": "e249",
+          "intervention": "i39-bottle",
+          "special": true
+        },
+        {
+          "id": "e258",
+          "kind": "heads-turn",
+          "time": 1251,
+          "peak": 4,
+          "parent": "e251",
+          "intervention": "i39-bottle",
+          "special": true
+        },
+        {
+          "id": "e260",
+          "kind": "chaos",
+          "time": 1254,
+          "peak": 5,
+          "parent": "e258",
+          "intervention": "i39-bottle",
+          "special": true
+        },
+        {
+          "id": "e336",
+          "kind": "migration",
+          "time": 1443,
+          "peak": 3,
+          "parent": "e333",
+          "intervention": "i46-bottle",
+          "special": true
+        },
+        {
+          "id": "e339",
+          "kind": "heads-turn",
+          "time": 1455,
+          "peak": 3,
+          "parent": "e336",
+          "intervention": "i46-bottle",
+          "special": true
+        },
+        {
+          "id": "e431",
+          "kind": "heads-turn",
+          "time": 1665,
+          "peak": 2,
+          "parent": "e421",
+          "special": true
+        },
+        {
+          "id": "e484",
+          "kind": "migration",
+          "time": 1773,
+          "peak": 2,
+          "parent": "e483",
+          "intervention": "i57-bottle",
+          "special": true
+        },
+        {
+          "id": "e583",
+          "kind": "duel",
+          "time": 1944,
+          "peak": 2,
+          "parent": "e576",
+          "contestants": 2,
+          "result": "retreated",
+          "special": true
+        }
+      ]
+    }
+  ],
+  "saved": {
+    "unselected": {
+      "version": 2,
+      "cp": 2784,
+      "lifetimeScore": 17053,
+      "completedRuns": 3,
+      "nextRun": 4,
+      "nextTrainee": 4,
+      "inventory": {
+        "bottle": 2,
+        "puddle": 0
+      },
+      "roster": [
+        {
+          "id": "rider-1",
+          "kind": "働人",
+          "age": 10,
+          "appearance": {
+            "skin": "#c58f70",
+            "hair": "#4c362b",
+            "top": "#c58d72",
+            "bottom": "#26374a",
+            "style": 0
+          },
+          "training": {
+            "level": 2,
+            "traits": {
+              "temper": 1
+            }
+          },
+          "name": "乗客 1",
+          "temperament": {
+            "patience": 0.5843077213736251,
+            "sociability": 0.036464621080085635,
+            "personalSpace": 0.7745430328533984
+          },
+          "discount": false,
+          "spentCP": 85,
+          "rides": 1,
+          "specialties": 3
+        },
+        {
+          "id": "rider-2",
+          "kind": "働人",
+          "age": 50,
+          "appearance": {
+            "skin": "#efc9a8",
+            "hair": "#4c362b",
+            "top": "#d7ad47",
+            "bottom": "#26374a",
+            "style": 0
+          },
+          "training": {
+            "level": 2,
+            "traits": {
+              "temper": 1
+            }
+          },
+          "name": "乗客 2",
+          "temperament": {
+            "patience": 0.5152460791869089,
+            "sociability": 0.00052882288582623,
+            "personalSpace": 0.7427167499903589
+          },
+          "discount": false,
+          "spentCP": 85,
+          "rides": 1,
+          "specialties": 1
+        },
+        {
+          "id": "rider-3",
+          "kind": "老人",
+          "age": 60,
+          "appearance": {
+            "skin": "#efc9a8",
+            "hair": "#aeb4b7",
+            "top": "#b85d4e",
+            "bottom": "#26374a",
+            "style": 2
+          },
+          "training": {
+            "level": 2,
+            "traits": {
+              "temper": 1
+            }
+          },
+          "name": "乗客 3",
+          "temperament": {
+            "patience": 0.35281375437043605,
+            "sociability": 0.4958990579470992,
+            "personalSpace": 0.840676578413695
+          },
+          "discount": false,
+          "spentCP": 85,
+          "rides": 1,
+          "specialties": 1
+        }
+      ],
+      "deployed": {},
+      "lineup": [],
+      "research": [],
+      "achievements": [
+        "debate",
+        "migration",
+        "heads-turn",
+        "chaos",
+        "duel",
+        "brawl"
+      ],
+      "run": {
+        "id": "r3",
+        "openingCP": 2099,
+        "openingScore": 0,
+        "score": 5054,
+        "earnedCP": 1010,
+        "trainingCP": 85,
+        "itemCP": 240,
+        "researchCP": 0,
+        "settled": true,
+        "used": {
+          "bottle": 67,
+          "puddle": 2
+        },
+        "trained": [
+          "rider-3"
+        ],
+        "riderActivity": {
+          "rider-3": {
+            "rides": 1,
+            "specialties": 1
+          }
+        }
+      }
+    },
+    "auto": {
+      "version": 2,
+      "cp": 2712,
+      "lifetimeScore": 16966,
+      "completedRuns": 3,
+      "nextRun": 4,
+      "nextTrainee": 4,
+      "inventory": {
+        "bottle": 2,
+        "puddle": 0,
+        "drink": 0
+      },
+      "roster": [
+        {
+          "id": "rider-1",
+          "kind": "働人",
+          "age": 10,
+          "appearance": {
+            "skin": "#c58f70",
+            "hair": "#4c362b",
+            "top": "#c58d72",
+            "bottom": "#26374a",
+            "style": 0
+          },
+          "training": {
+            "level": 2,
+            "traits": {
+              "temper": 1
+            }
+          },
+          "name": "乗客 1",
+          "temperament": {
+            "patience": 0.5843077213736251,
+            "sociability": 0.036464621080085635,
+            "personalSpace": 0.7745430328533984
+          },
+          "discount": false,
+          "spentCP": 85,
+          "rides": 3,
+          "specialties": 7
+        },
+        {
+          "id": "rider-2",
+          "kind": "働人",
+          "age": 50,
+          "appearance": {
+            "skin": "#efc9a8",
+            "hair": "#4c362b",
+            "top": "#d7ad47",
+            "bottom": "#26374a",
+            "style": 0
+          },
+          "training": {
+            "level": 2,
+            "traits": {
+              "temper": 1
+            }
+          },
+          "name": "乗客 2",
+          "temperament": {
+            "patience": 0.5152460791869089,
+            "sociability": 0.00052882288582623,
+            "personalSpace": 0.7427167499903589
+          },
+          "discount": false,
+          "spentCP": 85,
+          "rides": 2,
+          "specialties": 2
+        },
+        {
+          "id": "rider-3",
+          "kind": "老人",
+          "age": 60,
+          "appearance": {
+            "skin": "#efc9a8",
+            "hair": "#aeb4b7",
+            "top": "#b85d4e",
+            "bottom": "#26374a",
+            "style": 2
+          },
+          "training": {
+            "level": 2,
+            "traits": {
+              "temper": 1
+            }
+          },
+          "name": "乗客 3",
+          "temperament": {
+            "patience": 0.35281375437043605,
+            "sociability": 0.4958990579470992,
+            "personalSpace": 0.840676578413695
+          },
+          "discount": false,
+          "spentCP": 85,
+          "rides": 1
+        }
+      ],
+      "deployed": {},
+      "lineup": [
+        "rider-1",
+        "rider-2"
+      ],
+      "research": [],
+      "achievements": [
+        "debate",
+        "migration",
+        "heads-turn",
+        "chaos",
+        "duel"
+      ],
+      "run": {
+        "id": "r3",
+        "openingCP": 2107,
+        "openingScore": 0,
+        "score": 4926,
+        "earnedCP": 985,
+        "trainingCP": 85,
+        "itemCP": 295,
+        "researchCP": 0,
+        "settled": true,
+        "used": {
+          "bottle": 66,
+          "puddle": 2,
+          "drink": 1
+        },
+        "trained": [
+          "rider-3"
+        ],
+        "riderActivity": {
+          "rider-1": {
+            "rides": 1,
+            "specialties": 4
+          },
+          "rider-2": {
+            "rides": 1,
+            "specialties": 1
+          },
+          "rider-3": {
+            "rides": 1
+          }
+        }
+      }
+    },
+    "context": {
+      "version": 2,
+      "cp": 2672,
+      "lifetimeScore": 16966,
+      "completedRuns": 3,
+      "nextRun": 4,
+      "nextTrainee": 4,
+      "inventory": {
+        "bottle": 2,
+        "puddle": 0,
+        "manual": 0,
+        "drink": 0
+      },
+      "roster": [
+        {
+          "id": "rider-1",
+          "kind": "働人",
+          "age": 10,
+          "appearance": {
+            "skin": "#c58f70",
+            "hair": "#4c362b",
+            "top": "#c58d72",
+            "bottom": "#26374a",
+            "style": 0
+          },
+          "training": {
+            "level": 2,
+            "traits": {
+              "temper": 1
+            }
+          },
+          "name": "乗客 1",
+          "temperament": {
+            "patience": 0.5843077213736251,
+            "sociability": 0.036464621080085635,
+            "personalSpace": 0.7745430328533984
+          },
+          "discount": true,
+          "spentCP": 85,
+          "rides": 3,
+          "specialties": 7
+        },
+        {
+          "id": "rider-2",
+          "kind": "働人",
+          "age": 50,
+          "appearance": {
+            "skin": "#efc9a8",
+            "hair": "#4c362b",
+            "top": "#d7ad47",
+            "bottom": "#26374a",
+            "style": 0
+          },
+          "training": {
+            "level": 2,
+            "traits": {
+              "temper": 1
+            }
+          },
+          "name": "乗客 2",
+          "temperament": {
+            "patience": 0.5152460791869089,
+            "sociability": 0.00052882288582623,
+            "personalSpace": 0.7427167499903589
+          },
+          "discount": true,
+          "spentCP": 85,
+          "rides": 2,
+          "specialties": 2
+        },
+        {
+          "id": "rider-3",
+          "kind": "老人",
+          "age": 60,
+          "appearance": {
+            "skin": "#efc9a8",
+            "hair": "#aeb4b7",
+            "top": "#b85d4e",
+            "bottom": "#26374a",
+            "style": 2
+          },
+          "training": {
+            "level": 2,
+            "traits": {
+              "temper": 1
+            }
+          },
+          "name": "乗客 3",
+          "temperament": {
+            "patience": 0.35281375437043605,
+            "sociability": 0.4958990579470992,
+            "personalSpace": 0.840676578413695
+          },
+          "discount": false,
+          "spentCP": 85,
+          "rides": 1
+        }
+      ],
+      "deployed": {},
+      "lineup": [
+        "rider-1",
+        "rider-2"
+      ],
+      "research": [],
+      "achievements": [
+        "debate",
+        "migration",
+        "heads-turn",
+        "chaos",
+        "duel"
+      ],
+      "run": {
+        "id": "r3",
+        "openingCP": 2067,
+        "openingScore": 0,
+        "score": 4926,
+        "earnedCP": 985,
+        "trainingCP": 85,
+        "itemCP": 295,
+        "researchCP": 0,
+        "settled": true,
+        "used": {
+          "bottle": 66,
+          "puddle": 2,
+          "drink": 1
+        },
+        "trained": [
+          "rider-3"
+        ],
+        "riderActivity": {
+          "rider-1": {
+            "rides": 1,
+            "specialties": 4
+          },
+          "rider-2": {
+            "rides": 1,
+            "specialties": 1
+          },
+          "rider-3": {
+            "rides": 1
+          }
+        }
+      }
+    }
+  }
+}

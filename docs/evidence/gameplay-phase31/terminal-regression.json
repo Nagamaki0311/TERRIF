@@ -1,0 +1,17 @@
+{
+  "seed": "runtime-journey-1",
+  "start": 2114.2,
+  "riders": 85,
+  "preFixResidual": 9,
+  "preFixDwell": 80.1,
+  "after": {
+    "finishedAt": 2122.9,
+    "seconds": 8.7,
+    "walkedOff": 85,
+    "remaining": 0,
+    "maxStep": 0.10648160901549329,
+    "restored": true
+  },
+  "simHash": "76a08f25bf73a442c9308938b7347d003b1f9faace846e4693272acab7cf9b76",
+  "inputHash": "ddb59433f8e3490f558cf694d57e680d636b6f93784a39d58caad7b69bdeb6bf"
+}

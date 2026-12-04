@@ -2,7 +2,7 @@ import type { Passenger, ReactionKind, Seat, Vec } from './sim';
 
 export type Direction = 'north' | 'east' | 'south' | 'west';
 export type Motion = 'idle' | 'walk' | 'sit' | 'stand' | Passenger['activity'];
-export type RenderPose = { direction: Direction; motion: Motion; posture: 'standing' | 'seated'; seconds: number; phase: number; seated: number; transitioning: boolean; heading?: number; cue?: ReactionKind; headTurn?: -1 | 0 | 1 };
+export type RenderPose = { direction: Direction; motion: Motion; posture: 'standing' | 'seated'; seconds: number; phase: number; seated: number; transitioning: boolean; heading?: number; cue?: ReactionKind; headTurn?: -1 | 0 | 1; cartoonPhase?: 1 | 2 | 3 };
 /** Limit cached head turns to three angles while keeping the torso aligned with the aisle or seat. */
 export function headTurnToward(pose: RenderPose, position: Vec, target: Vec): -1 | 0 | 1 {
   const x = target.x - position.x;

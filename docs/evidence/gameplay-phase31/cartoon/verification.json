@@ -1,0 +1,199 @@
+{
+  "fixture": "Natural active peaks captured by the Phase 3.1 measurement runner",
+  "hashes": {
+    "src/main.ts": "f2b6e1d897348bd4584a591ecff28d175b7bd3473194bbe8aa60a9521dbc6425",
+    "src/scene.ts": "f36377dfc6e56aace16088bad122f758359e8b4c44625d7caa357c1438ca93e7",
+    "src/audio.ts": "7a2be153de059a6b90d2b40f08457661eb9dbd04bc5c4b32a2233ad4adeeb869",
+    "src/cartoon.ts": "bbbc98ecd9b8a42100a9401987598b503c6b1c69a6f61fa6711ac2cb61d206f7"
+  },
+  "results": [
+    {
+      "name": "pc-ordinary-chain",
+      "kind": "chain",
+      "width": 1440,
+      "height": 900,
+      "speed": 1,
+      "seed": "commute-1",
+      "time": 221.2,
+      "count": 51,
+      "id": "e31",
+      "parentId": null,
+      "childId": "e32",
+      "childType": "avoid",
+      "audioFiles": [
+        "cartoon-burst.wav",
+        "cartoon-impact.wav",
+        "cartoon-pop.wav",
+        "cartoon-resolve.wav",
+        "cartoon-scuffle.wav",
+        "cartoon-stars.wav",
+        "cartoon-steam.wav"
+      ],
+      "played": [
+        "cartoon-steam.wav",
+        "cartoon-pop.wav",
+        "cartoon-pop.wav",
+        "cartoon-pop.wav",
+        "cartoon-pop.wav"
+      ],
+      "marks": {
+        "#df7866": 25,
+        "#f5c259": 75,
+        "#a7b7bc": 46
+      },
+      "errors": []
+    },
+    {
+      "name": "pc-duel",
+      "kind": "duel",
+      "width": 1440,
+      "height": 900,
+      "speed": 1,
+      "seed": "commute-1",
+      "time": 1839,
+      "count": 81,
+      "id": "e423",
+      "parentId": "e419",
+      "contestants": [
+        "p37",
+        "p42"
+      ],
+      "audioFiles": [
+        "cartoon-burst.wav",
+        "cartoon-impact.wav",
+        "cartoon-pop.wav",
+        "cartoon-resolve.wav",
+        "cartoon-scuffle.wav",
+        "cartoon-stars.wav",
+        "cartoon-steam.wav"
+      ],
+      "played": [
+        "cartoon-burst.wav",
+        "cartoon-impact.wav",
+        "cartoon-pop.wav"
+      ],
+      "marks": {
+        "#e68154": 9,
+        "#f5c259": 50,
+        "#df7866": 10,
+        "#a7b7bc": 6
+      },
+      "errors": []
+    },
+    {
+      "name": "mobile-brawl",
+      "kind": "brawl",
+      "width": 390,
+      "height": 844,
+      "speed": 4,
+      "seed": "commute-2",
+      "time": 2067,
+      "count": 80,
+      "id": "e749",
+      "parentId": "e741",
+      "contestants": [
+        "p26",
+        "p30",
+        "p85"
+      ],
+      "audioFiles": [
+        "cartoon-burst.wav",
+        "cartoon-impact.wav",
+        "cartoon-pop.wav",
+        "cartoon-resolve.wav",
+        "cartoon-scuffle.wav",
+        "cartoon-stars.wav",
+        "cartoon-steam.wav"
+      ],
+      "played": [
+        "cartoon-burst.wav",
+        "cartoon-scuffle.wav",
+        "cartoon-impact.wav",
+        "cartoon-pop.wav",
+        "cartoon-pop.wav",
+        "cartoon-pop.wav",
+        "cartoon-steam.wav",
+        "cartoon-pop.wav",
+        "cartoon-scuffle.wav"
+      ],
+      "marks": {
+        "#d7bd93": 88,
+        "#c5a880": 88,
+        "#f5c259": 161,
+        "#e68154": 13,
+        "#df7866": 29,
+        "#a7b7bc": 8
+      },
+      "errors": []
+    },
+    {
+      "name": "mobile-reduced-brawl",
+      "kind": "brawl",
+      "width": 390,
+      "height": 844,
+      "speed": 4,
+      "reduced": true,
+      "muted": true,
+      "seed": "commute-2",
+      "time": 2067,
+      "count": 80,
+      "id": "e749",
+      "parentId": "e741",
+      "contestants": [
+        "p26",
+        "p30",
+        "p85"
+      ],
+      "audioFiles": [
+        "cartoon-burst.wav",
+        "cartoon-impact.wav",
+        "cartoon-pop.wav",
+        "cartoon-resolve.wav",
+        "cartoon-scuffle.wav",
+        "cartoon-stars.wav",
+        "cartoon-steam.wav"
+      ],
+      "played": [],
+      "marks": {
+        "#e68154": 11,
+        "#f5c259": 107,
+        "#df7866": 33
+      },
+      "errors": []
+    },
+    {
+      "name": "mobile-setting-reduced-brawl",
+      "kind": "brawl",
+      "width": 390,
+      "height": 844,
+      "speed": 4,
+      "reducedSetting": true,
+      "seed": "commute-2",
+      "time": 2067,
+      "count": 80,
+      "id": "e749",
+      "parentId": "e741",
+      "contestants": [
+        "p26",
+        "p30",
+        "p85"
+      ],
+      "audioFiles": [
+        "cartoon-burst.wav",
+        "cartoon-impact.wav",
+        "cartoon-pop.wav",
+        "cartoon-resolve.wav",
+        "cartoon-scuffle.wav",
+        "cartoon-stars.wav",
+        "cartoon-steam.wav"
+      ],
+      "played": [],
+      "marks": {
+        "#e68154": 10,
+        "#f5c259": 110,
+        "#df7866": 31
+      },
+      "errors": []
+    }
+  ]
+}

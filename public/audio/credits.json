@@ -6,7 +6,7 @@
   "sourceSampleRate": 22050,
   "sourceBitDepth": 16,
   "music": "Sample-style reed lead, plucked arpeggios, soft string pad, bass, and drums. Original notes and arrangement; circular short-room delays.",
-  "effects": "Original layered damped wood and metal resonators, body impacts, rising harmonic blooms, filtered pneumatic airflow, mechanical UI clicks, and short stereo room tails. No external samples.",
+  "effects": "Original damped resonators, body impacts, pneumatic airflow, mechanical UI clicks and cartoon foley using swept resonances, filtered air, wood strikes and bell overtones. No external samples.",
   "files": [
     "night-express.ogg",
     "place.wav",
@@ -22,10 +22,17 @@
     "ui-confirm.wav",
     "ui-cancel.wav",
     "ui-invalid.wav",
-    "ui-depart.wav"
+    "ui-depart.wav",
+    "cartoon-pop.wav",
+    "cartoon-impact.wav",
+    "cartoon-burst.wav",
+    "cartoon-steam.wav",
+    "cartoon-stars.wav",
+    "cartoon-scuffle.wav",
+    "cartoon-resolve.wav"
   ],
   "validation": "PCM source peak 0.82, RMS 0.1441, zero source loop-edge difference. Subjective sound quality still requires listening.",
-  "effectsGenerator": "scripts/generate-effects.py; fixed seeds 270311 (events) and 270312 (air and UI); 22050 Hz / stereo / 16-bit PCM",
+  "effectsGenerator": "scripts/generate-effects.py; --cartoon-only regenerates just the cartoon bank; seeds 270311, 270312, 270313; 22050 Hz / stereo / 16-bit PCM",
   "effectsValidation": [
     {
       "file": "place.wav",
@@ -110,6 +117,48 @@
       "seconds": 0.72,
       "peak": 0.76,
       "rms": 0.0799
+    },
+    {
+      "file": "cartoon-pop.wav",
+      "seconds": 0.18,
+      "peak": 0.76,
+      "rms": 0.1382
+    },
+    {
+      "file": "cartoon-impact.wav",
+      "seconds": 0.28,
+      "peak": 0.76,
+      "rms": 0.1457
+    },
+    {
+      "file": "cartoon-burst.wav",
+      "seconds": 0.47,
+      "peak": 0.76,
+      "rms": 0.1219
+    },
+    {
+      "file": "cartoon-steam.wav",
+      "seconds": 0.42,
+      "peak": 0.76,
+      "rms": 0.0873
+    },
+    {
+      "file": "cartoon-stars.wav",
+      "seconds": 0.43,
+      "peak": 0.76,
+      "rms": 0.1588
+    },
+    {
+      "file": "cartoon-scuffle.wav",
+      "seconds": 0.57,
+      "peak": 0.76,
+      "rms": 0.144
+    },
+    {
+      "file": "cartoon-resolve.wav",
+      "seconds": 0.52,
+      "peak": 0.76,
+      "rms": 0.1116
     }
   ]
 }

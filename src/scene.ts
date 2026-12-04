@@ -1,4 +1,5 @@
-import { ITEMS } from './economy.ts';
+import { CartoonTrack, drawCartoonMark, type CartoonBeat } from './cartoon.ts';
+import { itemDefinition } from './economy.ts';
 import { drawCharacter, beginCharacterFrame } from './character-rig.ts';
 import { SceneAnimation, headTurnToward, atlasFrame, parseSceneAtlas, surfaceTransform, seatRuns, type SurfaceBasis, type AtlasClip, type SceneAtlas } from './scene-animation.ts';
 import { AISLE_HALF_WIDTH, CAR_LENGTH, CAR_WIDTH, DOORS, TOOL_RADIUS, incidentLevel, type Incident, type Passenger, type Seat, type Tool, type Vec, type World } from './sim.ts';
@@ -8,6 +9,7 @@ type SceneOptions = {
   onSelect: (id: string | null) => void;
   onPoint: (point: Vec, id?: string) => void;
   onViewChange?: () => void;
+  onCartoonBeat?: (beat: CartoonBeat, scale: number) => void;
 };
 type PlacementPreview = { radius: number; valid: (point: Vec) => boolean; kind?: string };
 type ActiveCamera = {
@@ -44,6 +46,7 @@ export class TrainScene {
   private positions = new Map<string, VisualPosition>();
   private visibleReactions = new Set<string>();
   private readonly animations = new SceneAnimation();
+  private readonly cartoon = new CartoonTrack();
   private atlas: SceneAtlas | null = null;
   private atlasImage: HTMLImageElement | null = null;
   private atlasGeneration = 0;
@@ -73,7 +76,13 @@ export class TrainScene {
   private knownSpecials = new Set<string>();
   private cameraPauseUntil = 0;
   private pendingCinema: { id: string; until: number } | null = null;
-  private readonly reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  private effectsReduced = false;
+  private readonly systemReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  private get reducedMotion(): boolean { return this.effectsReduced || this.systemReducedMotion; }
+  setEffectsReduced(enabled: boolean): void {
+    this.effectsReduced = enabled;
+    if (enabled) this.finishCinematic(true);
+  }
 
   constructor(canvas: HTMLCanvasElement, options: SceneOptions) {
     this.canvas = canvas;
@@ -147,6 +156,7 @@ export class TrainScene {
     this.zoom += (this.targetZoom - this.zoom) * easing;
     this.centre.x += (this.targetCentre.x - this.centre.x) * easing;
     this.centre.z += (this.targetCentre.z - this.centre.z) * easing;
+    this.cartoon.update(world, elapsed, playbackRate, this.reducedMotion, this.options.onCartoonBeat);
     this.updatePositions(world, elapsed, visualElapsed);
     this.updateObjects(world, elapsed);
     const candidates = world.passengers
@@ -163,7 +173,7 @@ export class TrainScene {
     for (const candidate of candidates) {
       if (reactions.some(({ screen }) => Math.hypot(screen.x - candidate.screen.x, screen.y - candidate.screen.y) < separation)) continue;
       reactions.push(candidate);
-      if (reactions.length >= 5) break;
+      if (reactions.length >= 4) break;
     }
     this.visibleReactions = new Set(reactions.map(person => person.id));
     if (selectedId) this.visibleReactions.add(selectedId);
@@ -282,6 +292,11 @@ export class TrainScene {
     const special = event.special;
     const identities = new Set(special?.contestants?.length ? special.contestants : event.participants.slice(0, 12));
     const points: Vec[] = world.passengers.filter(person => identities.has(person.id)).map(person => this.positions.get(person.id) ?? person);
+    if (special?.kind === 'brawl' || incidentLevel(event) >= 5) {
+      const sites = Object.values(event.exposures ?? {}).sort((a, b) => a.x - b.x);
+      if (sites[0]) points.push(sites[0]);
+      if (sites.length > 1) points.push(sites[sites.length - 1]);
+    }
     if (!points.length) points.push(event.point);
     const xMin = Math.min(...points.map(point => point.x + point.z));
     const xMax = Math.max(...points.map(point => point.x + point.z));
@@ -402,9 +417,10 @@ export class TrainScene {
       position.x += (position.targetX - position.x) * follow;
       position.z += (position.targetZ - position.z) * follow;
       const pose = this.animations.update(person, ['walking', 'boarding', 'exiting'].includes(person.state) && position.moved, visualElapsed, world.paused || world.phase === 'finished', this.reducedMotion);
-      const cue = person.cue && person.cue.until > world.time ? person.cue : undefined;
-      pose.cue = cue?.kind;
+      const cue = person.cue && person.cue.until > world.time && (this.reducedMotion || this.cartoon.cueReady(person.id)) ? person.cue : undefined;
+      pose.cue = cue?.kind ?? this.cartoon.exposureGesture(person.id);
       pose.headTurn = cue ? headTurnToward(pose, position, cue.target) : 0;
+      pose.cartoonPhase = cue && !this.reducedMotion ? this.cartoon.gesturePhase(person.id) : undefined;
     }
     for (const id of this.positions.keys()) if (!ids.has(id)) this.positions.delete(id);
     this.animations.retain(ids);
@@ -488,8 +504,12 @@ export class TrainScene {
     items.sort((a, b) => a.depth - b.depth);
     items.forEach(item => item.draw());
     this.drawDoorEdges(world);
+    const people = new Map(world.passengers.map(person => [person.id, person]));
+    this.cartoon.render(this.ctx, world, this.reducedMotion, (point, h) => this.project(point.x, point.z, h), id => {
+      const person = people.get(id);
+      return person ? {point: this.positions.get(id) ?? person, height: this.personBounds(person).height} : undefined;
+    });
     this.drawSelection(world);
-    this.drawTroubleImpact(world);
     ctx.restore();
   }
 
@@ -497,7 +517,7 @@ export class TrainScene {
     const live = new Set<string>();
     const easing = this.reducedMotion || world.paused ? 1 : 1 - Math.exp(-elapsed * 14);
     for (const item of world.items ?? []) {
-      if (ITEMS[item.kind].category !== 'placed' && item.kind !== 'air') continue;
+      if (itemDefinition(item.kind).category !== 'placed' && item.kind !== 'air') continue;
       live.add(item.id);
       const visual = this.objects.get(item.id) ?? { x: item.x, z: item.z, kind: item.kind, angle: 0, alpha: 1, fade: 1 };
       const dx = (item.x - visual.x) * easing, dz = (item.z - visual.z) * easing;
@@ -751,14 +771,34 @@ export class TrainScene {
     ctx.translate(Math.round(point.x), Math.round(point.y));
     ctx.fillStyle = '#6d7c71'; ctx.globalAlpha = .35;
     ctx.fillRect(-6, -1, 12, 3); ctx.globalAlpha = 1;
-    drawCharacter(ctx, person, pose, person.reactionUntil > world.time && Boolean(person.reaction));
+    const reacting = person.reactionUntil > world.time && Boolean(person.reaction);
+    const echo = !this.reducedMotion && person.cue ? this.cartoon.echoAlpha(person.id) : 0;
+    if (echo && person.cue) {
+      const turn = (person.cue.target.x + person.cue.target.z) - (position.x + position.z);
+      ctx.save();
+      ctx.translate(turn < 0 ? 7 : -7, 1);
+      ctx.globalAlpha = echo;
+      drawCharacter(ctx, person, pose, reacting);
+      ctx.restore();
+    }
+    drawCharacter(ctx, person, pose, reacting);
     let marker: 'alert' | 'thought' | 'exit' | 'seat' | 'sleep' = 'thought';
     if (person.intent === 'exit') marker = 'exit';
     if (person.intent === 'seat') marker = 'seat';
     if (person.activity === 'sleep') marker = 'sleep';
     const showReaction = person.reactionUntil > world.time && person.reaction && this.visibleReactions.has(person.id);
     if (showReaction && (person.reaction.includes('!') || person.stress > 70)) marker = 'alert';
-    if (showReaction || person.id === this.selectedId) this.drawIntentMarker(0, -this.personBounds(person).height - 9, marker);
+    const markerY = -this.personBounds(person).height - 8;
+    if (person.id === this.selectedId || (showReaction && !this.cartoon.hasRiderMark(person.id) && !['alert','thought'].includes(marker))) {
+      ctx.save();
+      ctx.translate(0, markerY);
+      const markerScale = Math.min(1, 1.25 / this.zoom);
+      ctx.scale(markerScale, markerScale);
+      this.drawIntentMarker(0, 0, marker);
+      ctx.restore();
+    } else if (showReaction && !this.cartoon.hasRiderMark(person.id)) {
+      drawCartoonMark(ctx, marker === 'alert' ? 'sweat' : 'puzzled', 1, markerY, 2, Math.min(.57, .75 / this.zoom));
+    }
     ctx.restore();
   }
 
@@ -911,66 +951,6 @@ export class TrainScene {
     const result = this.drawAtlasClip(clip, 0);
     this.ctx.restore();
     return result;
-  }
-
-  // ===== SECTION: Bounded active world-space trouble emphasis =====
-  private drawTroubleImpact(world: World): void {
-    const active = world.incidents.filter(event => event.status === 'active' && (event.special || incidentLevel(event) >= 3))
-      .sort((a, b) => Number(Boolean(b.special)) - Number(Boolean(a.special)) || incidentLevel(b) - incidentLevel(a) || b.time - a.time).slice(0, 3);
-    const people = new Map(world.passengers.map(person => [person.id, person]));
-    for (const event of active) {
-      const level = incidentLevel(event), center = this.project(event.point.x, event.point.z, .08);
-      const pulse = this.reducedMotion ? 1 : .90 + Math.sin(this.animationTime * 3.2) * .1;
-      const radius = Math.min(3, Math.max(.5, event.radius ?? .5)) * pulse;
-      const ctx = this.ctx; ctx.save();
-      const kind = event.special?.kind ?? '';
-      const color = /brawl/.test(kind) ? '#f5a28e' : /duel/.test(kind) ? '#ffd485' : /bag/.test(kind) ? '#bdc98a' : /chat|debate|silence/.test(kind) ? '#d89ab8' : /climate|migration/.test(kind) ? '#86c8c4' : /seat|offer/.test(kind) ? '#e7c777' : /heads|friends/.test(kind) ? '#9cbde5' : level >= 5 ? '#d8b9ed' : level >= 4 ? '#e6a279' : '#d5be83';
-      ctx.strokeStyle = color;
-      const settling = event.special?.stage === 'settling';
-      if (event.special?.stage === 'omen') ctx.setLineDash([2, 3]);
-      ctx.globalAlpha = settling ? .18 : .42;
-      const ringAt = (point: Vec, size: number, width: number) => {
-        const points = Array.from({ length: 25 }, (_, i) => this.project(
-          point.x + Math.cos(i / 24 * Math.PI * 2) * size,
-          clamp(point.z + Math.sin(i / 24 * Math.PI * 2) * size * .35, -HALF_WIDTH, HALF_WIDTH), .07));
-        this.line(points, color, width);
-      };
-      if (level === 5) {
-        // Mark widely separated, observed reaction sites. Never extend an effect to an unobserved part of the car.
-        const sites = Object.values(event.exposures ?? {}).sort((a, b) => a.x - b.x);
-        const centers = [sites[0], event.point, sites.at(-1)].filter((site): site is Vec => Boolean(site));
-        for (const point of centers.filter((site, i) => !centers.slice(0, i).some(other => Math.abs(other.x - site.x) < 1.5))) {
-          ringAt(point, 1.25 * pulse, 1.25);
-          ringAt(point, .84 * pulse, .75);
-        }
-      } else {
-        ringAt(event.point, radius, 1);
-        if (event.special?.stage === 'peak' && /chat|debate|duel|brawl/.test(kind)) ringAt(event.point, radius * .7, .75);
-        if (/duel|brawl/.test(kind) && event.special?.stage !== 'omen') {
-          const y = center.y - 26;
-          this.line([{x:center.x-7,y:y-3},{x:center.x-3,y},{x:center.x-7,y:y+3}],color,1.2);
-          this.line([{x:center.x+7,y:y-3},{x:center.x+3,y},{x:center.x+7,y:y+3}],color,1.2);
-        }
-      }
-      ctx.setLineDash([]);
-      const visibleParticipants = event.special?.stage === 'omen' ? event.participants : event.affectedIds ?? event.participants;
-      for (const id of visibleParticipants.slice(0, 12)) {
-        const person = people.get(id); if (!person) continue;
-        const position = this.positions.get(id) ?? person, target = this.project(position.x, position.z, .12);
-        ctx.globalAlpha = .22; this.line([center, target], ctx.strokeStyle, .7);
-        ctx.globalAlpha = .8;
-        const role = event.special?.roles[id];
-        if (role && /initiator|speaker|leader|seeker|host|complain/.test(role)) { this.line([{x:target.x,y:target.y-3},{x:target.x+3,y:target.y},{x:target.x,y:target.y+3},{x:target.x-3,y:target.y},{x:target.x,y:target.y-3}],color); }
-        else if (role && /calm|yield|mediator/.test(role)) { this.line([{x:target.x-3,y:target.y+2},{x:target.x,y:target.y-2},{x:target.x+3,y:target.y+2}],color); }
-        else ctx.strokeRect(target.x - 2, target.y - 2, 4, 4);
-        if (kind === 'heads-turn' && !this.reducedMotion) { const beat=(this.animationTime*2+this.hash(id)/997)%1; if(beat<.4)this.line([{x:target.x-3,y:target.y-40-beat*6},{x:target.x,y:target.y-43-beat*6},{x:target.x+3,y:target.y-40-beat*6}],color); }
-      }
-      const label = event.special ? `${event.special.stage === 'omen' ? '…' : event.special.stage === 'settling' ? '↘' : ''}${event.title}` : `Lv${level}`;
-      const labelWidth = Math.min(100,Math.max(24,label.length*7));
-      ctx.globalAlpha = .85; ctx.fillStyle = '#263641'; ctx.fillRect(center.x - labelWidth/2, center.y - 12, labelWidth, 11);
-      ctx.fillStyle = '#f2d4aa'; ctx.font = 'bold 8px sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText(label, center.x, center.y - 6,100);
-      ctx.restore();
-    }
   }
 
   private drawIntentMarker(x: number, y: number, type: 'alert' | 'thought' | 'exit' | 'seat' | 'sleep'): void {

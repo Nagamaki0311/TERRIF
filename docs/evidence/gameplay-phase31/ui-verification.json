@@ -1,0 +1,30 @@
+{
+  "mainSha256": "f2b6e1d897348bd4584a591ecff28d175b7bd3473194bbe8aa60a9521dbc6425",
+  "results": [
+    {
+      "viewport": "pc",
+      "formation": true,
+      "bottleRecovery": true,
+      "manual": true,
+      "waitlistReload": true,
+      "previousDeploymentRestored": true,
+      "overflow": false,
+      "errors": []
+    },
+    {
+      "viewport": "mobile",
+      "formation": true,
+      "bottleRecovery": true,
+      "manual": true,
+      "waitlistReload": true,
+      "previousDeploymentRestored": true,
+      "overflow": false,
+      "errors": []
+    }
+  ],
+  "legacy": {
+    "activeCanRecovered": true,
+    "unusedTopicRefundedOnce": true,
+    "doubleReloadStable": true
+  }
+}

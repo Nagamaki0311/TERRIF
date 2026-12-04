@@ -1,0 +1,49 @@
+{
+  "sourceHashes": {
+    "src/sim.ts": "dc89358dfa21507fa18021b85dcbeb6f266adf6f487ce724366cbc6061b95863",
+    "src/economy.ts": "3063c62d9d912ebf6267a5a6283fcaccd4299d7211615623f1930004d9601767"
+  },
+  "tests": "3 upgrades (85 CP each), 1 puddle (120 CP), 1 bottle (25 CP), then no further input",
+  "thresholds": {
+    "manual": 20,
+    "bottle": 25
+  },
+  "rows": [
+    {
+      "seed": "commute-1",
+      "trainingCP": 255,
+      "itemsCP": 145,
+      "startingBalanceAfterSpend": 0,
+      "manualAt": 123,
+      "bottleAt": 123,
+      "scoreAtStop": 156
+    },
+    {
+      "seed": "commute-2",
+      "trainingCP": 255,
+      "itemsCP": 145,
+      "startingBalanceAfterSpend": 0,
+      "manualAt": 480,
+      "bottleAt": 480,
+      "scoreAtStop": 170
+    },
+    {
+      "seed": "commute-3",
+      "trainingCP": 255,
+      "itemsCP": 145,
+      "startingBalanceAfterSpend": 0,
+      "manualAt": 516,
+      "bottleAt": 516,
+      "scoreAtStop": 149
+    },
+    {
+      "seed": "phase31-holdout-64",
+      "trainingCP": 255,
+      "itemsCP": 145,
+      "startingBalanceAfterSpend": 0,
+      "manualAt": 480,
+      "bottleAt": 480,
+      "scoreAtStop": 150
+    }
+  ]
+}

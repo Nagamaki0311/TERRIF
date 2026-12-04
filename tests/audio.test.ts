@@ -37,7 +37,7 @@ test('sample cues load completely, grow by chain depth, and cancel on stop', asy
     const audio = new GameAudio();
     await audio.unlock();
     assert.equal(audio.ready, true);
-    assert.equal(requested.length, 15);
+    assert.equal(requested.length, 22);
     assert.ok(requested.every(url => url.startsWith('/TERRIF/audio/')));
     const sounds = () => sources.filter(source => source.buffer.file !== 'night-express.ogg');
     audio.playWave(1, 0);
@@ -66,6 +66,29 @@ test('sample cues load completely, grow by chain depth, and cancel on stop', asy
     audio.stop();
     assert.ok(sources.every(source => source.stopped), 'stop cancels delayed accents as well as live voices');
     assert.equal(audio.ready, false);
+
+    const cartoon = new GameAudio();
+    const cartoonUnlock = cartoon.unlock();
+    cartoon.playCartoon('impact');
+    const beforeCartoonUnlock = sources.length;
+    await cartoonUnlock;
+    assert.deepEqual(sources.slice(beforeCartoonUnlock).map(source => source.buffer.file), ['night-express.ogg'],
+      'visual beats passed while loading are never replayed');
+    const beforeCartoon = sources.length;
+    for (const cue of ['pop', 'impact', 'burst', 'steam', 'stars', 'scuffle', 'resolve'] as const) {
+      clock += 130;
+      cartoon.playCartoon(cue, 2);
+      cartoon.playCartoon(cue);
+    }
+    assert.deepEqual(sources.slice(beforeCartoon).map(source => source.buffer.file),
+      ['pop', 'impact', 'burst', 'steam', 'stars', 'scuffle', 'resolve'].map(cue => `cartoon-${cue}.wav`));
+    assert.ok(sources.slice(beforeCartoon).every(source => source.started === 10), 'sync audio starts on the visual beat');
+    cartoon.setMuted(true);
+    clock += 1000;
+    cartoon.playCartoon('pop');
+    assert.equal(sources.length, beforeCartoon + 7);
+    cartoon.stop();
+    assert.ok(sources.slice(beforeCartoon).every(source => source.stopped), 'cartoon voices use the shared teardown');
 
     // Functional UI sounds share the same limiter, mute, and teardown path.
     const operations = new GameAudio();

@@ -7,3 +7,5 @@ Chromiumで本番ビルドを読み込み、1440×900のPCと390×844のスマ�
 - [決闘](pc-natural-duel.png) は検証用シード `phase3-evening-83` の無操作運行、[乱闘](mobile-natural-brawl.png) は `commute-2` の育成・アイテム併用運行で発生した実イベントの保存から再開した。通常時は演出スキップができ、[演出軽減時](mobile-reduced-natural-brawl.png) は自動カメラを止めた。
 
 再現は `npm run build` の後に `node scripts/verify-phase3-ui.cjs <出力先>`。決闘・乱闘を含む場合は、フェーズ3の測定で出力した `-world.json` と `-profile.json` の共通ファイル名部分を環境変数 `PHASE3_DUEL`、`PHASE3_BRAWL` に指定する。通常操作を以前に確認済みの場合は `PHASE3_FOCUSED=1` で台帳と演出だけを確認できる。
+
+[終着結果と報酬の再読込](settlement-verification.json) は、上記の乱闘保存から通常の時間進行で終着した結果を用いた。2回の再読み込み後も4,485点、560 CP、精算済み1運行を維持した。精算済み台帳のスコアだけ変更した保存は拒否し、そのまま保持した。この確認は、精算済みの保存ペアを `PHASE3_SETTLEMENT` に指定して再現できる。
