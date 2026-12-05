@@ -4,7 +4,7 @@ import {
   INITIAL_CP, ITEMS, createProfile, startRun, syncRunScore, settleRun, chaosRank, buyItem,
   useItem, refundItem, trainPassenger, research, serializeProfile, restoreProfile,
   type Profile, type TrainIdentity, formation, setFormation, inventorySlots,
-  reserveLegacyPlacements, useTrainingAid, previewTrainingAid, syncRiderActivity,
+  reserveLegacyPlacements, useTrainingAid, previewTrainingAid, syncRiderActivity, syncDepartureRewards,
 } from '../src/economy.ts';
 
 const identity: TrainIdentity = {
@@ -21,11 +21,11 @@ test('run settlement and CP accrual are monotonic and idempotent across reload a
   const oldRun = startRun(profile, 800);
   assert.equal(profile.cp, INITIAL_CP);
   assert.equal(syncRunScore(profile, oldRun, 799), 0);
-  assert.equal(syncRunScore(profile, oldRun, 815), 3);
+  assert.equal(syncRunScore(profile, oldRun, 815), 1);
   profile = restored(profile);
   assert.equal(syncRunScore(profile, oldRun, 815), 0);
   assert.ok(settleRun(profile, oldRun, 1600, ['special:chaos', 'special:chaos']));
-  assert.equal(profile.cp, INITIAL_CP + 160);
+  assert.equal(profile.cp, INITIAL_CP + (Math.floor(1600 / 8) - Math.floor(800 / 8)));
   assert.deepEqual(profile.achievements, ['special:chaos']);
   profile = restored(profile);
   assert.equal(settleRun(profile, oldRun, 2000), false);
@@ -34,7 +34,7 @@ test('run settlement and CP accrual are monotonic and idempotent across reload a
   assert.equal(syncRunScore(profile, oldRun, 10000), 0);
   assert.equal(profile.lifetimeScore, 1600);
   assert.equal(profile.completedRuns, 1);
-  assert.equal(profile.cp, INITIAL_CP + 160);
+  assert.equal(profile.cp, INITIAL_CP + (Math.floor(1600 / 8) - Math.floor(800 / 8)));
 });
 
 test('purchases enforce server-side catalog prices, rank, balance, and stale stock checks', () => {
@@ -199,4 +199,32 @@ test('cumulative roster records merge run watermarks across reload without dupli
   syncRiderActivity(profile,next,{[id]:{rides:1}});
   assert.equal(restored(profile).roster[0].rides,2);
   assert.equal(profile.roster[0].specialties,3);
+});
+
+test('alighting CP is separate from score and once per passenger and run, including reload', () => {
+  let profile = createProfile();
+  const run = startRun(profile);
+  const rewards = [{passengerId:'p2',reward:12}, {passengerId:'p1',reward:8}];
+  assert.equal(syncDepartureRewards(profile, run, rewards), 20);
+  assert.equal(profile.run?.score, 0);
+  assert.equal(profile.run?.earnedCP, 0);
+  assert.equal(profile.run?.departureCP, 20);
+  assert.deepEqual(profile.run?.departureIds, ['p2','p1']);
+  profile = restored(profile);
+  assert.equal(syncDepartureRewards(profile,run,rewards),0);
+  assert.equal(profile.cp,INITIAL_CP+20);
+  assert.ok(settleRun(profile,run,0));
+  assert.equal(syncDepartureRewards(profile,run,[{passengerId:'p3',reward:1}]),0);
+  const next = startRun(profile);
+  assert.equal(syncDepartureRewards(profile,run,rewards),0);
+  assert.equal(syncDepartureRewards(profile,next,[{passengerId:'p2',reward:1}]),1);
+  assert.equal(restored(profile).cp,INITIAL_CP+21);
+});
+
+test('an in-progress legacy ledger retains its previous event-to-CP rate', () => {
+  const profile = createProfile();
+  const run = startRun(profile, 50);
+  delete profile.run?.pointsPerCP;
+  const imported = restored(profile);
+  assert.equal(syncRunScore(imported,run,100),10);
 });

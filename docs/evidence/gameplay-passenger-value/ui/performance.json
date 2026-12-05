@@ -1,0 +1,55 @@
+{
+  "input": "/tmp/terrif-value-final-captures/commute-1-A-natural-duel-world.json",
+  "seed": "commute-1",
+  "simulationSeconds": 1965,
+  "rows": [
+    {
+      "mode": "pc",
+      "width": 1440,
+      "speed": 2,
+      "loadedRiders": 103,
+      "savedRiders": 103,
+      "frameCount": 100,
+      "medianMs": 50,
+      "p95Ms": 66.70000000000073,
+      "maxMs": 116.70000000000073,
+      "errors": []
+    },
+    {
+      "mode": "pc",
+      "width": 1440,
+      "speed": 4,
+      "loadedRiders": 103,
+      "savedRiders": 103,
+      "frameCount": 100,
+      "medianMs": 50,
+      "p95Ms": 83.39999999999964,
+      "maxMs": 150,
+      "errors": []
+    },
+    {
+      "mode": "mobile",
+      "width": 390,
+      "speed": 2,
+      "loadedRiders": 103,
+      "savedRiders": 103,
+      "frameCount": 100,
+      "medianMs": 33.40000000000009,
+      "p95Ms": 83.29999999999973,
+      "maxMs": 166.69999999999982,
+      "errors": []
+    },
+    {
+      "mode": "mobile",
+      "width": 390,
+      "speed": 4,
+      "loadedRiders": 103,
+      "savedRiders": 103,
+      "frameCount": 100,
+      "medianMs": 33.30000000000018,
+      "p95Ms": 50,
+      "maxMs": 116.59999999999991,
+      "errors": []
+    }
+  ]
+}

@@ -29,10 +29,13 @@
     "cartoon-steam.wav",
     "cartoon-stars.wav",
     "cartoon-scuffle.wav",
-    "cartoon-resolve.wav"
+    "cartoon-resolve.wav",
+    "rider-departure.wav",
+    "rider-rare-departure.wav",
+    "rider-awaken.wav"
   ],
   "validation": "PCM source peak 0.82, RMS 0.1441, zero source loop-edge difference. Subjective sound quality still requires listening.",
-  "effectsGenerator": "scripts/generate-effects.py; --cartoon-only regenerates just the cartoon bank; seeds 270311, 270312, 270313; 22050 Hz / stereo / 16-bit PCM",
+  "effectsGenerator": "scripts/generate-effects.py; --cartoon-only and --rider-only regenerate individual banks; seeds 270311–270314; 22050 Hz / stereo / 16-bit PCM",
   "effectsValidation": [
     {
       "file": "place.wav",
@@ -159,6 +162,24 @@
       "seconds": 0.52,
       "peak": 0.76,
       "rms": 0.1116
+    },
+    {
+      "file": "rider-departure.wav",
+      "seconds": 0.39,
+      "peak": 0.76,
+      "rms": 0.1925
+    },
+    {
+      "file": "rider-rare-departure.wav",
+      "seconds": 0.78,
+      "peak": 0.76,
+      "rms": 0.1638
+    },
+    {
+      "file": "rider-awaken.wav",
+      "seconds": 0.69,
+      "peak": 0.76,
+      "rms": 0.129
     }
   ]
 }

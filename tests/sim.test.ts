@@ -38,9 +38,9 @@ test('seeded passengers and physical seats are reproducible with valid age range
   for (const seed of ['morning', 'rain', 'train']) {
     const w = createWorld(seed);
     assert.deepEqual(w, createWorld(seed));
-    assert.ok(w.passengers.length >= 35 && w.passengers.length <= 45);
+    assert.ok(w.passengers.length >= 42 && w.passengers.length <= 54);
     assert.equal(w.duration, 2100); assert.equal(STATIONS.length, 7); assert.equal(DOORS.length, 4);
-    assert.equal(STATIONS[0], '河内長閑'); assert.equal(STATIONS[6], 'なんばな');
+    assert.equal(STATIONS[0], '椿ヶ瀬'); assert.equal(STATIONS[6], '天ノ川都心');
     for (const p of w.passengers) {
       const bounds = p.kind === '若人' ? [10, 20] : p.kind === '働人' ? [10, 60] : p.kind === '老人' ? [60, 90] : [10, 90];
       assert.ok(p.age >= bounds[0] && p.age <= bounds[1]);
@@ -288,6 +288,42 @@ test('ordinary terminal passengers use outward routes and yield at shared waypoi
     inconsistent.outcome!.totalIncidents++;
     assert.equal(restoreWorld(JSON.stringify(inconsistent)), null);
   }
+});
+
+test('a stalled terminal queue finds another door and pays only after crossing', () => {
+  const w = createWorld('terminal-jam');
+  Object.assign(w, { time: 2100, step: 21000, stationIndex: 6, phase: 'boarding', stopStartedAt: 2100, boardingRemaining: 0 });
+  for (const seat of w.seats) seat.occupantId = null;
+  // Center-door crowd from an observed full run. Both approach lanes are occupied.
+  const positions = [
+    [-2.71, -.115], [-4, -.693], [-2.01, -.675], [-2.24, -.230], [-3.66, -.346], [-3.19, -.237],
+  ];
+  w.passengers = w.passengers.slice(0, positions.length);
+  for (const [index, p] of w.passengers.entries()) {
+    const [x,z] = positions[index];
+    Object.assign(p, { x, z, seatId:null, targetSeatId:null, destination:6, activity:'idle', state:'waiting', intent:'exit',
+      goal:{x:-3,z:-2.22}, path:[{x:x < -3 ? -3.48 : -2.52,z:-2.22}], blockedFor:3.2, nextDecision:2100, activityUntil:2150 });
+  }
+  const started = w.time;
+  let rerouted = false;
+  for (let step = 0; step < 400 && w.phase !== 'finished'; step++) {
+    const previous = new Map(w.passengers.map(p => [p.id,p]));
+    const positionsBefore = new Map(w.passengers.map(p => [p.id,{x:p.x,z:p.z}]));
+    const alreadyPaid = w.departureRewards?.length ?? 0;
+    tick(w,.1);
+    for (const [id,p] of previous) {
+      const point = positionsBefore.get(id)!;
+      assert.ok(Math.hypot(p.x-point.x,p.z-point.z)<.2);
+      if (p.goal && p.goal.x !== -3) rerouted = true;
+    }
+    for (const paid of w.departureRewards?.slice(alreadyPaid) ?? []) assert.ok(paid.z <= -2.1);
+  }
+  assert.ok(rerouted);
+  assert.equal(w.phase,'finished');
+  assert.ok(w.time-started < 40);
+  assert.equal(w.passengers.length,0);
+  assert.equal(w.metrics.alighted,positions.length);
+  assert.equal(new Set(w.departureRewards?.map(p => p.passengerId)).size,positions.length);
 });
 
 test('versioned saves preserve decisions, paths, interventions and RNG through a paused restart', () => {

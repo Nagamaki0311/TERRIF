@@ -22,6 +22,9 @@ const AUDIO_FILES = {
   cartoonStars: 'cartoon-stars.wav',
   cartoonScuffle: 'cartoon-scuffle.wav',
   cartoonResolve: 'cartoon-resolve.wav',
+  riderDeparture: 'rider-departure.wav',
+  riderRareDeparture: 'rider-rare-departure.wav',
+  riderAwaken: 'rider-awaken.wav',
 } as const;
 
 type SoundName = keyof typeof AUDIO_FILES;
@@ -95,6 +98,7 @@ export class GameAudio {
   private pendingGesture: { kind: AudioOperation | 'placement'; at: number } | null = null;
   private lastCartoonSound = -Infinity;
   private lastCartoonCue: CartoonCue | null = null;
+  private lastDepartureReward = -Infinity;
 
   get muted(): boolean { return this.settings.muted; }
   get musicEnabled(): boolean { return this.settings.musicEnabled; }
@@ -220,6 +224,23 @@ export class GameAudio {
   playFinish(): void {
     this.playSample('finish', 0.55, 1);
     this.duckMusic(0.7);
+  }
+
+  /** One accent for a group of riders settled by the reward presentation. */
+  playDepartureReward(total: number, highValue = false): void {
+    const now = performance.now();
+    if (!this.enabled || this.settings.muted || !Number.isFinite(total) || total <= 0 || now - this.lastDepartureReward < 260) return;
+    this.lastDepartureReward = now;
+    this.playSample(highValue ? 'riderRareDeparture' : 'riderDeparture', highValue ? .46 : .31,
+      highValue ? 1 : .96 + Math.min(30, total) * .004);
+    if (highValue) this.duckMusic(.8);
+  }
+
+  playAwakening(level: number): void {
+    if (!Number.isFinite(level)) return;
+    const power = Math.max(2, Math.min(5, level));
+    this.playSample('riderAwaken', .36 + (power - 2) * .04, 1.08 - (power - 2) * .055);
+    this.duckMusic(.5);
   }
 
   /** Cancels queued accents too, so skipping a chain cannot leave late sounds. */

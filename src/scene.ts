@@ -1,4 +1,5 @@
 import { CartoonTrack, drawCartoonMark, type CartoonBeat } from './cartoon.ts';
+import { auraStyle, drawAura } from './aura.ts';
 import { itemDefinition } from './economy.ts';
 import { drawCharacter, beginCharacterFrame } from './character-rig.ts';
 import { SceneAnimation, headTurnToward, atlasFrame, parseSceneAtlas, surfaceTransform, seatRuns, type SurfaceBasis, type AtlasClip, type SceneAtlas } from './scene-animation.ts';
@@ -47,6 +48,10 @@ export class TrainScene {
   private visibleReactions = new Set<string>();
   private readonly animations = new SceneAnimation();
   private readonly cartoon = new CartoonTrack();
+  private auraTime = 0;
+  private auraTraining = new Map<string,string>();
+  private auraSurges = new Map<string,number>();
+  private auraContestants = new Set<string>();
   private atlas: SceneAtlas | null = null;
   private atlasImage: HTMLImageElement | null = null;
   private atlasGeneration = 0;
@@ -73,6 +78,7 @@ export class TrainScene {
   private preview: PlacementPreview | null = null;
   private cinemaEnabled = true;
   private cinema: ActiveCamera | null = null;
+  private cinemaIntroUntil = 0;
   private knownSpecials = new Set<string>();
   private cameraPauseUntil = 0;
   private pendingCinema: { id: string; until: number } | null = null;
@@ -137,6 +143,10 @@ export class TrainScene {
       this.knownSpecials = new Set(world.incidents.filter(event => event.status !== 'active' || event.special?.stage === 'settling').map(event => event.id));
       this.cameraPauseUntil = 0;
       this.pendingCinema = null;
+      this.cinemaIntroUntil = 0;
+      this.auraTime = 0;
+      this.auraTraining.clear();
+      this.auraSurges.clear();
     }
     this.world = world;
     this.selectedId = selectedId;
@@ -147,6 +157,7 @@ export class TrainScene {
     const visualElapsed = elapsed * clamp(Number.isFinite(playbackRate) ? playbackRate : 1, 1, 4);
     if (!world.paused && world.phase !== 'finished') {
       this.animationTime += visualElapsed;
+      this.auraTime += Math.min(1.55, Math.max(1, Number.isFinite(playbackRate) ? playbackRate : 1)) * elapsed;
       if (world.phase === 'running' && !world.items?.some(item => item.kind === 'hold' && item.expiresAt > world.time)) {
         this.sceneryScroll += visualElapsed * .65;
       }
@@ -158,6 +169,7 @@ export class TrainScene {
     this.centre.z += (this.targetCentre.z - this.centre.z) * easing;
     this.cartoon.update(world, elapsed, playbackRate, this.reducedMotion, this.options.onCartoonBeat);
     this.updatePositions(world, elapsed, visualElapsed);
+    this.updateAuras(world);
     this.updateObjects(world, elapsed);
     const candidates = world.passengers
       .filter(person => person.reactionUntil > world.time && person.reaction && person.id !== selectedId)
@@ -227,7 +239,11 @@ export class TrainScene {
   }
   getCinematicActive(): boolean { return this.cinema !== null; }
   cinematicSpeed(speed: number): number { return this.cinema && this.cinema.priority >= 6 ? Math.min(speed, 1.25) : speed; }
-  skipCinematic(): void { this.pendingCinema = null; this.finishCinematic(true); }
+  setCinematicIntro(seconds: number): void {
+    if (!this.cinemaEnabled || this.reducedMotion || !Number.isFinite(seconds)) return;
+    this.cinemaIntroUntil = seconds > 0 ? performance.now() + clamp(seconds, 0, 2.5) * 1000 : 0;
+  }
+  skipCinematic(): void { this.pendingCinema = null; this.cinemaIntroUntil = 0; this.finishCinematic(true); }
   private finishCinematic(restore: boolean): void {
     const camera = this.cinema;
     if (!camera) return;
@@ -235,6 +251,7 @@ export class TrainScene {
     this.cameraPauseUntil = (this.world?.time ?? 0) + 5;
     if (!restore) {
       this.pendingCinema = null;
+      this.cinemaIntroUntil = 0;
       this.targetCentre = { ...this.centre };
       this.targetZoom = this.zoom;
       this.viewMode = 'custom';
@@ -282,6 +299,7 @@ export class TrainScene {
     }
     const camera = this.cinema;
     if (!camera) return;
+    if (performance.now() < this.cinemaIntroUntil) return;
     camera.elapsed += elapsed;
     const event = world.incidents.find(value => value.id === camera.incidentId);
     if (!event || (event.status === 'resolved' && camera.elapsed >= 2.3) || camera.elapsed >= camera.duration) {
@@ -305,8 +323,8 @@ export class TrainScene {
     const a = (xMin + xMax) / 2, b = (yMin + yMax) / 2;
     this.targetCentre = { x: clamp((a + b) / 2, -12, 12), z: clamp((a - b) / 2, -HALF_WIDTH, HALF_WIDTH) };
     this.targetZoom = clamp(Math.min(Math.max(camera.previous.zoom * 1.55, 1.05),
-      this.width / this.baseScale / ((xMax - xMin) * UNIT_X + 138),
-      this.height / this.baseScale / ((yMax - yMin) * UNIT_Y + 112)), .15, 3);
+      this.width / this.baseScale / ((xMax - xMin) * UNIT_X + (special?.kind === 'brawl' ? 176 : 138)),
+      this.height / this.baseScale / ((yMax - yMin) * UNIT_Y + (special?.kind === 'brawl' ? 136 : 112))), .15, 3);
   }
 
   /** Factor based zoom around a screen anchor (the viewport centre by default). */
@@ -426,6 +444,27 @@ export class TrainScene {
     this.animations.retain(ids);
   }
 
+  private updateAuras(world: World): void {
+    this.auraContestants.clear();
+    for (const event of world.incidents) {
+      if (event.status !== 'active' || !event.special || event.special.stage === 'omen') continue;
+      for (const id of event.special.contestants ?? event.affectedIds ?? event.participants) this.auraContestants.add(id);
+    }
+    const present = new Set<string>();
+    for (const rider of world.passengers) {
+      present.add(rider.id);
+      const training = rider.training;
+      const signature = training ? `${training.level}/${training.talent ?? ''}/${Number(!!rider.awakened)}` : '1';
+      const before = this.auraTraining.get(rider.id);
+      if (before !== undefined && before !== signature && training && (rider.awakened || !before.startsWith(`${training.level}/${training.talent ?? ''}/`))) {
+        this.auraSurges.set(rider.id, this.auraTime);
+      }
+      this.auraTraining.set(rider.id, signature);
+    }
+    for (const id of this.auraTraining.keys()) if (!present.has(id)) this.auraTraining.delete(id);
+    for (const [id, at] of this.auraSurges) if (!present.has(id) || this.auraTime - at >= .92) this.auraSurges.delete(id);
+  }
+
   private polygon(points: ScreenPoint[], fill: string, outline?: string): void {
     const ctx = this.ctx;
     ctx.beginPath();
@@ -471,7 +510,9 @@ export class TrainScene {
     for (let y = 0; y < this.height; y += 32) for (let x = (y / 32 % 2) * 16; x < this.width; x += 32) ctx.fillRect(x, y, 1, 1);
     const centre = { x: (this.centre.x + this.centre.z) * UNIT_X, y: (this.centre.x - this.centre.z) * UNIT_Y };
     ctx.save();
-    ctx.translate(this.width / 2 - centre.x * this.scale, this.height / 2 + (18 - centre.y) * this.scale);
+    const shake = this.reducedMotion || this.pointer || this.preview ? 0 : this.cartoon.impactShake();
+    ctx.translate(this.width / 2 - centre.x * this.scale + shake * this.scale,
+      this.height / 2 + (18 - centre.y + Math.round(shake / 2)) * this.scale);
     ctx.scale(this.scale, this.scale);
     this.drawCarFoundation(world);
     this.drawFarWall(world);
@@ -509,6 +550,21 @@ export class TrainScene {
       const person = people.get(id);
       return person ? {point: this.positions.get(id) ?? person, height: this.personBounds(person).height} : undefined;
     });
+    for (const [id, at] of this.auraSurges) {
+      const rider = people.get(id);
+      if (!rider) continue;
+      const position = this.positions.get(id) ?? rider;
+      const phase = (this.auraTime - at) / .92;
+      const frame = this.reducedMotion ? 2 : Math.min(5, Math.floor(phase * 6));
+      const point = this.project(position.x, position.z, 1.1);
+      const level = rider.training?.level ?? 2;
+      if (this.reducedMotion) drawCartoonMark(ctx, 'star', point.x, point.y - 21, 2, .74);
+      else {
+        if (phase >= .12) drawCartoonMark(ctx, 'burst', point.x, point.y, frame, .75 + level * .19);
+        drawCartoonMark(ctx, 'smoke', point.x, point.y + 21, frame, .95 + level * .12);
+        if (phase >= .3) drawCartoonMark(ctx, 'orbit', point.x, point.y - 17, frame, .84 + level * .09);
+      }
+    }
     this.drawSelection(world);
     ctx.restore();
   }
@@ -771,6 +827,10 @@ export class TrainScene {
     ctx.translate(Math.round(point.x), Math.round(point.y));
     ctx.fillStyle = '#6d7c71'; ctx.globalAlpha = .35;
     ctx.fillRect(-6, -1, 12, 3); ctx.globalAlpha = 1;
+    const aura = auraStyle(person.training);
+    if (aura) drawAura(ctx, aura, this.auraTime + Number(person.id.slice(1)) * .11,
+      person.state === 'seated', this.auraContestants.has(person.id) || this.auraSurges.has(person.id),
+      !!person.awakened, this.reducedMotion);
     const reacting = person.reactionUntil > world.time && Boolean(person.reaction);
     const echo = !this.reducedMotion && person.cue ? this.cartoon.echoAlpha(person.id) : 0;
     if (echo && person.cue) {

@@ -37,7 +37,7 @@ test('sample cues load completely, grow by chain depth, and cancel on stop', asy
     const audio = new GameAudio();
     await audio.unlock();
     assert.equal(audio.ready, true);
-    assert.equal(requested.length, 22);
+    assert.equal(requested.length, 25);
     assert.ok(requested.every(url => url.startsWith('/TERRIF/audio/')));
     const sounds = () => sources.filter(source => source.buffer.file !== 'night-express.ogg');
     audio.playWave(1, 0);
@@ -89,6 +89,24 @@ test('sample cues load completely, grow by chain depth, and cancel on stop', asy
     assert.equal(sources.length, beforeCartoon + 7);
     cartoon.stop();
     assert.ok(sources.slice(beforeCartoon).every(source => source.stopped), 'cartoon voices use the shared teardown');
+
+    const rewards = new GameAudio();
+    await rewards.unlock();
+    const beforeRewards = sources.length;
+    rewards.playDepartureReward(0);
+    rewards.playDepartureReward(3);
+    rewards.playDepartureReward(4);
+    clock += 300;
+    rewards.playDepartureReward(50, true);
+    rewards.playAwakening(5);
+    assert.deepEqual(sources.slice(beforeRewards).map(source => source.buffer.file),
+      ['rider-departure.wav', 'rider-rare-departure.wav', 'rider-awaken.wav']);
+    rewards.setMuted(true);
+    clock += 1000;
+    rewards.playDepartureReward(12);
+    rewards.playAwakening(2);
+    assert.equal(sources.length, beforeRewards + 3);
+    rewards.stop();
 
     // Functional UI sounds share the same limiter, mute, and teardown path.
     const operations = new GameAudio();

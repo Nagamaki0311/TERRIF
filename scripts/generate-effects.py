@@ -134,8 +134,31 @@ cartoon = {
         (.18,modal(.26,[(142,.33,.078),(321,.1,.049)], .009),.5,.08)], .11),
 }
 
+# Independent reward and awakening cues. Keep previous sample hashes reproducible.
+rng = np.random.default_rng(270314)
+rider = {
+    'rider-departure.wav': layer(.39, [
+        (0, modal(.19, [(370,.44,.066),(749,.15,.035)], .018), .75, -.14),
+        (.105, modal(.25, [(554,.39,.094),(1121,.16,.054),(1662,.06,.03)], .012), .76, .12),
+    ], .10),
+    'rider-rare-departure.wav': layer(.78, [
+        (0, modal(.34, [(196,.43,.095),(395,.26,.072)], .027), .69, -.12),
+        (.075, modal(.29, [(494,.36,.085),(995,.14,.036)], .015), .64, .23),
+        (.165, modal(.34, [(659,.38,.09),(1319,.17,.063),(1902,.07,.04)], .011), .76, -.08),
+        (.245, modal(.46, [(988,.34,.139),(1965,.21,.075),(2964,.057,.041)], .008), .79, .13),
+    ], .14),
+    'rider-awaken.wav': layer(.69, [
+        (0, air(.18,.05), .45, -.1),
+        (.085, sweep(.26,116,487,.063), .79, .07),
+        (.203, knock(.72), .88, -.15),
+        (.212, modal(.39, [(392,.34,.101),(784,.17,.075),(1178,.12,.047)], .021), .84, .12),
+        (.29, modal(.37, [(784,.28,.085),(1576,.19,.072),(2315,.07,.035)], .012), .63, .23),
+    ], .12),
+}
+
 cartoon_only = '--cartoon-only' in sys.argv
-bank = cartoon if cartoon_only else {**sounds, **cartoon}
+rider_only = '--rider-only' in sys.argv
+bank = rider if rider_only else cartoon if cartoon_only else {**sounds, **cartoon, **rider}
 metrics = []
 for name, signal in bank.items():
     assert np.isfinite(signal).all() and np.max(np.abs(signal)) < .8
@@ -149,10 +172,10 @@ for name, signal in bank.items():
                     'rms': round(float(np.sqrt(np.mean(signal**2))),4)})
 credits = json.loads((ROOT/'credits.json').read_text())
 credits['effects'] = 'Original damped resonators, body impacts, pneumatic airflow, mechanical UI clicks and cartoon foley using swept resonances, filtered air, wood strikes and bell overtones. No external samples.'
-credits['files'] = ['night-express.ogg', *sounds, *cartoon]
-credits['effectsGenerator'] = 'scripts/generate-effects.py; --cartoon-only regenerates just the cartoon bank; seeds 270311, 270312, 270313; 22050 Hz / stereo / 16-bit PCM'
+credits['files'] = ['night-express.ogg', *sounds, *cartoon, *rider]
+credits['effectsGenerator'] = 'scripts/generate-effects.py; --cartoon-only and --rider-only regenerate individual banks; seeds 270311–270314; 22050 Hz / stereo / 16-bit PCM'
 credits['effectsValidation'] = ([
-    info for info in credits['effectsValidation'] if info['file'] not in cartoon
-] if cartoon_only else []) + metrics
+    info for info in credits['effectsValidation'] if info['file'] not in bank
+] if cartoon_only or rider_only else []) + metrics
 (ROOT/'credits.json').write_text(json.dumps(credits, ensure_ascii=False, indent=2)+'\n')
 print(json.dumps(metrics, indent=2))

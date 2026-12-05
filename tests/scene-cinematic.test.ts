@@ -41,6 +41,13 @@ test('confirmed special events move the camera and manual controls have priority
     assert.equal(scene.getCinematicActive(), true);
     assert.equal(scene.cinematicSpeed(4), 1.25);
     assert.equal(scene.cinematicSpeed(1), 1);
+    scene.setCinematicIntro(1.25);
+    for (let frame = 0; frame < 5; frame++) {
+      details.previousFrame = performance.now() - 100;
+      scene.render(world);
+    }
+    assert.deepEqual(details.targetCentre, { x: 6, z: 0 }, 'full screen intro holds the car in place');
+    scene.setCinematicIntro(0);
     for (let frame = 0; frame < 5; frame++) {
       details.previousFrame = performance.now() - 100;
       scene.render(world);

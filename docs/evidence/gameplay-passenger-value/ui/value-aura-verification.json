@@ -1,0 +1,46 @@
+{
+  "type": "constructed rank fixture for visual coverage",
+  "results": [
+    {
+      "label": "pc",
+      "colors": {
+        "92,224,255": 56,
+        "255,243,153": 3940,
+        "255,224,158": 4907,
+        "255,246,218": 9986
+      },
+      "overflow": false,
+      "speed": "2",
+      "errors": []
+    },
+    {
+      "label": "phone",
+      "colors": {
+        "92,224,255": 64,
+        "255,243,153": 3940,
+        "255,224,158": 7734,
+        "255,246,218": 13438
+      },
+      "overflow": false,
+      "speed": "2",
+      "errors": []
+    },
+    {
+      "label": "reduced-phone",
+      "colors": {
+        "92,224,255": 12,
+        "255,243,153": 12,
+        "255,224,158": 12,
+        "255,246,218": 12
+      },
+      "overflow": false,
+      "speed": "2",
+      "errors": []
+    }
+  ],
+  "hashes": {
+    "src/aura.ts": "298d121b7ca2b0410bb6fff63cfe9b709d72639328d31c4013e605f2a0d9733c",
+    "src/scene.ts": "d5021818a9e0d3fec6f631ff333f5a47221f0537eb6f498c26ba05762bd26ae9",
+    "src/main.ts": "d78207cb7a1c9ce552b93926f818760050d58481dd7828ccfb339d23cf5bc1a2"
+  }
+}

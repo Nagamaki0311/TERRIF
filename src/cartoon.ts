@@ -199,6 +199,17 @@ export class CartoonTrack {
     return this.shots.some(shot => shot.rider === riderId && this.clock >= shot.at && this.clock < shot.at + shot.duration);
   }
 
+  impactShake(): number {
+    for (let index = this.shots.length - 1; index >= 0; index--) {
+      const shot = this.shots[index];
+      const age = this.clock - shot.at;
+      if (shot.mark === 'burst' && shot.scale >= 1 && age >= 0 && age < .18) {
+        return Math.round((age < .06 ? -1 : age < .12 ? 1 : -.5) * 4 * (1 - age / .18));
+      }
+    }
+    return 0;
+  }
+
   frames(reduced: boolean): RenderShot[] {
     return this.shots.filter(shot => this.clock >= shot.at)
       .map(shot => ({...shot, frame: reduced ? 2 : Math.min(5, Math.floor((this.clock - shot.at) / shot.duration * 6))}));
@@ -207,15 +218,23 @@ export class CartoonTrack {
   render(ctx: CanvasRenderingContext2D, world: World, reduced: boolean, project: (point: Vec, h: number) => { x:number; y:number }, locate: (rider: string) => Subject | undefined): void {
     if (!reduced) for (const scuffle of world.incidents.filter(event => event.status === 'active' && event.special?.kind === 'brawl' && event.special.stage === 'peak').slice(-1)) {
       const subjects = scuffle.special?.contestants?.flatMap(id => { const value = locate(id); return value ? [value] : []; }) ?? [];
-      const projected = subjects.map(subject => project(subject.point, .35));
+      const projected = subjects.map(subject => project(subject.point, .45)).sort((a,b) => a.x-b.x);
       if (projected.length < 3) continue;
       const frame = Math.floor(this.clock * 12) % 6;
-      // Each small cloud is anchored at a real actor's feet. Alternating gaps preserve faces and silhouettes.
+      const centre = projected.reduce((sum,p) => ({x:sum.x+p.x/projected.length, y:sum.y+p.y/projected.length}), {x:0,y:0});
+      const span = projected.at(-1)!.x - projected[0].x;
+      // The large screen-space cloud briefly covers the centre, opening around
+      // individual actors again on the alternating dispersal keyframes.
+      if (frame !== 0 && frame !== 5) {
+        drawCartoonMark(ctx, 'cloud', centre.x, centre.y - 8, frame, Math.min(3.15, 1.6 + span / 55));
+      }
       for (const [i, screen] of projected.entries()) if ((i + Math.floor(frame / 2)) % 3 !== 0) {
-        drawCartoonMark(ctx, 'cloud', screen.x + (i % 2 ? 3 : -3), screen.y + 2, frame, .70 + projected.length * .055);
+        drawCartoonMark(ctx, 'cloud', screen.x + (i % 2 ? 6 : -6), screen.y + 2, frame, .83 + projected.length * .11);
       }
       const first = projected[0], last = projected.at(-1)!;
-      drawCartoonMark(ctx, 'star', (first.x + last.x) / 2, (first.y + last.y) / 2 - 20, frame, .83);
+      drawCartoonMark(ctx, 'star', first.x - 13, first.y - 17, (frame + 2) % 6, .85);
+      drawCartoonMark(ctx, 'star', last.x + 13, last.y - 29, frame, 1.13);
+      if (frame === 2 || frame === 3) drawCartoonMark(ctx, 'hit', centre.x + 13, centre.y - 35, frame, 1.18);
     }
     for (const shot of this.frames(reduced)) {
       const subject = shot.rider ? locate(shot.rider) : undefined;

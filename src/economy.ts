@@ -1,4 +1,4 @@
-import type { Appearance, PassengerKind } from './sim';
+import type { Appearance, DepartureReward, PassengerKind } from './sim';
 
 export type ItemDefinition = {
   label: string;
@@ -79,6 +79,9 @@ export type RunLedger = {
   openingCP: number;
   score: number;
   earnedCP: number;
+  departureCP?: number;
+  departureIds?: string[];
+  pointsPerCP?: 8;
   trainingCP: number;
   itemCP: number;
   researchCP: number;
@@ -171,7 +174,7 @@ export function startRun(profile: Profile, previousScore = 0): string {
   if (profile.nextRun >= MAX_TOTAL) throw new RangeError('Run limit reached');
   recoverStock(profile);
   const id = `r${profile.nextRun++}`;
-  profile.run = { id, openingCP: profile.cp, openingScore: previousScore, score: previousScore, earnedCP: 0,
+  profile.run = { id, openingCP: profile.cp, openingScore: previousScore, score: previousScore, earnedCP: 0, pointsPerCP: 8,
     trainingCP: 0, itemCP: 0, researchCP: 0, settled: false, used: {}, trained: [] };
   return id;
 }
@@ -180,11 +183,32 @@ export function startRun(profile: Profile, previousScore = 0): string {
 export function syncRunScore(profile: Profile, id: string, score: number): number {
   const run = profile.run;
   if (!run || run.id !== id || run.settled || !integer(score, 0, MAX_TOTAL) || score <= run.score) return 0;
-  const reward = Math.min(MAX_TOTAL - profile.cp, Math.floor(score / POINTS_PER_CP) - Math.floor(run.score / POINTS_PER_CP));
+  const rate = run.pointsPerCP ?? POINTS_PER_CP;
+  const reward = Math.min(MAX_TOTAL - profile.cp, Math.floor(score / rate) - Math.floor(run.score / rate));
   run.score = score;
   run.earnedCP += reward;
   profile.cp += reward;
   return reward;
+}
+
+/** A passenger departure is paid once in the current run, even after save/reload. */
+export function syncDepartureRewards(
+  profile: Profile, runId: string, departures: readonly Pick<DepartureReward, 'passengerId' | 'reward'>[],
+): number {
+  const run = profile.run;
+  if (!run || run.id !== runId || run.settled || !departures.length) return 0;
+  const recorded = new Set(run.departureIds);
+  let added = 0;
+  for (const { passengerId, reward } of departures) {
+    if (!/^p(?:0|[1-9]\d{0,3})$/.test(passengerId) || !integer(reward, 1, 31) || recorded.has(passengerId)) continue;
+    const credit = Math.min(MAX_TOTAL - profile.cp, reward);
+    profile.cp += credit;
+    added += credit;
+    recorded.add(passengerId);
+  }
+  run.departureIds = [...recorded];
+  run.departureCP = (run.departureCP ?? 0) + added;
+  return added;
 }
 
 /** Merge actual per-run activity totals. Repeated checkpoints never add the same activity twice. */
@@ -416,10 +440,15 @@ export function restoreProfile(raw: string): Profile | null {
         Object.entries(run.riderActivity).some(([id, stats]) => !validRiderId(id) || Number(id.slice(6)) >= Number(value.nextTrainee) ||
           !record(stats) || Object.entries(stats).some(([key, n]) => !activityKeys.includes(key as typeof activityKeys[number]) ||
             !integer(n, 0, key === 'rides' ? 1 : 1000))))) return null;
-      const { openingCP, earnedCP, trainingCP, itemCP, researchCP, score } = run as RunLedger;
+      const { openingCP, earnedCP, trainingCP, itemCP, researchCP, score, departureCP, departureIds, pointsPerCP } = run as RunLedger;
+      if (pointsPerCP !== undefined && (pointsPerCP !== 8 || value.version !== 2)) return null;
+      if ((departureCP !== undefined || departureIds !== undefined) && (value.version !== 2 ||
+          !integer(departureCP, 0, MAX_TOTAL) || !Array.isArray(departureIds) || departureIds.length > 250 ||
+          departureCP > departureIds.length * 31 || new Set(departureIds).size !== departureIds.length ||
+          !departureIds.every(id => typeof id === 'string' && /^p(?:0|[1-9]\d{0,3})$/.test(id)))) return null;
       if ((run.openingScore !== undefined && !integer(run.openingScore, 0, score)) ||
-        earnedCP > Math.floor(score / (value.version === 1 ? 8 : POINTS_PER_CP)) ||
-        !run.settled && value.cp !== openingCP + earnedCP - trainingCP - itemCP - researchCP) return null;
+        earnedCP > Math.floor(score / (value.version === 1 ? 8 : pointsPerCP ?? POINTS_PER_CP)) ||
+        !run.settled && value.cp !== openingCP + earnedCP + (departureCP ?? 0) - trainingCP - itemCP - researchCP) return null;
     }
     if (value.version === 1) return migrateProfile(value as unknown as Profile);
     if (!validItemCounts(value.deployed, 1000) || Object.entries(value.deployed as Record<string,number>).some(([id, count]) =>

@@ -1,14 +1,14 @@
 import './style.css';
 import { GameAudio } from './audio.ts';
 import type { AudioOperation } from './audio.ts';
-import { createWorld, recordRiderBoarded, tick, applyItem, previewItem, removeItem, itemKindOf, serializeWorld, restoreWorld, STATIONS, journeyScore, incidentLevel } from './sim.ts';
+import { createWorld, recordRiderBoarded, tick, applyItem, previewItem, removeItem, itemKindOf, serializeWorld, restoreWorld, STATIONS, journeyScore, incidentLevel, passengerValue, HIGH_DEPARTURE_REWARD } from './sim.ts';
 import type { Incident, World, Passenger, Tool, Vec } from './sim.ts';
 import { TrainScene } from './scene.ts';
 import { usesCartoonSound } from './cartoon.ts';
 import { drawCharacter } from './character-rig.ts';
 import {
   ITEMS, TRAITS, RESEARCH, availableItem, inventoryLimit, inventorySlots, rosterLimit, deploymentLimit, formation, itemDefinition, STACK_LIMIT, reserveLegacyPlacements, createProfile, restoreProfile, serializeProfile, buyItem, useItem,
-  refundItem, trainPassenger, syncRunScore, syncRiderActivity, settleRun, chaosRank, trainingCost, research, startRun,
+  refundItem, trainPassenger, syncRunScore, syncDepartureRewards, syncRiderActivity, settleRun, chaosRank, trainingCost, research, startRun,
   setFormation, recommendFormation, unregisterPassenger, previewTrainingAid, useTrainingAid,
 } from './economy.ts';
 import type { ItemId, TraitId, ResearchId, ItemDefinition, Profile, Trainee } from './economy.ts';
@@ -26,7 +26,7 @@ try {
 } catch { /* Defaults remain available. */ }
 document.documentElement.classList.toggle('reduced-effects',reducedEffects);
 const SPEED_KEY = 'manin-densha.speed';
-let speed = 1;
+let speed = 2;
 try { const storedSpeed = Number(localStorage.getItem(SPEED_KEY)); if ([1, 2, 3, 4].includes(storedSpeed)) speed = storedSpeed; } catch { /* Speed remains available without storage. */ }
 const audio = new GameAudio();
 const app = document.querySelector<HTMLDivElement>('#app')!;
@@ -36,6 +36,12 @@ function matchingSession(profile: Profile, candidate: World): boolean {
   const score = journeyScore(candidate).score;
   if (!ledger || ledger.score > score || ledger.settled !== Boolean(candidate.outcome) ||
       (ledger.settled && ledger.score !== score)) return false;
+  const rewards = candidate.departureRewards ?? [];
+  const paid = ledger.departureIds ?? [];
+  if (paid.length > rewards.length || ledger.settled && paid.length !== rewards.length ||
+      paid.some((id,index) => id !== rewards[index].passengerId)) return false;
+  const paidMaximum = rewards.slice(0,paid.length).reduce((sum, entry) => sum + entry.reward,0);
+  if ((ledger.departureCP ?? 0) > paidMaximum) return false;
   for (const id of ['bottle', 'luggage'] as const) {
     const count = (candidate.items ?? []).filter(entry => (entry.kind === 'can' ? 'bottle' : entry.kind) === id).length
       + (candidate.recoveredItems ?? []).filter(entry => entry.kind === id).length;
@@ -102,6 +108,13 @@ const seenPromotions=new Map<string,number>();
 const seenSpecialStages = new Map<string,string>();
 const heardSettlements = new Set<string>();
 let activeCutinTimer: ReturnType<typeof setTimeout> | undefined;
+let cutinActive = false;
+let departureCursor = world.departureRewards?.length ?? 0;
+let departureNoticeTimer: ReturnType<typeof setTimeout> | undefined;
+let announcedDepartureCP = profile.run?.departureCP ?? 0;
+let departureBatchCP = 0;
+const highDepartureStations = new Set<number>();
+let departureBatch: NonNullable<World['departureRewards']> = [];
 let lastCutinAt=-Infinity;
 let observedIncidentId = world.incidents.at(-1)?.id ?? '';
 let observedPhase = world.phase;
@@ -120,20 +133,21 @@ app.innerHTML = `<main class="sim-app">
     <div class="view-controls" role="group" aria-label="表示倍率"><button id="zoom-in" aria-label="拡大">＋</button><button id="zoom-out" aria-label="縮小">−</button><button id="view-close" aria-pressed="false">近く</button><button id="view-reset" aria-pressed="false">全体</button></div>
     <button id="skip-cinematic" class="skip-cinematic" hidden>演出をスキップ</button>
     <ol id="incident-feed" class="incident-feed" aria-label="最近の出来事"></ol>
-    <section id="passenger-card" class="passenger-card" aria-label="選択した乗客" hidden><div class="passenger-heading"><strong id="passenger-name"></strong><button id="clear-passenger" aria-label="乗客の選択を解除">×</button></div><p id="passenger-intent"></p><p id="passenger-reaction"></p><div class="passenger-actions"><button id="follow-passenger" aria-pressed="false">追う</button><button id="train-selected">育成</button></div></section>
+    <section id="passenger-card" class="passenger-card" aria-label="選択した乗客" hidden><div class="passenger-heading"><strong id="passenger-name"></strong><button id="clear-passenger" aria-label="乗客の選択を解除">×</button></div><p id="passenger-intent"></p><p id="passenger-reaction"></p><p id="passenger-value" class="passenger-value"></p><div class="passenger-actions"><button id="follow-passenger" aria-pressed="false">追う</button><button id="train-selected">育成</button></div></section>
+    <section id="departure-notice" class="departure-notice" aria-live="polite" hidden></section>
     <p id="notice" class="notice" role="status" hidden></p>
   </section>
   <footer class="intervention-panel"><div class="intervention-hint"><span id="tool-hint">乗客を選んで育成するか、所持品からアイテムを使えます。</span><button id="apply-selected" hidden>選択した乗客に使用</button><button id="cancel-tool" hidden>取り消す</button></div><div class="tools" role="group" aria-label="運行管理"><button id="open-shop">ショップ</button><button id="open-bag">所持品</button><button id="open-training">乗客・育成</button><button id="open-research">研究</button></div></footer>
 </main>
 <dialog id="menu-dialog" aria-labelledby="menu-title"><header class="dialog-header"><h2 id="menu-title">メニュー</h2><strong id="modal-wallet" class="wallet"></strong><button id="menu-close" aria-label="メニューを閉じる">×</button></header><nav class="menu-tabs" aria-label="メニュー項目"><button data-panel="prepare">次回運行</button><button data-panel="help">使い方</button><button data-panel="people">乗客・育成</button><button data-panel="shop">ショップ</button><button data-panel="bag">所持品</button><button data-panel="research">研究</button><button data-panel="record">記録</button><button data-panel="settings">設定</button></nav>
   <p id="management-status" class="management-status" role="status" hidden></p>
-  <section data-content="help"><p>乗客は自分で歩き、座席を探し、周囲に反応します。車内の出来事でCPを獲得し、育成やアイテムに使えます。CPを消費しても運行スコアは減りません。</p><dl class="help-tools"><div><dt>乗客・育成</dt><dd>乗客をタップするか、一覧から選んで育成します。</dd></div><div><dt>ショップと所持品</dt><dd>購入したアイテムは所持品に入ります。使うものを選び、車内で効果を与えたい場所を指定します。取り消しても消費されません。</dd></div><div><dt>運行をまたぐ成長</dt><dd>CP、未使用のアイテム、育成済みの乗客は、次の運行に引き継ぎます。</dd></div></dl><p>メニューを開くと一時停止します。画面を離れたときも運行を止めて保存します。</p></section>
+  <section data-content="help"><p>乗客は自分で歩き、座席を探し、周囲に反応します。車内の出来事と実際に降車した乗客の価値からCPを獲得し、育成やアイテムに使えます。CPを消費しても運行スコアは減りません。</p><dl class="help-tools"><div><dt>乗客・育成</dt><dd>乗客をタップするか、一覧から選んで育成します。</dd></div><div><dt>ショップと所持品</dt><dd>購入したアイテムは所持品に入ります。使うものを選び、車内で効果を与えたい場所を指定します。取り消しても消費されません。</dd></div><div><dt>運行をまたぐ成長</dt><dd>CP、未使用のアイテム、育成済みの乗客は、次の運行に引き継ぎます。</dd></div></dl><p>メニューを開くと一時停止します。画面を離れたときも運行を止めて保存します。</p></section>
   <section data-content="people" hidden><label for="passenger-list">乗客を選択</label><select id="passenger-list" size="5"></select><p id="list-detail"></p><button id="show-passenger" class="primary">車内で見る</button><div id="training-list" class="management-list"></div><details id="trained-roster" open><summary>育成済み乗客</summary><div id="trained-list" class="management-list"></div></details></section>
   <section data-content="prepare" hidden><p id="preparation-summary"></p><form id="prepare-run-form"><label for="next-seed">次回の運行シード</label><input id="next-seed" maxlength="80" value="${escape(nextSeed)}"><div class="prepare-actions"><button type="button" data-formation-action="recommend">おすすめ編成</button><button type="button" data-formation-action="previous">前回編成</button><button type="submit" class="primary">運行を開始</button></div></form><p id="deployment-usage"></p><div id="formation-list" class="management-list"></div></section>
   <section data-content="shop" hidden><div id="shop-list" class="management-list"></div></section>
   <section data-content="bag" hidden><p id="inventory-capacity"></p><div id="inventory-list" class="management-list"></div><h3>使用中</h3><div id="active-items" class="management-list"></div></section>
   <section data-content="research" hidden><div id="research-list" class="management-list"></div></section>
-  <section data-content="settings" hidden><p class="muted">定時35分、混雑による遅れを含め最大40分。運行速度は画面上部の1〜4倍から選べます。</p><div class="settings-grid"><label>音を有効にする<input id="sound-enabled" type="checkbox" ${audio.muted ? '' : 'checked'}></label><label>自動カメラ演出<input id="cinematic-enabled" type="checkbox" ${cinematicEnabled ? 'checked' : ''}></label><label>カットインを軽減<input id="reduce-effects" type="checkbox" ${reducedEffects ? 'checked' : ''}></label><label>BGM<input id="music-enabled" type="checkbox" ${audio.musicEnabled ? 'checked' : ''}></label><label>音量<input id="volume" type="range" min="0" max="1" step="0.01" value="${audio.volume}"></label></div><form id="new-run-form"><label class="seed-label" for="seed-input">新しい運行のシード</label><input id="seed-input" maxlength="80" value="${escape(world.seed)}"><button id="new-run" class="primary" type="submit">新しい運行を始める</button></form><p class="muted">同じシードで乗客や初期条件を再現できます。再開中の運行は置き換わります。</p></section>
+  <section data-content="settings" hidden><p class="muted">定時35分、混雑による遅れを含め最大40分。運行速度は画面上部の1〜4倍から選べます。</p><div class="settings-grid"><label>音を有効にする<input id="sound-enabled" type="checkbox" ${audio.muted ? '' : 'checked'}></label><label>自動カメラ演出<input id="cinematic-enabled" type="checkbox" ${cinematicEnabled ? 'checked' : ''}></label><label>演出を軽減<input id="reduce-effects" type="checkbox" ${reducedEffects ? 'checked' : ''}></label><label>BGM<input id="music-enabled" type="checkbox" ${audio.musicEnabled ? 'checked' : ''}></label><label>音量<input id="volume" type="range" min="0" max="1" step="0.01" value="${audio.volume}"></label></div><form id="new-run-form"><label class="seed-label" for="seed-input">新しい運行のシード</label><input id="seed-input" maxlength="80" value="${escape(world.seed)}"><button id="new-run" class="primary" type="submit">新しい運行を始める</button></form><p class="muted">同じシードで乗客や初期条件を再現できます。再開中の運行は置き換わります。</p></section>
   <section data-content="record" hidden><div id="outcome"></div><ol id="journey-record" class="journey-record"></ol></section>
 </dialog>`;
 const element = <T extends HTMLElement = HTMLElement>(id: string): T => document.getElementById(id) as T;
@@ -167,15 +181,16 @@ function reconcileRecoveredItems(): void {
   if (world.recoveredItems?.length) world.recoveredItems = [];
 }
 function save(): void {
-  if (saveBlocked) return;
   reconcileRecoveredItems();
   const run = profile.run;
   if (run) {
     const score = journeyScore(world).score;
     syncRunScore(profile,run.id,score);
+    syncDepartureRewards(profile,run.id,world.departureRewards ?? []);
     syncRiderActivity(profile,run.id,world.riderActivity ?? {});
     if (world.outcome) settleRun(profile,run.id,score,world.incidentTypes);
   }
+  if (saveBlocked) return;
   try {
     localStorage.setItem(SAVE_KEY, JSON.stringify({ version: 1, world: serializeWorld(world), profile: serializeProfile(profile) }));
   } catch {
@@ -247,7 +262,14 @@ function newRun(seed: string): void {
   nextSeed = chosenSeed;
   selectedId = null; followId = null; clearItem(); resultShown = false; checkedScore = -1;
   startRun(profile);
-  seenPromotions.clear(); seenSpecialStages.clear(); heardSettlements.clear(); if(activeCutinTimer)clearTimeout(activeCutinTimer); document.getElementById('large-event')?.classList.remove('active');
+  seenPromotions.clear(); seenSpecialStages.clear(); heardSettlements.clear(); closeCutin();
+  departureCursor = 0;
+  announcedDepartureCP = 0;
+  departureBatchCP = 0;
+  highDepartureStations.clear();
+  departureBatch = [];
+  if (departureNoticeTimer) clearTimeout(departureNoticeTimer);
+  element('departure-notice').hidden = true;
   observedIncidentId = ''; observedPhase = world.phase; lastEventSound = -8000; lastDoorSound = -1000; lastCutinAt = -Infinity;
   accumulator = 0; lastFrame = performance.now();
   resumeAfterMenu = false;
@@ -277,7 +299,7 @@ function dialogStatus(message: string): void {
   element('management-status').textContent = message;
   element('management-status').hidden = false;
 }
-function portrait(container: HTMLElement, person: Pick<Passenger, 'kind'|'appearance'|'luggage'|'bagMode'>, compact = false): void {
+function portrait(container: HTMLElement, person: Pick<Passenger, 'kind'|'appearance'|'luggage'|'bagMode'>, compact = false, opposite = false): void {
   const preview = document.createElement('canvas');
   preview.width = compact ? 45 : 65;
   preview.height = compact ? 56 : 72;
@@ -288,7 +310,7 @@ function portrait(container: HTMLElement, person: Pick<Passenger, 'kind'|'appear
   context.translate(preview.width / 2, preview.height - 8);
   context.scale(compact ? .9 : 1.2, compact ? .9 : 1.2);
   context.imageSmoothingEnabled = false;
-  drawCharacter(context, person, { direction:'east', motion:'idle', posture:'standing', seconds:0, phase:0, seated:0, transitioning:false, heading:Math.PI / 2 });
+  drawCharacter(context, person, { direction:opposite ? 'north' : 'east', motion:'idle', posture:'standing', seconds:0, phase:0, seated:0, transitioning:false, heading:opposite ? Math.PI : Math.PI / 2 });
   container.prepend(preview);
 }
 function card(title: string, detail: string, meta: string, action: string): string {
@@ -317,17 +339,29 @@ function riderAbility(rider: Trainee): string {
   return [training, rider.training.talent ? `才能：${TRAITS[rider.training.talent].label}` : '',
     rider.discount ? '次回育成30%引き' : ''].filter(Boolean).join(' · ');
 }
+function valueText(value: ReturnType<typeof passengerValue>): string {
+  return `価値 ${value.total}（基本 ${value.base}・育成 ${value.training}・活動 ${value.activity}） · 降車見込 +${value.reward} CP`;
+}
+function valueActivityText(value: ReturnType<typeof passengerValue>): string {
+  return `活動内訳 起点 ${value.origin} / 直接参加 ${value.direct} / 波及 ${value.spread}`;
+}
+function registeredValue(rider: Trainee): string {
+  const aboard = world.passengers.find(person => person.profileId === rider.id);
+  const value = passengerValue(aboard ?? rider);
+  return aboard ? `${valueText(value)} · ${valueActivityText(value)}`
+    : `次回 ${valueText(value)}`;
+}
 function updatePreparation(): void {
   const entries = formation(profile, nextSeed || world.seed);
   const byId = new Map(entries.map(entry => [entry.rider.id, entry]));
   element('preparation-summary').textContent = world.outcome
-    ? `前回 ${journeyScore(world).score}点 · 獲得 ${profile.run?.earnedCP ?? 0} CP · 残高 ${profile.cp} CP。編成と買い物は一時停止中に行えます。`
+    ? `前回 ${journeyScore(world).score}点 · 獲得 ${(profile.run?.earnedCP ?? 0) + (profile.run?.departureCP ?? 0)} CP · 残高 ${profile.cp} CP。編成と買い物は一時停止中に行えます。`
     : '次の運行に参加する乗客を選び、乗車区間を確認できます。';
   element('deployment-usage').textContent = `投入 ${entries.length}/${deploymentLimit(profile)}人 · 登録 ${profile.roster.length}/${rosterLimit(profile)}人`;
   const list = element('formation-list');
   list.innerHTML = profile.roster.map(rider => {
     const entry = byId.get(rider.id);
-    return card(riderName(rider), `Lv.${rider.training.level} · ${riderAbility(rider)} · 特殊${rider.specialties ?? 0}件`,
+    return card(riderName(rider), `Lv.${rider.training.level} · ${riderAbility(rider)} · 特殊${rider.specialties ?? 0}件 · ${valueText(passengerValue(rider))}`,
       entry ? `${STATIONS[entry.board]} → ${STATIONS[entry.alight]}` : '未選択',
       `<div class="roster-actions"><button data-formation-rider="${escape(rider.id)}" aria-pressed="${Boolean(entry)}" ${!entry && entries.length >= deploymentLimit(profile) ? 'disabled' : ''}>${entry ? '選択解除' : '編成する'}</button><button data-roster-rider="${escape(rider.id)}">育成</button></div>`);
   }).join('') || '<p>育成済みの乗客が登録されると、ここから編成できます。</p>';
@@ -355,8 +389,9 @@ function updateTraining(passenger?: Passenger): void {
       : profile.cp < cost ? 'CP不足' : '';
     const location = passenger ? `降車 ${STATIONS[passenger.destination]} · 不満 ${Math.round(passenger.stress)} · ${activityNames[passenger.activity]}`
       : record ? riderStatus(record) : '';
+    const value = passengerValue(passenger ?? target);
     const involvement = passenger ? world.incidents.filter(event => (event.affectedIds ?? event.participants).includes(passenger!.id)).slice(-3) : [];
-    content = `<div id="training-profile" class="training-profile"><div><b>${escape(record ? riderName(record) : `${target.kind} ${target.age}代`)} · 乗客 Lv.${level}</b><br>${escape(location)}${passenger?.awakened ? ' · 覚醒中' : ''}<br><span class="muted">${escape(record ? riderAbility(record) : '')}</span></div></div>`;
+    content = `<div id="training-profile" class="training-profile"><div><b>${escape(record ? riderName(record) : `${target.kind} ${target.age}代`)} · 乗客 Lv.${level}</b><br>${escape(location)}${passenger?.awakened ? ' · 覚醒中' : ''}<br><span class="muted">${escape(record ? riderAbility(record) : '')}</span><br><span class="passenger-value">${escape(valueText(value))}</span><br><span class="muted">${escape(valueActivityText(value))}</span></div></div>`;
     if (involvement.length) content += `<p class="muted">最近の出来事 ${involvement.map(event => escape(event.title)).join(' · ')}</p>`;
     content += traitIds.map(key => {
       const trait = TRAITS[key];
@@ -380,7 +415,7 @@ function updateTraining(passenger?: Passenger): void {
   element('trained-roster').querySelector('summary')!.textContent = `育成済み乗客 ${profile.roster.length}/${rosterLimit(profile)}人`;
   element('trained-list').innerHTML = profile.roster.map(rider => card(riderName(rider),
     `Lv.${rider.training.level} · ${riderAbility(rider)} · ${riderStatus(rider)}`,
-    `投資 ${rider.spentCP ?? 0} CP · 乗車${rider.rides ?? 0}回 · 特殊${rider.specialties ?? 0}件 · 決闘${rider.duels ?? 0}件 · 乱闘${rider.brawls ?? 0}件`,
+    `投資 ${rider.spentCP ?? 0} CP · 乗車${rider.rides ?? 0}回 · 特殊${rider.specialties ?? 0}件 · 決闘${rider.duels ?? 0}件 · 乱闘${rider.brawls ?? 0}件 · ${registeredValue(rider)}`,
     `<div class="roster-actions"><button data-roster-rider="${escape(rider.id)}">詳細・育成</button>${world.outcome ? `<button data-unregister="${escape(rider.id)}">${pendingUnregister === rider.id ? '育成情報を削除' : '登録解除'}</button>` : ''}</div>`
   )).join('') || '<p>育成した乗客はここに記録されます。</p>';
 }
@@ -447,9 +482,7 @@ function updateEconomy(): void {
     }
     checkedScore = score;
   }
-  if (run && world.outcome && !run.settled) {
-    save();
-  }
+  if (run && world.outcome && !run.settled) save();
   element('modal-wallet').textContent = `${profile.cp} CP`;
   element('wallet').textContent = `${profile.cp} CP · カオスランク ${chaosRank(profile)}`;
   element('open-bag').textContent = `所持品 (${itemIds.reduce((sum,id) => sum + (profile.inventory[id] ?? 0),0)})`;
@@ -484,7 +517,7 @@ function interventionName(id: string): string {
 function updateRecord(): void {
   const outcome = world.outcome;
   const ledger = profile.run;
-  const finances = ledger ? `<dl class="outcome-grid"><div><dt>開始時CP</dt><dd>${ledger.openingCP}</dd></div><div><dt>獲得CP</dt><dd>${ledger.earnedCP}</dd></div><div><dt>育成支出</dt><dd>${ledger.trainingCP}</dd></div><div><dt>購入支出</dt><dd>${ledger.itemCP}</dd></div><div><dt>研究支出</dt><dd>${ledger.researchCP}</dd></div><div><dt>所持CP</dt><dd>${profile.cp}</dd></div></dl><p>育成 ${ledger.trained.length}人 · 使用 ${itemIds.filter(id => ledger.used[id]).map(id => `${itemDefinition(id).label}×${ledger.used[id]}`).join(' / ') || 'なし'}</p>` : '';
+  const finances = ledger ? `<dl class="outcome-grid"><div><dt>開始時CP</dt><dd>${ledger.openingCP}</dd></div><div><dt>即時獲得CP</dt><dd>${ledger.earnedCP}</dd></div><div><dt>降車報酬CP</dt><dd>${ledger.departureCP ?? 0}</dd></div><div><dt>育成支出</dt><dd>${ledger.trainingCP}</dd></div><div><dt>購入支出</dt><dd>${ledger.itemCP}</dd></div><div><dt>研究支出</dt><dd>${ledger.researchCP}</dd></div><div><dt>所持CP</dt><dd>${profile.cp}</dd></div></dl><p>育成 ${ledger.trained.length}人 · 使用 ${itemIds.filter(id => ledger.used[id]).map(id => `${itemDefinition(id).label}×${ledger.used[id]}`).join(' / ') || 'なし'}</p>` : '';
   const score=journeyScore(world);
   const highlights=[...new Map([...world.incidents,...world.highlights??[]].map(event=>[event.id,event])).values()].sort((a,b)=>(b.earned??0)-(a.earned??0)).slice(0,3);
   const used = itemIds.filter(id => ledger?.used[id]);
@@ -498,6 +531,120 @@ function updateRecord(): void {
     const parent = event.parentId ? world.incidents.find(source => source.id === event.parentId) ?? event.lineage?.at(-1) : undefined;
     return `<li data-record-id="${escape(event.id)}" tabindex="-1"><time>${clock(event.time)}</time><strong>${escape(event.title)}${event.special ? ` · ${stageNames[event.special.stage]}` : ''}${incidentLevel(event)>=3?` · Lv.${incidentLevel(event)}`:''}</strong><p>${escape(event.detail)}</p><small>得点 ${event.earned ?? 0} · 反応した乗客 ${event.affectedIds?.length ?? event.participants.length}人</small>${event.interventionId?`<small>介入からの変化 · ${escape(interventionName(event.interventionId))}</small>`:''}<button data-event-focus="${escape(event.id)}">車内で見る</button>${event.cause || parent ? `<small>きっかけ · ${escape(event.cause ?? parent!.title)}</small>` : ''}</li>`;
   }).join('') || '<li>まだ出来事はありません。</li>';
+}
+const effectsAreReduced = (): boolean => reducedEffects || motionPreference.matches;
+type CutinPerson = Pick<Passenger, 'kind'|'appearance'|'luggage'|'bagMode'|'training'>;
+interface CutinNotice {
+  title: string;
+  detail: string;
+  kind: string;
+  level: number;
+  major?: boolean;
+  people?: CutinPerson[];
+  inMenu?: boolean;
+}
+function closeCutin(): void {
+  if (activeCutinTimer) clearTimeout(activeCutinTimer);
+  activeCutinTimer = undefined;
+  cutinActive = false;
+  document.getElementById('large-event')?.classList.remove('active');
+}
+function showCutin(event: CutinNotice): void {
+  closeCutin();
+  let cutin = document.getElementById('large-event');
+  if (!cutin) {
+    cutin = document.createElement('div');
+    cutin.id = 'large-event';
+    cutin.setAttribute('role','status');
+  }
+  (event.inMenu ? dialog : document.body).append(cutin);
+  cutin.dataset.kind = event.kind;
+  cutin.dataset.level = String(event.level);
+  const reduced = effectsAreReduced();
+  cutin.classList.toggle('event-spectacle',Boolean(event.major && !reduced));
+  const duration = reduced ? 900 : event.major ? 1520 : 1000;
+  cutin.style.setProperty('--cutin-time',`${duration}ms`);
+  const effects = document.createElement('div');
+  effects.className = 'event-effects';
+  effects.setAttribute('aria-hidden','true');
+  for (const kind of ['rays','smoke','impact','stars']) {
+    const layer = document.createElement('i');
+    layer.className = `event-${kind}`;
+    effects.append(layer);
+  }
+  const title = document.createElement('strong');
+  title.className = 'event-title';
+  title.textContent = event.title;
+  const detail = document.createElement('div');
+  detail.className = 'event-detail';
+  detail.textContent = `Lv.${event.level} · ${event.detail}`;
+  const faces = document.createElement('div');
+  faces.className = 'event-portraits';
+  for (const [index, person] of (event.people ?? []).entries()) {
+    if (event.kind === 'duel' && index === 1) {
+      const versus = document.createElement('b');
+      versus.className = 'event-versus';
+      versus.textContent = 'VS';
+      faces.append(versus);
+    }
+    const actor = document.createElement('div');
+    actor.className = 'cutin-actor';
+    actor.dataset.rank = String(person.training?.level ?? 1);
+    portrait(actor,person,false,event.kind === 'duel' && index === 1);
+    const label = document.createElement('small');
+    label.textContent = `${person.kind} · Lv.${person.training?.level ?? 1}`;
+    actor.append(label);
+    faces.append(actor);
+  }
+  cutin.replaceChildren(effects,title,detail,faces);
+  cutinActive = Boolean(event.major && !event.inMenu && !reduced);
+  void cutin.offsetWidth;
+  cutin.classList.add('active');
+  activeCutinTimer = setTimeout(closeCutin,duration);
+}
+function announceAwakening(rider: Trainee): void {
+  const level = rider.training.level;
+  audio.playAwakening(level);
+  showCutin({ title: level >= 5 ? '覚醒' : '乗客を強化', detail: riderName(rider), kind:'awakening', level,
+    major:level >= 4, inMenu: dialog.open, people:[{...rider,luggage:false,bagMode:'none'}] });
+}
+function presentDepartureRewards(): void {
+  const rewards = world.departureRewards ?? [];
+  const fresh = rewards.slice(departureCursor);
+  if (!fresh.length) return;
+  departureCursor = rewards.length;
+  save();
+  const paid = profile.run?.departureCP ?? 0;
+  const gained = paid - announcedDepartureCP;
+  announcedDepartureCP = paid;
+  departureBatch.push(...fresh);
+  departureBatchCP += gained;
+  const high = departureBatch.some(entry => entry.reward >= HIGH_DEPARTURE_REWARD);
+  const notice = element('departure-notice');
+  notice.hidden = false;
+  notice.classList.toggle('high-value',high);
+  notice.replaceChildren();
+  const amount = document.createElement('strong');
+  amount.textContent = `降車報酬 +${departureBatchCP} CP`;
+  const count = document.createElement('span');
+  count.textContent = `${departureBatch.length}人が降車 · ${STATIONS[fresh.at(-1)!.station]}`;
+  notice.append(amount,count);
+  const representative = fresh.find(entry => entry.reward >= HIGH_DEPARTURE_REWARD);
+  if (!world.paused && !document.hidden) {
+    if (gained > 0 && (representative || departureBatch.length === fresh.length)) audio.playDepartureReward(gained,Boolean(representative));
+    if (representative && !cutinActive && !dialog.open && !highDepartureStations.has(representative.station)) {
+      highDepartureStations.add(representative.station);
+      const rider = profile.roster.find(entry => entry.id === representative.profileId);
+      showCutin({ title:'高価値乗客が降車', detail:`${STATIONS[representative.station]} · 価値 ${representative.total}`, kind:'departure',
+        level:rider?.training.level ?? 1, major:true, people:rider ? [{...rider,luggage:false,bagMode:'none'}] : [] });
+    }
+  }
+  if (departureNoticeTimer) clearTimeout(departureNoticeTimer);
+  departureNoticeTimer = setTimeout(() => {
+    departureBatch = [];
+    departureBatchCP = 0;
+    notice.hidden = true;
+  },1420);
 }
 function updateHud(): void {
   updateEconomy();
@@ -516,6 +663,8 @@ function updateHud(): void {
     element('passenger-intent').textContent = `${intentNames[passenger.intent]} · ${activityNames[passenger.activity]} · 降車 ${STATIONS[passenger.destination]}`;
     const temperament = passenger.patience > .7 ? '我慢強い' : passenger.patience < .4 ? 'すぐ反応する' : passenger.sociability > .6 ? '会話好き' : '距離を取りたい';
     element('passenger-reaction').textContent = passenger.reactionUntil > world.time && passenger.reaction ? passenger.reaction : `${temperament} · ${passenger.luggage ? '荷物あり' : '荷物なし'}`;
+    const value = passengerValue(passenger);
+    element('passenger-value').textContent = `${valueText(value)} · ${valueActivityText(value)}`;
     element('follow-passenger').textContent = followId === passenger.id ? '追従を解除' : '追う';
     element('follow-passenger').setAttribute('aria-pressed', String(followId === passenger.id));
   }
@@ -546,32 +695,16 @@ function updateHud(): void {
   const promotions=world.incidents.filter(event=>event.status==='active' && ((incidentLevel(event)>=4&&incidentLevel(event)>(seenPromotions.get(event.id)??0)) || (event.special && event.special.stage !== 'omen' && event.special.stage !== 'settling' && seenSpecialStages.get(event.id) !== event.special.stage))).sort((a,b)=>weight(b)-weight(a));
   if(promotions.length&&performance.now()-lastCutinAt>3200&&!world.paused&&!document.hidden){
     const event=promotions[0],level=incidentLevel(event);
-    let cutin=document.getElementById('large-event');if(!cutin){cutin=document.createElement('div');cutin.id='large-event';cutin.setAttribute('role','status');document.body.append(cutin);}
-    cutin.dataset.level=String(level); cutin.dataset.kind=event.special?.kind ?? 'ordinary';
-    const title = document.createElement('strong');
-    title.textContent = `${event.title} · Lv.${level}`;
-    const detail = document.createElement('div');
     const count = event.affectedIds?.length ?? event.participants.length;
     const links = event.special?.links?.length ?? 0;
-    detail.textContent = links ? `${links}件が連鎖 · ${count}人が反応` : `${event.special ? stageNames[event.special.stage] + ' · ' : ''}${count}人に波及`;
-    if (promotions.length > 1) {
-      const extra = document.createElement('span');
-      extra.textContent = `ほか${promotions.length - 1}件`;
-      detail.append(' ', extra);
-    }
-    const involved = (event.special?.contestants ?? event.participants).slice(0,3)
+    const detail = links ? `${links}件が連鎖 · ${count}人が反応`
+      : `${event.special ? stageNames[event.special.stage] + ' · ' : ''}${count}人に波及`;
+    const involved = (event.special?.contestants ?? event.participants).slice(0, 4)
       .map(id => world.passengers.find(person => person.id === id)).filter(person => !!person);
-    const faces = document.createElement('div');
-    faces.className = 'event-portraits';
-    for (const person of involved) portrait(faces, person, true);
-    if (involved.length) {
-      const participants = document.createElement('small');
-      participants.textContent = involved.map(person => `${person.kind} ${person.age}代`).join(' / ');
-      detail.append(participants);
-    }
-    if (involved.length) cutin.replaceChildren(title, detail, faces);
-    else cutin.replaceChildren(title, detail);
-    cutin.classList.remove('active');void cutin.offsetWidth;cutin.classList.add('active');if(activeCutinTimer)clearTimeout(activeCutinTimer);activeCutinTimer=setTimeout(()=>cutin?.classList.remove('active'),reducedEffects ? 800 : level>=5 ? 1500 : 1250);
+    const kind = event.special?.kind ?? 'ordinary';
+    const major = level >= 5 || kind === 'duel' || kind === 'brawl';
+    showCutin({ title: event.title, detail, kind, level, major, people: involved });
+    if (major && !effectsAreReduced()) scene.setCinematicIntro(1.25);
     if (!usesSceneAudio(event)) audio.playIncident(event.type, level, event.special?.kind);
     lastCutinAt=performance.now();
     for(const item of promotions){seenPromotions.set(item.id,incidentLevel(item));if(item.special)seenSpecialStages.set(item.id,item.special.stage);}
@@ -726,10 +859,11 @@ dialog.addEventListener('click', event => {
         passenger.training = trained.value.training;
       }
       updateRiderTraining(trained.value);
+      announceAwakening(trained.value);
       dialogStatus(`乗客 Lv.${trained.value.training.level} · ${TRAITS[train as TraitId].label}を強化 · ${previous} → ${profile.cp} CP`);
       save();
     } else dialogStatus(trained.reason);
-    operation(trained.ok ? 'train' : 'invalid');
+    if (!trained.ok) operation('invalid');
     updateTraining(passenger);
   } else if (study && Object.hasOwn(RESEARCH, study)) {
     const unlocked = research(profile,study as ResearchId);
@@ -740,7 +874,7 @@ dialog.addEventListener('click', event => {
   }
   updateHud();
 });
-element('skip-cinematic').addEventListener('click', () => { scene.skipCinematic(); updateHud(); });
+element('skip-cinematic').addEventListener('click', () => { closeCutin(); scene.skipCinematic(); updateHud(); });
 element('cancel-tool').addEventListener('click', () => { clearItem(); operation('cancel'); updateHud(); });
 element('apply-selected').addEventListener('click', () => {
   const passenger = selected();
@@ -798,7 +932,7 @@ element('prepare-run-form').addEventListener('submit', event => {
   newRun(nextSeed);
 });
 element('resume-run').addEventListener('click', () => { element('resume-banner').hidden = true; operation('confirm'); if (world.outcome) { resultShown = true; openMenu('prepare'); } else pause(false); });
-document.addEventListener('keydown', event => { if (event.key === 'Escape' && !dialog.open && (item || selectedId || scene.getCinematicActive())) { scene.skipCinematic(); clearItem(); selectedId = null; followId = null; operation('cancel'); updateHud(); } });
+document.addEventListener('keydown', event => { if (event.key === 'Escape' && !dialog.open && (item || selectedId || cutinActive || scene.getCinematicActive())) { closeCutin(); scene.skipCinematic(); clearItem(); selectedId = null; followId = null; operation('cancel'); updateHud(); } });
 document.addEventListener('visibilitychange', () => { if (document.hidden) { resumeAfterMenu = false; pause(true); audio.stop(); save(); } lastFrame = performance.now(); accumulator = 0; });
 window.addEventListener('pagehide', () => { world.paused = true; save(); });
 function frame(now: number): void {
@@ -819,14 +953,15 @@ function frame(now: number): void {
   } else accumulator = 0;
   if (followId && !scene.getCinematicActive()) { const passenger = world.passengers.find(entry => entry.id === followId); if (passenger) scene.focus({ x: passenger.x, z: passenger.z }, false); else followId = null; }
   scene.render(world, selectedId, null, scene.cinematicSpeed(speed));
-  const cinematic = scene.getCinematicActive();
+  const cinematic = scene.getCinematicActive() || cutinActive;
   if (cinematic !== displayedCinematic) {
     element('skip-cinematic').hidden = !cinematic;
     displayedCinematic = cinematic;
   }
-  if (now - lastHud >= 200) { updateHud(); lastHud = now; }
+  if (now - lastHud >= 200) { presentDepartureRewards(); updateHud(); lastHud = now; }
   if (now - lastSave >= 10000) { save(); lastSave = now; }
-  if (world.outcome && !resultShown && element('resume-banner').hidden) { resultShown = true; save(); openMenu('prepare'); }
+  if (world.outcome) presentDepartureRewards();
+  if (world.outcome && !resultShown && element('resume-banner').hidden && !departureBatch.length && !cutinActive) { resultShown = true; save(); openMenu('prepare'); }
   requestAnimationFrame(frame);
 }
 updateHud();

@@ -2,13 +2,15 @@ import assert from 'node:assert/strict';
 import {createHash} from 'node:crypto';
 import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {dirname, join} from 'node:path';
+import * as model from '../src/sim.ts';
+import * as economy from '../src/economy.ts';
 import {
   applyItem, createWorld, incidentLevel, journeyScore, previewItem, recordRiderBoarded, restoreWorld, serializeWorld, tick,
   type Passenger, type Vec, type World,
 } from '../src/sim.ts';
 import {
   availableItem, buyItem, createProfile, INITIAL_CP, ITEMS, restoreProfile, serializeProfile,
-  formation, recommendFormation, refundItem, setFormation, settleRun, startRun, syncRiderActivity, syncRunScore, trainPassenger, trainingCost, useItem, useTrainingAid,
+  formation, recommendFormation, refundItem, research, setFormation, settleRun, startRun, syncRiderActivity, syncRunScore, trainPassenger, trainingCost, useItem, useTrainingAid,
   type NewItemId, type Profile, type TraitId,
 } from '../src/economy.ts';
 
@@ -19,7 +21,9 @@ const strategies: Record<Policy, string> = {
   A: '無操作', B: '育成中心', C: 'アイテム中心', D: '育成とアイテムを交互に選択',
   E: '同じ床面へペットボトルを反復', F: '混み具合と乗客の行動に合わせて育成・アイテムを選択',
 };
+const valueComparison = process.env.TERRIF_VALUE_COMPARISON === '1';
 const interval = 30;
+const outputRoot = valueComparison ? 'docs/evidence/gameplay-passenger-value' : 'docs/evidence/gameplay-phase31';
 const budget = INITIAL_CP;
 const measuredFiles = ['src/sim.ts', 'src/economy.ts', 'scripts/measure-phase31.ts'];
 function hashes() {
@@ -115,6 +119,86 @@ function capture(seed: string, policy: Policy, kind: string, world: World, profi
   writeFileSync(`${file}-profile.json`, serializeProfile(profile));
 }
 
+type Payout = {
+  passengerId: string;
+  profileId?: string;
+  station: number;
+  time: number;
+  base: number;
+  training: number;
+  origin: number;
+  direct: number;
+  spread: number;
+  activity: number;
+  total: number;
+  reward: number;
+};
+type ValueWorld = World & {
+  departureRewards?: Payout[];
+  priorityObservations?: Record<string, { exposures:number; looks:number; remarks:number }>;
+};
+type ValueEconomy = { syncDepartureRewards?: (profile: Profile, runId: string, ledger: Payout[]) => number };
+type ValueModel = { passengerValue?: (rider: { valueActivity: Pick<Payout, 'origin'|'direct'|'spread'> }) => {reward:number} };
+type PriorityEpisode = { key: string; age: '10–29' | '30–59' | '60+'; needNearby: boolean; responded: boolean };
+function observePriority(world: World, episodes: Map<string, PriorityEpisode>, active: Map<string, PriorityEpisode>) {
+  const activeIds = new Set<string>();
+  for (const seat of world.seats) {
+    if (!seat.priority || !seat.occupantId) continue;
+    const person = world.passengers.find(p => p.id === seat.occupantId);
+    if (!person || person.seatId !== seat.id) continue;
+    activeIds.add(person.id);
+    if (active.get(person.id)?.key.startsWith(`${seat.id}:`)) continue;
+    const key = `${seat.id}:${person.id}:${world.step}`;
+    const needNearby = world.passengers.some(p => p.id !== person.id && !p.seatId &&
+      (p.age >= 60 || p.fatigue >= 70) && distance(p, seat) < 2.6);
+    const episode: PriorityEpisode = {key, age:person.age < 30 ? '10–29' : person.age < 60 ? '30–59' : '60+', needNearby, responded:false};
+    episodes.set(key, episode);
+    active.set(person.id, episode);
+  }
+  for (const id of active.keys()) if (!activeIds.has(id)) active.delete(id);
+}
+function summarizePriority(episodes: Map<string, PriorityEpisode>, events: Map<string, {type:string}>, observations: ValueWorld['priorityObservations']) {
+  const groups: Record<string, {episodes:number; responded:number}> = {};
+  const eventTypes: Record<string, number> = {};
+  for (const episode of episodes.values()) {
+    const group = groups[`${episode.age} ${episode.needNearby ? 'need-nearby' : 'other'}`] ??= {episodes:0,responded:0};
+    group.episodes++;
+    group.responded += Number(episode.responded);
+  }
+  for (const event of events.values()) eventTypes[event.type] = (eventTypes[event.type] ?? 0) + 1;
+  return {
+    engineObservations: observations ?? {},
+    sampledSeatEpisodes: groups,
+    sampleSeconds: 1,
+    sampledCondition: 'first observation within 2.6 grid units of unseated age 60+ or fatigue 70+; distinct from the rules’ engine counters',
+    eventTypes,
+  };
+}
+function summarizeDepartures(events: Payout[], ranks: Map<string, number>) {
+  const byRank: Record<number, {count:number; training:number; activity:number; reward:number; maxReward:number; trainingRewardOnly:number}> = {};
+  const byStation: Record<number, {count:number; reward:number}> = {};
+  for (const event of events) {
+    const group = byRank[ranks.get(event.passengerId) ?? 1] ??= {
+      count: 0, training: 0, activity: 0, reward: 0, maxReward: 0, trainingRewardOnly: 0,
+    };
+    group.count++;
+    group.training += event.training;
+    group.activity += event.activity;
+    group.reward += event.reward;
+    const sameActivityWithoutTraining = (model as ValueModel).passengerValue?.({valueActivity:event});
+    if (sameActivityWithoutTraining) group.trainingRewardOnly += event.reward - sameActivityWithoutTraining.reward;
+    group.maxReward = Math.max(group.maxReward,event.reward);
+    const station = byStation[event.station] ??= {count:0,reward:0};
+    station.count++;
+    station.reward += event.reward;
+  }
+  return {
+    count:events.length, totalCP:events.reduce((sum,event)=>sum+event.reward,0),
+    byRank, byStation,
+    rolePoints:Object.fromEntries((['origin','direct','spread'] as const).map(role=>[role,events.reduce((sum,event)=>sum+event[role],0)])),
+  };
+}
+
 function run(seed: string, policy: Policy, profile = createProfile(), variant:'none'|'unselected'|'auto'|'context'='none') {
   if(variant==='unselected')setFormation(profile,[]);
   if(variant==='auto')setFormation(profile,recommendFormation(profile));
@@ -125,10 +209,18 @@ function run(seed: string, policy: Policy, profile = createProfile(), variant:'n
   const entries=variant==='none'?[]:formation(profile,seed);
   const world = createWorld(seed,entries);
   const openingCP=profile.cp;
+  const openingPassengers = world.passengers.length;
+  const beforeCPU = process.cpuUsage();
+  const valueRanks = new Map<string, number>();
+  const impression = new Map<string, PriorityEpisode>();
+  const activeSeats = new Map<string, PriorityEpisode>();
+  const departures = () => (world as ValueWorld).departureRewards ?? [];
+  const payDepartures = () => (economy as ValueEconomy).syncDepartureRewards?.(profile, runId, departures()) ?? 0;
+  const priorityEvents = new Map<string, { id: string; type: string; parentId: string | null; participants: string[] }>();
   const runId = startRun(profile);
   const events = new Map<string, EventRow>();
   const captures = new Set<string>();
-  let maxCrowd = 0;
+  let maxCrowd = openingPassengers;
   let peakChecks = 0;
   let lastEvent = 0;
   let maxQuiet = 0;
@@ -144,7 +236,18 @@ function run(seed: string, policy: Policy, profile = createProfile(), variant:'n
   let firstCanFromEarningsAt: number | null = null;
   let belowCanPriceAt: number | null = null;
   let nextCanAfterDepletionAt: number | null = null;
+  let departureCP = 0;
+  let midRunReplay = false;
   while (world.phase !== 'finished') {
+    departureCP += payDepartures();
+    if (departureCP > 0 && !midRunReplay) {
+      const savedProfile = restoreProfile(serializeProfile(profile));
+      const savedWorld = restoreWorld(serializeWorld(world));
+      assert.ok(savedProfile && savedWorld);
+      assert.equal((economy as ValueEconomy).syncDepartureRewards?.(savedProfile, runId, (savedWorld as ValueWorld).departureRewards ?? []), 0,
+        '運行途中の保存を復元した際に、支払い済みの降車を二重計上した');
+      midRunReplay = true;
+    }
     for(const returned of world.recoveredItems?.splice(0)??[]) refundItem(profile,returned.kind,()=>true);
     for (const passenger of world.passengers) if (passenger.profileId) {
       recordRiderBoarded(world, passenger.profileId);
@@ -159,7 +262,9 @@ function run(seed: string, policy: Policy, profile = createProfile(), variant:'n
       const opportunity = opportunities++;
       if (spend(world, profile, policy, opportunity)) actions++;
     }
-    if (profile.run!.earnedCP >= ITEMS.bottle.price) firstCanFromEarningsAt ??= world.time;
+    for (const person of world.passengers) valueRanks.set(person.id, person.training?.level ?? 1);
+    if (valueComparison) observePriority(world, impression, activeSeats);
+    if (profile.run!.earnedCP + departureCP >= ITEMS.bottle.price) firstCanFromEarningsAt ??= world.time;
     if (profile.cp < ITEMS.bottle.price) belowCanPriceAt ??= world.time;
     if (belowCanPriceAt !== null && profile.cp >= ITEMS.bottle.price) nextCanAfterDepletionAt ??= world.time;
     tick(world, 1);
@@ -180,6 +285,11 @@ function run(seed: string, policy: Policy, profile = createProfile(), variant:'n
       specialCount = specialTotal;
     }
     for (const event of world.incidents) {
+      if (valueComparison && (event.type.startsWith('priority') || event.parentId && priorityEvents.has(event.parentId)) && !priorityEvents.has(event.id)) {
+        priorityEvents.set(event.id, { id:event.id, type:event.type, parentId:event.parentId, participants:[...event.participants] });
+        const episode = event.participants.map(id=>activeSeats.get(id)).find(Boolean);
+        if (episode && event.type.startsWith('priority')) episode.responded = true;
+      }
       if (!event.countedLevel || event.special?.stage === 'omen') continue;
       const previous = events.get(event.id);
       const peak = Math.max(incidentLevel(event), event.countedLevel, previous?.peak ?? 0);
@@ -188,6 +298,7 @@ function run(seed: string, policy: Policy, profile = createProfile(), variant:'n
         const signals = [...(kind === 'duel' || kind === 'brawl' ? [kind] : []), ...(peak === 5 ? ['lv5'] : [])];
         for (const signal of signals) if (!captures.has(signal)) {
           syncRunScore(profile, runId, journeyScore(world).score);
+          departureCP += payDepartures();
           capture(seed, policy, signal, world, profile);
           captures.add(signal);
         }
@@ -199,6 +310,7 @@ function run(seed: string, policy: Policy, profile = createProfile(), variant:'n
         result:event.special?.result, special:!!event.special});
     }
   }
+  departureCP += payDepartures();
   const result = journeyScore(world);
   const observed = [...events.values()];
   const specials = observed.filter(event => event.special);
@@ -209,10 +321,22 @@ function run(seed: string, policy: Policy, profile = createProfile(), variant:'n
   assert.ok(!settlementReplay, '決済が重複した');
   const {earnedCP, trainingCP, itemCP, used, trained} = profile.run!;
   const spentCP = trainingCP + itemCP;
-  assert.equal(profile.cp, openingCP + earnedCP - spentCP);
+  assert.equal(profile.cp, openingCP + earnedCP + departureCP - spentCP);
+  const cpu = process.cpuUsage(beforeCPU);
+  const totalCPU = Math.round((cpu.user + cpu.system) / 1000);
+  const restoredWorld = restoreWorld(serializeWorld(world));
+  const restoredProfile = restoreProfile(serializeProfile(profile));
+  const replayedDepartureCP = restoredWorld && restoredProfile
+    ? (economy as ValueEconomy).syncDepartureRewards?.(restoredProfile, runId, (restoredWorld as ValueWorld).departureRewards ?? []) ?? 0 : null;
+  assert.equal(replayedDepartureCP, 0, '復元した終着結果への降車報酬を二重計上した');
+  const payout = summarizeDepartures(departures(), valueRanks);
   assert.ok(profile.cp >= 0 && spentCP <= budget);
   return {
     seed, policy, variant, openingCP, formation:world.rosterSchedule??[], rideSeconds, ...result, opportunities, actions, maxCrowd, peakChecks,
+    openingPassengers, addedBoardings:world.metrics.boarded, totalRiders:openingPassengers + world.metrics.boarded,
+    alighted:world.metrics.alighted, blockedSeconds:world.metrics.blockedSeconds, processCpuMs:totalCPU,
+    departureCP, payout, priority: summarizePriority(impression, priorityEvents, (world as ValueWorld).priorityObservations),
+    midRunReplay,
     earnedCP, spentCP, trainingCP, itemCP, closingCP: profile.cp, used, trained: trained.length,
     roiScorePerCP: spentCP ? result.interventionScore / spentCP : null,
     duelCount: specials.filter(e => e.kind === 'duel').length,
@@ -226,44 +350,58 @@ function run(seed: string, policy: Policy, profile = createProfile(), variant:'n
     longestSpecialGap: Math.max(maxSpecialQuiet, world.time-lastSpecial),
     eventInterval: result.troubles ? world.time / result.troubles : null,
     time: world.time, remaining: world.passengers.length, missed: world.metrics.missed,
-    restart: !!restoreWorld(serializeWorld(world)) && !!restoreProfile(serializeProfile(profile)),
-    settlementReplay, specialsObserved: specials,
+    restart: !!restoredWorld && !!restoredProfile,
+    replayedDepartureCP, settlementReplay, specialsObserved: specials,
   };
 }
 
 if(process.argv[2]==='--series'){
  const results:ReturnType<typeof run>[]=[];
+ const betweenRuns: {id:string; level:number; cp:number; spentCP:number; atJourney:number}[] = [];
  const saved:Record<string,Profile>={};
- for(const variant of ['unselected','auto','context'] as const) {
+ const variants = valueComparison ? ['context'] as const : ['unselected','auto','context'] as const;
+ const sourceHashes = hashes();
+ for(const variant of variants) {
   let profile=createProfile();
   for(const seed of ['commute-1','commute-2','phase31-holdout-64']){
    if(variant==='context'){
     const target=profile.roster.find(rider=>!rider.discount&&rider.training.level<4);
+    if (valueComparison && results.length >= 2 && !profile.research.includes('advanced')) research(profile, 'advanced');
     if(target&&buyItem(profile,'manual').ok)useTrainingAid(profile,'manual',target.id);
+    if (valueComparison && target) {
+      const desiredLevel = results.length >= 2 ? 5 : 3;
+      while (target.training.level < desiredLevel) {
+        const before = profile.cp;
+        const purchase = trainPassenger(profile, target, 'influence');
+        if (!purchase.ok) break;
+        betweenRuns.push({id:target.id,level:purchase.value.training.level,cp:profile.cp,spentCP:before-profile.cp,atJourney:results.length+1});
+      }
+    }
    }
    const row=run(seed,'F',profile,variant);
    results.push(row);
    console.log(JSON.stringify({...row,specialsObserved:row.specialsObserved.length}));
+   assert.deepEqual(hashes(), sourceHashes, '計測中にソースが変わった');
    profile=restoreProfile(serializeProfile(profile))!;
   }
   saved[variant]=profile;
  }
- const output=process.env.TERRIF_MEASURE_OUTPUT??'docs/evidence/gameplay-phase31/series.json';
+ const output=process.env.TERRIF_MEASURE_OUTPUT??join(outputRoot,'series.json');
  mkdirSync(dirname(output),{recursive:true});
- writeFileSync(output,JSON.stringify({sourceHashes:hashes(),results,saved},null,2)+'\n');
+ writeFileSync(output,JSON.stringify({sourceHashes,results,betweenRuns,saved},null,2)+'\n');
  process.exit(0);
 }
 const selectedSeed = process.argv[2];
 const selectedPolicy = process.argv[3] as Policy | undefined;
 if (selectedPolicy && !policies.includes(selectedPolicy)) throw new Error('Unknown policy');
 const selectedSeeds = selectedSeed ? [selectedSeed] : seeds;
-const selectedPolicies = selectedPolicy ? [selectedPolicy] : policies;
+const selectedPolicies = selectedPolicy ? [selectedPolicy] : valueComparison ? ['A','B','C','F'] as const : policies;
 const label = [selectedSeed, selectedPolicy].filter(Boolean).join('-');
 const path = process.env.TERRIF_MEASURE_OUTPUT ??
-  (label ? `/tmp/terrif-phase31-${label}.json` : 'docs/evidence/gameplay-phase31/comparison.json');
+  (label ? `/tmp/terrif-${valueComparison?'value':'phase31'}-${label}.json` : join(outputRoot,'comparison.json'));
 const sourceHashes = hashes();
 const report = {
-  sourceHashes, baseline: 'docs/evidence/gameplay-phase3/comparison.json', selectedSeeds, selectedPolicies,
+  sourceHashes, baseline: valueComparison ? '5c9b861' : 'docs/evidence/gameplay-phase3/comparison.json', selectedSeeds, selectedPolicies,
   intervalSeconds: interval, purchaseBudget: budget, strategies, rows: [] as ReturnType<typeof run>[],
   errors: [] as {seed:string;policy:Policy;message:string}[],
 };
