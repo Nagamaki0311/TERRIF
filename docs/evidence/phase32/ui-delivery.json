@@ -1,0 +1,110 @@
+{
+  "baselineCommit": "e98eeb7",
+  "method": "Chromium 390×844 DPR2, 103人の同一の自然発生決闘保存を停止状態で再開。約1.2秒のHUD MutationObserverとpagehide経由の連続した同一保存15回。初期アセットはリクエストされたローカルファイルの非圧縮バイト数。配信容量はVite distのファイル合計。ホストを共有した各1回の計測。",
+  "sourceHashes": {
+    "src/main.ts": "5bfad92a01d043e5aa78ead47155e7dbbbf4caad9f398f49feaefdc319147755",
+    "vite.config.ts": "c544f818180712f1b0ce1f3c60b1f4ff7588fe4c84bd77b18a62f1ac98a51f37",
+    "scripts/measure-ui-delivery.cjs": "0e27725137df63b0c19be0eb2ccd882af678298e728398c25edca57c1ef01d06"
+  },
+  "fixture": {
+    "seed": "commute-1",
+    "riders": 103,
+    "worldHash": "72a35ae52cbc4ad4dc58786fcf4f607e624ebc929b4c99b7d5ca5dfbd5ceb497"
+  },
+  "runtimeAssets": {
+    "atlasJsonDeepEqual": true,
+    "atlasAndAudioByteEqual": [
+      "art/passengers/atlas.png",
+      "audio/burst.wav",
+      "audio/cartoon-burst.wav",
+      "audio/cartoon-impact.wav",
+      "audio/cartoon-pop.wav",
+      "audio/cartoon-resolve.wav",
+      "audio/cartoon-scuffle.wav",
+      "audio/cartoon-stars.wav",
+      "audio/cartoon-steam.wav",
+      "audio/chain-deep.wav",
+      "audio/chain-rise.wav",
+      "audio/credits.json",
+      "audio/cutin.wav",
+      "audio/finish.wav",
+      "audio/night-express.ogg",
+      "audio/place.wav",
+      "audio/rare.wav",
+      "audio/reaction.wav",
+      "audio/rider-awaken.wav",
+      "audio/rider-departure.wav",
+      "audio/rider-rare-departure.wav",
+      "audio/ui-cancel.wav",
+      "audio/ui-confirm.wav",
+      "audio/ui-depart.wav",
+      "audio/ui-invalid.wav",
+      "audio/ui-select.wav",
+      "audio/ui-slide.wav"
+    ],
+    "rebuildFilesExcluded": [
+      "art/passengers/build-recipe.json",
+      "art/passengers/originals/"
+    ]
+  },
+  "before": {
+    "riders": 103,
+    "mutations": {
+      "count": 96,
+      "childList": 60,
+      "attributes": 36,
+      "characterData": 0
+    },
+    "hudSampleMs": 1245.8999999994412,
+    "identical": {
+      "count": 15,
+      "storageMs": 212.40000000037253,
+      "wallMs": 467.40000000037253
+    },
+    "retained": true,
+    "recreated": true,
+    "initialBytes": 2669319,
+    "deployedBytes": 21307026,
+    "assets": {
+      "index.html": 611,
+      "assets/index-CtSWSXVK.js": 201162,
+      "assets/index-DAk4VkBf.css": 19325,
+      "art/passengers/atlas.json": 280839,
+      "art/passengers/atlas.png": 2167382
+    },
+    "errors": []
+  },
+  "after": {
+    "riders": 103,
+    "mutations": {
+      "count": 0,
+      "childList": 0,
+      "attributes": 0,
+      "characterData": 0
+    },
+    "hudSampleMs": 1230.3999999994412,
+    "identical": {
+      "count": 0,
+      "storageMs": 0,
+      "wallMs": 66.8999999994412
+    },
+    "retained": true,
+    "recreated": true,
+    "initialBytes": 2551961,
+    "deployedBytes": 4289792,
+    "assets": {
+      "index.html": 611,
+      "assets/index-CJxrozGE.js": 201606,
+      "assets/index-DAk4VkBf.css": 19325,
+      "art/passengers/atlas.json": 163037,
+      "art/passengers/atlas.png": 2167382
+    },
+    "errors": []
+  },
+  "alternateCwdBuild": {
+    "cwd": "/tmp",
+    "sameRuntimeArtAndAudio": 28,
+    "rebuildFilesExcluded": true,
+    "viteConfigSha256": "c76c2876fecf3263e714aa240eb1406542d5b2e87e880952eeeaa204c38a7ca3"
+  }
+}

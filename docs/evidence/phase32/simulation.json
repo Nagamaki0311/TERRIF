@@ -1,0 +1,90 @@
+{
+  "baselineCommit": "e98eeb74f964cddce3e4b02ba95252ac61ab4643",
+  "runtime": {
+    "node": "v24.22.3",
+    "platform": "linux",
+    "release": "6.18.64",
+    "arch": "x64"
+  },
+  "capturedInput": {
+    "file": "commute-1-A-natural-duel-world.json",
+    "sha256": "72a35ae52cbc4ad4dc58786fcf4f607e624ebc929b4c99b7d5ca5dfbd5ceb497",
+    "time": 1965,
+    "passengers": 103
+  },
+  "tickSeconds": 0.1,
+  "results": [
+    {
+      "case": "crowded snapshot",
+      "seed": "commute-1",
+      "checkpointTickBudget": 1000,
+      "callsPerTimedBatch": 100,
+      "comparisons": 10,
+      "maximumConcurrentSampled": 103,
+      "simulationTime": 2065,
+      "phase": "running",
+      "boarded": 61,
+      "alighted": 10,
+      "finalPassengers": 103,
+      "timedMs": {
+        "baseline": 2099.920147,
+        "candidate": 1348.8102509999987,
+        "improvementPercent": 35.768498010415115
+      },
+      "batchMsPerTick": [
+        {
+          "median": 2.0369074100000035,
+          "p95": 2.7774087499999998
+        },
+        {
+          "median": 1.2928922599999988,
+          "p95": 1.4988798499999985
+        }
+      ],
+      "purchases": 0,
+      "trained": false,
+      "cp": 467,
+      "departureCP": 66,
+      "fingerprints": {
+        "world": "15fd7eb299990b2ef7403812506a8f49135f8eb5670cd1997db9a31056f3cec6",
+        "profile": "2ab9d82f5c2b6b669f99f2ac14bb3f60c66fb9dc485441fb71dfa71d96a7ec78"
+      }
+    },
+    {
+      "case": "operated full journey",
+      "seed": "runtime-journey-1",
+      "checkpointTickBudget": 21400,
+      "callsPerTimedBatch": 100,
+      "comparisons": 214,
+      "maximumConcurrentSampled": 100,
+      "simulationTime": 2132.1,
+      "phase": "finished",
+      "boarded": 55,
+      "alighted": 109,
+      "finalPassengers": 0,
+      "timedMs": {
+        "baseline": 33551.223721999966,
+        "candidate": 21622.14280400004,
+        "improvementPercent": 35.554831075141614
+      },
+      "batchMsPerTick": [
+        {
+          "median": 1.4746741199999815,
+          "p95": 3.0263943399999698
+        },
+        {
+          "median": 0.9097352399999727,
+          "p95": 1.9853924199999893
+        }
+      ],
+      "purchases": 2,
+      "trained": true,
+      "cp": 1318,
+      "departureCP": 568,
+      "fingerprints": {
+        "world": "878f02b1e741d31a854d910de33256a938c7a636c7264c6bf3efa2d47d06a940",
+        "profile": "c9579016b348b166d4d27bf77fd3b9572dbb905b3ad7b72b475564e484ed0e1f"
+      }
+    }
+  ]
+}

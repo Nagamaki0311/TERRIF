@@ -1,0 +1,67 @@
+{
+  "training": {
+    "defaultSpeed": 2,
+    "savedSpeed": 1,
+    "detail": true,
+    "trained": true,
+    "formation": true,
+    "errors": []
+  },
+  "cutins": [
+    {
+      "mode": "pc",
+      "setting": false,
+      "type": "duel",
+      "speed": 2,
+      "major": true,
+      "skip": true,
+      "seed": "commute-1",
+      "errors": []
+    },
+    {
+      "mode": "mobile",
+      "setting": false,
+      "type": "brawl",
+      "speed": 4,
+      "major": true,
+      "skip": true,
+      "seed": "commute-2",
+      "errors": []
+    },
+    {
+      "mode": "mobile-reduced",
+      "setting": false,
+      "type": "brawl",
+      "speed": 4,
+      "major": false,
+      "skip": false,
+      "seed": "commute-2",
+      "errors": []
+    },
+    {
+      "mode": "mobile",
+      "setting": true,
+      "type": "brawl",
+      "speed": 4,
+      "major": false,
+      "skip": false,
+      "seed": "commute-2",
+      "errors": []
+    }
+  ],
+  "departure": {
+    "seed": "runtime-journey-1",
+    "individuals": 85,
+    "departureCP": 85,
+    "aggregate": true,
+    "exactAfterTwoReloads": true,
+    "errors": []
+  },
+  "hashes": {
+    "src/main.ts": "5bfad92a01d043e5aa78ead47155e7dbbbf4caad9f398f49feaefdc319147755",
+    "src/style.css": "cfe8128e37c73c27ee56709305394f2ce4b7ff5b1269542f4bed4c0596288f8e",
+    "src/scene.ts": "cf82e31f0b738e68c9c7f82747ddc72cfd14282864c8e7bd0a473af0e4564939",
+    "src/sim.ts": "64973af695cfe9e47486854d09c00b7025c235c2c5cba177b989077e0b290f99",
+    "src/economy.ts": "9be46b896bb5800c8142352462f82fa103a925f36a03f35cdf6a2a8d3e671908"
+  }
+}

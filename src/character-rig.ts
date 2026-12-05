@@ -118,7 +118,29 @@ export function luggageGeometry(kind: PassengerKind): { width: number; depth: nu
 
 // ===== SECTION: Faceted pixel renderer; no simulation reads beyond the provided snapshot =====
 type Face = { vertices: Joint[]; color: string; order: number };
-const tint = (hex: string, delta: number) => '#' + [1, 3, 5].map(i => Math.max(0, Math.min(255, parseInt(hex.slice(i, i + 2), 16) + delta)).toString(16).padStart(2, '0')).join('');
+// The rig uses authored palettes. Reuse the same color strings across every pose.
+const tints = new Map<string, Map<number, string>>();
+function tint(hex: string, delta: number): string {
+  let shades = tints.get(hex);
+  if (!shades) tints.set(hex, shades = new Map());
+  let shade = shades.get(delta);
+  if (!shade) {
+    shade = '#' + [1, 3, 5].map(i => Math.max(0, Math.min(255, parseInt(hex.slice(i, i + 2), 16) + delta)).toString(16).padStart(2, '0')).join('');
+    shades.set(delta, shade);
+  }
+  return shade;
+}
+const octagon = Array.from({ length: 8 }, (_, i) => ({
+  x: Math.cos(i * Math.PI / 4), z: Math.sin(i * Math.PI / 4), shade: Math.round(Math.cos(i * Math.PI / 4 + .8) * 16),
+}));
+const hairOpen = Array.from({ length: 8 }, (_, i) => Math.sin(i * Math.PI / 4) > .1 || Math.sin((i + 1) * Math.PI / 4) > .1);
+const ellipsoidShades = Array.from({ length: 4 }, (_, row) =>
+  Array.from({ length: 8 }, (_, i) => Math.round(Math.cos(i * .785 + .8) * 12 + row * 5 - 5)));
+const ellipsoidBands = [-.85, -.5, 0, .5, .85].map(v => ({ height: v, radius: Math.sqrt(1 - v * v) }));
+const boxFaces = [
+  [[0, 1, 3, 2], -14], [[4, 6, 7, 5], 28], [[0, 4, 5, 1], -20],
+  [[2, 3, 7, 6], 7], [[0, 2, 6, 4], 14], [[1, 5, 7, 3], -7],
+] as const;
 const INK = '#26313a';
 /** Independent runtime-generated art. Existing source pixels are not claimed as its provenance. */
 function paintCharacter(ctx: CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D, person: Pick<Passenger, 'kind' | 'appearance' | 'luggage' | 'bagMode'>, pose: RenderPose, reaction = false): void {
@@ -127,23 +149,30 @@ function paintCharacter(ctx: CanvasRenderingContext2D | OffscreenCanvasRendering
   const face = (vertices: Joint[], color: string, bias = 0) => faces.push({ vertices, color, order: vertices.reduce((sum, p) => sum + p.x - p.z, 0) / vertices.length + bias });
   let rightAxis = r;
   let forwardAxis = f;
-  const local = (origin: Joint, x: number, z: number, h: number) => add(add(add(origin, mul(rightAxis, x)), mul(forwardAxis, z)), { x: 0, z: 0, h });
+  // Keep the projection's order of additions, including half-pixel boundaries.
+  const local = (origin: Joint, x: number, z: number, h: number): Joint => ({
+    x: (origin.x + rightAxis.x * x) + forwardAxis.x * z + 0,
+    z: (origin.z + rightAxis.z * x) + forwardAxis.z * z + 0,
+    h: (origin.h + rightAxis.h * x) + forwardAxis.h * z + h,
+  });
   const box = (origin: Joint, width: number, depth: number, height: number, color: string) => {
-    const points = [-1, 1].flatMap(h => [-1, 1].flatMap(z => [-1, 1].map(x => local(origin, x * width / 2, z * depth / 2, h * height / 2))));
-    for (const [ids, shade] of [[[0, 1, 3, 2], -14], [[4, 6, 7, 5], 28], [[0, 4, 5, 1], -20], [[2, 3, 7, 6], 7], [[0, 2, 6, 4], 14], [[1, 5, 7, 3], -7]] as [number[], number][]) face(ids.map(i => points[i]), tint(color, shade));
+    const points: Joint[] = [];
+    for (const h of [-1, 1]) for (const z of [-1, 1]) for (const x of [-1, 1])
+      points.push(local(origin, x * width / 2, z * depth / 2, h * height / 2));
+    for (const [[a, b, c, d], shade] of boxFaces) face([points[a], points[b], points[c], points[d]], tint(color, shade));
   };
   // Octagonal bands create bevelled sleeves, trousers and soft body silhouettes.
   const limb = (a: Joint, b: Joint, radius: number, color: string, lower = radius) => {
-    const rings = [a, b].map((p, k) => Array.from({ length: 8 }, (_, i) => local(p, Math.cos(i * Math.PI / 4) * (k ? lower : radius), Math.sin(i * Math.PI / 4) * (k ? lower : radius), 0)));
-    for (let i = 0; i < 8; i++) face([rings[0][i], rings[0][(i + 1) % 8], rings[1][(i + 1) % 8], rings[1][i]], tint(color, Math.round(Math.cos(i * Math.PI / 4 + .8) * 16)));
+    const rings = [a, b].map((p, k) => octagon.map(unit => local(p, unit.x * (k ? lower : radius), unit.z * (k ? lower : radius), 0)));
+    for (let i = 0; i < 8; i++) face([rings[0][i], rings[0][(i + 1) % 8], rings[1][(i + 1) % 8], rings[1][i]], tint(color, octagon[i].shade));
     face(rings[1], tint(color, 7));
   };
   const ellipsoid = (origin: Joint, width: number, depth: number, height: number, color: string, cap = false) => {
-    const rings = [-.85, -.5, 0, .5, .85].map(v => Array.from({ length: 8 }, (_, i) => local(origin, Math.cos(i * Math.PI / 4) * width * Math.sqrt(1 - v * v), Math.sin(i * Math.PI / 4) * depth * Math.sqrt(1 - v * v), v * height)));
+    const rings = ellipsoidBands.map(band => octagon.map(unit => local(origin, unit.x * width * band.radius, unit.z * depth * band.radius, band.height * height)));
     for (let row = 0; row < rings.length - 1; row++) for (let i = 0; i < 8; i++) {
       // Hair is a crown and rear shell, not a full helmet covering the face.
-      if (cap && row < 2 && (Math.sin(i * Math.PI / 4) > .1 || Math.sin((i + 1) * Math.PI / 4) > .1)) continue;
-      face([rings[row][i], rings[row][(i + 1) % 8], rings[row + 1][(i + 1) % 8], rings[row + 1][i]], tint(color, Math.round(Math.cos(i * .785 + .8) * 12 + row * 5 - 5)));
+      if (cap && row < 2 && hairOpen[i]) continue;
+      face([rings[row][i], rings[row][(i + 1) % 8], rings[row + 1][(i + 1) % 8], rings[row + 1][i]], tint(color, ellipsoidShades[row][i]));
     }
     face(rings[4], tint(color, 24));
     if (!cap) face(rings[0], tint(color, -12));
@@ -258,9 +287,10 @@ export function drawCharacter(ctx: CanvasRenderingContext2D, person: Pick<Passen
   const seated = Math.round(pose.seated * 16) / 16;
   const rawAngle = pose.heading ?? heading(pose.direction);
   const angle = Math.round(Math.atan2(Math.sin(rawAngle), Math.cos(rawAngle)) / (Math.PI / 12)) * (Math.PI / 12);
-  const key = [person.kind, person.appearance.style, pose.motion, ((phase % 12) + 12) % 12, seated, angle, person.luggage ? person.bagMode : 'none', Number(reaction), pose.cue ?? '', pose.headTurn ?? 0, pose.cartoonPhase ?? 0].join('/');
+  const cycle = ((phase % 12) + 12) % 12;
+  const semanticKey = `${person.kind}/${person.appearance.style}/${pose.motion}/${seated}/${angle}/${person.luggage ? person.bagMode : 'none'}/${Number(reaction)}/${pose.cue ?? ''}/${pose.headTurn ?? 0}/${pose.cartoonPhase ?? 0}`;
+  const key = `${semanticKey}/${cycle}`;
   let sprite = sprites.get(key);
-  const semanticKey = [person.kind, person.appearance.style, pose.motion, seated, angle, person.luggage ? person.bagMode : 'none', Number(reaction), pose.cue ?? '', pose.headTurn ?? 0, pose.cartoonPhase ?? 0].join('/');
   if (!sprite && rasterSpent >= rasterBudget) {
     // A skipped visual phase never substitutes another identity, direction, pose, action or bag state.
     const previous = priorPoses.get(semanticKey);
@@ -270,7 +300,7 @@ export function drawCharacter(ctx: CanvasRenderingContext2D, person: Pick<Passen
     const canvas = typeof OffscreenCanvas === 'function' ? new OffscreenCanvas(64, 80) : document.createElement('canvas'); canvas.width = 64; canvas.height = 80;
     const surface = canvas.getContext('2d') as CanvasRenderingContext2D | OffscreenCanvasRenderingContext2D; surface.translate(32, 64);
     const rasterStarted = performance.now();
-    paintCharacter(surface, person, { ...pose, heading: angle, seated, seconds: (((phase % 12) + 12) % 12) * Math.PI * 2 / (12 * animationFrequency(pose.motion)), phase: 0 }, reaction);
+    paintCharacter(surface, person, { ...pose, heading: angle, seated, seconds: cycle * Math.PI * 2 / (12 * animationFrequency(pose.motion)), phase: 0 }, reaction);
     const pixels = surface.getImageData(0, 0, 64, 80).data;
     let x0 = 63, y0 = 79, x1 = 0, y1 = 0;
     for (let y = 0; y < 80; y++) for (let x = 0; x < 64; x++) if (pixels[(y * 64 + x) * 4 + 3]) { x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x); y1 = Math.max(y1, y); }

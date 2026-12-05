@@ -1,0 +1,524 @@
+{
+  "baseline": "e98eeb74f964cddce3e4b02ba95252ac61ab4643",
+  "sourceHashes": {
+    "src/scene.ts": "cf82e31f0b738e68c9c7f82747ddc72cfd14282864c8e7bd0a473af0e4564939",
+    "src/character-rig.ts": "2383eadeffe830baa3d66aa2ab63ae6d3ae4419d8748e01f6e232e5b2aa40ed1"
+  },
+  "fixtureHashes": {
+    "duel": "72a35ae52cbc4ad4dc58786fcf4f607e624ebc929b4c99b7d5ca5dfbd5ceb497",
+    "brawl": "3670d19162f9cec96a6b69b71255dc61d900c9be75d6bfeb43603bbf32ad213e"
+  },
+  "browser": "156.0.8078.79",
+  "timings": [
+    {
+      "variant": "baseline",
+      "viewport": "pc",
+      "kind": "duel",
+      "riders": 103,
+      "samples": [
+        {
+          "speed": 2,
+          "callMs": {
+            "median": 7.2000000000116415,
+            "p95": 10.199999999982538,
+            "p99": 10.89999999999418,
+            "max": 14.10000000000582
+          },
+          "rafMs": {
+            "median": 33.299999999999955,
+            "p95": 33.40000000000009,
+            "p99": 50,
+            "max": 50
+          },
+          "startHeap": 10725184,
+          "peakHeap": 17508338,
+          "longTasksMs": [
+            260,
+            52
+          ]
+        },
+        {
+          "speed": 4,
+          "callMs": {
+            "median": 7,
+            "p95": 8.89999999999418,
+            "p99": 11.200000000011642,
+            "max": 12.60000000000582
+          },
+          "rafMs": {
+            "median": 16.699999999999818,
+            "p95": 33.399999999999636,
+            "p99": 33.400000000000546,
+            "max": 50
+          },
+          "startHeap": 17331646,
+          "peakHeap": 17933370,
+          "longTasksMs": [
+            50
+          ]
+        }
+      ]
+    },
+    {
+      "variant": "candidate",
+      "viewport": "pc",
+      "kind": "duel",
+      "riders": 103,
+      "samples": [
+        {
+          "speed": 2,
+          "callMs": {
+            "median": 6.399999999994179,
+            "p95": 8.299999999988358,
+            "p99": 14.300000000017462,
+            "max": 26.199999999982538
+          },
+          "rafMs": {
+            "median": 33.29999999999973,
+            "p95": 33.40000000000009,
+            "p99": 33.40000000000009,
+            "max": 49.90000000000009
+          },
+          "startHeap": 10855453,
+          "peakHeap": 19265855,
+          "longTasksMs": [
+            239
+          ]
+        },
+        {
+          "speed": 4,
+          "callMs": {
+            "median": 5.899999999994179,
+            "p95": 7.399999999994179,
+            "p99": 14.5,
+            "max": 16.400000000023283
+          },
+          "rafMs": {
+            "median": 16.700000000000728,
+            "p95": 33.400000000000546,
+            "p99": 33.400000000000546,
+            "max": 33.400000000000546
+          },
+          "startHeap": 18653603,
+          "peakHeap": 19962791,
+          "longTasksMs": []
+        }
+      ]
+    },
+    {
+      "variant": "candidate",
+      "viewport": "mobile",
+      "kind": "duel",
+      "riders": 103,
+      "samples": [
+        {
+          "speed": 2,
+          "callMs": {
+            "median": 6,
+            "p95": 8.799999999988358,
+            "p99": 9.5,
+            "max": 11.39999999999418
+          },
+          "rafMs": {
+            "median": 16.700000000000045,
+            "p95": 33.40000000000009,
+            "p99": 33.40000000000009,
+            "max": 33.40000000000009
+          },
+          "startHeap": 10643589,
+          "peakHeap": 18372819,
+          "longTasksMs": [
+            227
+          ]
+        },
+        {
+          "speed": 4,
+          "callMs": {
+            "median": 5.7999999999883585,
+            "p95": 7.7999999999883585,
+            "p99": 10.700000000011642,
+            "max": 22.20000000001164
+          },
+          "rafMs": {
+            "median": 16.699999999999818,
+            "p95": 33.30000000000018,
+            "p99": 33.40000000000009,
+            "max": 50
+          },
+          "startHeap": 16639095,
+          "peakHeap": 20471643,
+          "longTasksMs": []
+        }
+      ]
+    },
+    {
+      "variant": "baseline",
+      "viewport": "mobile",
+      "kind": "duel",
+      "riders": 103,
+      "samples": [
+        {
+          "speed": 2,
+          "callMs": {
+            "median": 7,
+            "p95": 9.39999999999418,
+            "p99": 9.699999999982538,
+            "max": 23
+          },
+          "rafMs": {
+            "median": 16.699999999999818,
+            "p95": 33.40000000000009,
+            "p99": 33.40000000000009,
+            "max": 33.40000000000009
+          },
+          "startHeap": 8445152,
+          "peakHeap": 17749250,
+          "longTasksMs": [
+            258
+          ]
+        },
+        {
+          "speed": 4,
+          "callMs": {
+            "median": 6.600000000005821,
+            "p95": 7.699999999982538,
+            "p99": 7.899999999994179,
+            "max": 16.70000000001164
+          },
+          "rafMs": {
+            "median": 16.699999999999818,
+            "p95": 33.399999999999636,
+            "p99": 33.400000000000546,
+            "max": 33.5
+          },
+          "startHeap": 17001554,
+          "peakHeap": 17001554,
+          "longTasksMs": []
+        }
+      ]
+    }
+  ],
+  "pixels": [
+    {
+      "variant": "baseline",
+      "viewport": "pc",
+      "kind": "duel",
+      "riders": 103,
+      "frames": [
+        {
+          "frame": 0,
+          "hash": "2b3d4f85b093328fda5e8d8accbb2e1401353cd22c5890ec59da450839a7bf3f"
+        },
+        {
+          "frame": 2,
+          "hash": "d1d23b755c77684b6db6a0b4a246f7d556408d3c17d13968aaf2a24f8f4c1f65"
+        },
+        {
+          "frame": 9,
+          "hash": "920877ff8cea5f4d67c8acc4e57ae654c79f4b6a3fb82a217ac9df3c4f3c256c"
+        },
+        {
+          "frame": 17,
+          "hash": "e17db42a4589202c7c116dab0092cda5424a62c010a5e0fa7ca4a0fea0431fa1"
+        },
+        {
+          "frame": 23,
+          "hash": "99abd96e26e5afff1f32df371383343c77af85edb2f1682ed430b4708aa0b085"
+        },
+        {
+          "frame": 29,
+          "hash": "76bc919cb7039cc3c8d9a4ce70e727851ffe88756871449b5b49382c51592be6"
+        },
+        {
+          "frame": 35,
+          "hash": "b2f99427ceb6601913e0962e4d0c8ed9f484a1385d248384d4b7246297505eee"
+        },
+        {
+          "frame": 41,
+          "hash": "099211cd9d7e24d8a3b85f35036cdeb822e7015d037a4a4c5a17a0d822098fa2"
+        }
+      ]
+    },
+    {
+      "variant": "candidate",
+      "viewport": "pc",
+      "kind": "duel",
+      "riders": 103,
+      "frames": [
+        {
+          "frame": 0,
+          "hash": "2b3d4f85b093328fda5e8d8accbb2e1401353cd22c5890ec59da450839a7bf3f"
+        },
+        {
+          "frame": 2,
+          "hash": "d1d23b755c77684b6db6a0b4a246f7d556408d3c17d13968aaf2a24f8f4c1f65"
+        },
+        {
+          "frame": 9,
+          "hash": "920877ff8cea5f4d67c8acc4e57ae654c79f4b6a3fb82a217ac9df3c4f3c256c"
+        },
+        {
+          "frame": 17,
+          "hash": "e17db42a4589202c7c116dab0092cda5424a62c010a5e0fa7ca4a0fea0431fa1"
+        },
+        {
+          "frame": 23,
+          "hash": "99abd96e26e5afff1f32df371383343c77af85edb2f1682ed430b4708aa0b085"
+        },
+        {
+          "frame": 29,
+          "hash": "76bc919cb7039cc3c8d9a4ce70e727851ffe88756871449b5b49382c51592be6"
+        },
+        {
+          "frame": 35,
+          "hash": "b2f99427ceb6601913e0962e4d0c8ed9f484a1385d248384d4b7246297505eee"
+        },
+        {
+          "frame": 41,
+          "hash": "099211cd9d7e24d8a3b85f35036cdeb822e7015d037a4a4c5a17a0d822098fa2"
+        }
+      ]
+    },
+    {
+      "variant": "baseline",
+      "viewport": "mobile",
+      "kind": "duel",
+      "riders": 103,
+      "frames": [
+        {
+          "frame": 0,
+          "hash": "1ed10c1008715ff5a771696159274aee22127176b7fe28f1892af67927c4368a"
+        },
+        {
+          "frame": 2,
+          "hash": "a7705843b77b86dd67ab015c7bd82f5346ba6e592aa358fc50857b2da1b618b5"
+        },
+        {
+          "frame": 9,
+          "hash": "b80fd313a9fdfcb8ee963c0cbaf1146c92cf9c65f0f7de9e0af4e516d1ed2272"
+        },
+        {
+          "frame": 17,
+          "hash": "c4e7918a9c930497d969e01b45e5571ae0ff50e757cb4d8709139f4b76aa8f97"
+        },
+        {
+          "frame": 23,
+          "hash": "50211ed27ddbf36cd6f08f806f5ff142466c1cd8de6aa02913d384ae69a07857"
+        },
+        {
+          "frame": 29,
+          "hash": "77b050c5d215e463eb224dfb05740a57faceea9cdd4529117c10a42b573be3ba"
+        },
+        {
+          "frame": 35,
+          "hash": "a9d235b1da7569e1f19d86c9ce6ae138bedef5fee00fefcf7f237eedb86b4969"
+        },
+        {
+          "frame": 41,
+          "hash": "4548a467c97bcdfb925ef58eb4a0833bc810419d7a113ed7f32f89511c48afe9"
+        }
+      ]
+    },
+    {
+      "variant": "candidate",
+      "viewport": "mobile",
+      "kind": "duel",
+      "riders": 103,
+      "frames": [
+        {
+          "frame": 0,
+          "hash": "1ed10c1008715ff5a771696159274aee22127176b7fe28f1892af67927c4368a"
+        },
+        {
+          "frame": 2,
+          "hash": "a7705843b77b86dd67ab015c7bd82f5346ba6e592aa358fc50857b2da1b618b5"
+        },
+        {
+          "frame": 9,
+          "hash": "b80fd313a9fdfcb8ee963c0cbaf1146c92cf9c65f0f7de9e0af4e516d1ed2272"
+        },
+        {
+          "frame": 17,
+          "hash": "c4e7918a9c930497d969e01b45e5571ae0ff50e757cb4d8709139f4b76aa8f97"
+        },
+        {
+          "frame": 23,
+          "hash": "50211ed27ddbf36cd6f08f806f5ff142466c1cd8de6aa02913d384ae69a07857"
+        },
+        {
+          "frame": 29,
+          "hash": "77b050c5d215e463eb224dfb05740a57faceea9cdd4529117c10a42b573be3ba"
+        },
+        {
+          "frame": 35,
+          "hash": "a9d235b1da7569e1f19d86c9ce6ae138bedef5fee00fefcf7f237eedb86b4969"
+        },
+        {
+          "frame": 41,
+          "hash": "4548a467c97bcdfb925ef58eb4a0833bc810419d7a113ed7f32f89511c48afe9"
+        }
+      ]
+    },
+    {
+      "variant": "baseline",
+      "viewport": "pc",
+      "kind": "brawl",
+      "riders": 89,
+      "frames": [
+        {
+          "frame": 0,
+          "hash": "76170cbaa9e9f03877673576fb3df61ce1317d54d341dec759efd6ca41b4f848"
+        },
+        {
+          "frame": 2,
+          "hash": "84add62ae38490e3b875593ca05dd6c1cdbe9b280e2018064327fa944fdaf7f9"
+        },
+        {
+          "frame": 9,
+          "hash": "f6fea913999bbc00179763188c5871d1d93be74b14cd9d505c5202d410ea93a7"
+        },
+        {
+          "frame": 17,
+          "hash": "d986a52726e867ca738e1c1a0b5f90a225212e19b9b379915885ba77de188b6a"
+        },
+        {
+          "frame": 23,
+          "hash": "d44b4e01e50a17a986638132ce5678846c0b9ce2538b20bccc221382e9ca7076"
+        },
+        {
+          "frame": 29,
+          "hash": "5d48e1682d501643fcb77945df2fcd0cdb144e058bd0ec7c74e0e02fc20c524d"
+        },
+        {
+          "frame": 35,
+          "hash": "26e5c512cabd6c2d0a4e8495cc788a11d8857515192882f0388984d98c192705"
+        },
+        {
+          "frame": 41,
+          "hash": "8c3af0901b6e1baefc4a21f8bef3aed2cd7cc400379b420de2175f65b4adc6b8"
+        }
+      ]
+    },
+    {
+      "variant": "candidate",
+      "viewport": "pc",
+      "kind": "brawl",
+      "riders": 89,
+      "frames": [
+        {
+          "frame": 0,
+          "hash": "76170cbaa9e9f03877673576fb3df61ce1317d54d341dec759efd6ca41b4f848"
+        },
+        {
+          "frame": 2,
+          "hash": "84add62ae38490e3b875593ca05dd6c1cdbe9b280e2018064327fa944fdaf7f9"
+        },
+        {
+          "frame": 9,
+          "hash": "f6fea913999bbc00179763188c5871d1d93be74b14cd9d505c5202d410ea93a7"
+        },
+        {
+          "frame": 17,
+          "hash": "d986a52726e867ca738e1c1a0b5f90a225212e19b9b379915885ba77de188b6a"
+        },
+        {
+          "frame": 23,
+          "hash": "d44b4e01e50a17a986638132ce5678846c0b9ce2538b20bccc221382e9ca7076"
+        },
+        {
+          "frame": 29,
+          "hash": "5d48e1682d501643fcb77945df2fcd0cdb144e058bd0ec7c74e0e02fc20c524d"
+        },
+        {
+          "frame": 35,
+          "hash": "26e5c512cabd6c2d0a4e8495cc788a11d8857515192882f0388984d98c192705"
+        },
+        {
+          "frame": 41,
+          "hash": "8c3af0901b6e1baefc4a21f8bef3aed2cd7cc400379b420de2175f65b4adc6b8"
+        }
+      ]
+    },
+    {
+      "variant": "baseline",
+      "viewport": "mobile",
+      "kind": "brawl",
+      "riders": 89,
+      "frames": [
+        {
+          "frame": 0,
+          "hash": "5fa4e2e993aae1d397365f1a32c42b8b2c75e9d0aa54f40114250e113b583b43"
+        },
+        {
+          "frame": 2,
+          "hash": "7b959139c240bca334d780ed4e4eba8e7ef46e9ce4194f11fcaf0eea8657827f"
+        },
+        {
+          "frame": 9,
+          "hash": "7c1a1bbd941fad5780469646744d51cfd7957146e8a1c4b3ca77ec0307088ec9"
+        },
+        {
+          "frame": 17,
+          "hash": "88c908b9ae05368f0adcaf3aa6e9349624b47614b4b3d570b048b3885a1a52fa"
+        },
+        {
+          "frame": 23,
+          "hash": "e2afeb68d16d347a5ff48fe3bc2e0b9f02b02bd191ecb43a65ec433a3690c3db"
+        },
+        {
+          "frame": 29,
+          "hash": "9e0902c3e3b2e0f8f17964b4ca34583a97255c016b4fb5b5bdce1694a71b0857"
+        },
+        {
+          "frame": 35,
+          "hash": "6de1e068262fab1b95e31a4b9cdacd72c3e3df73886eeab2adc4a77ab0324ac6"
+        },
+        {
+          "frame": 41,
+          "hash": "6f4d8e6220433895237894928376881550963149f34b7ebf320c36db35891753"
+        }
+      ]
+    },
+    {
+      "variant": "candidate",
+      "viewport": "mobile",
+      "kind": "brawl",
+      "riders": 89,
+      "frames": [
+        {
+          "frame": 0,
+          "hash": "5fa4e2e993aae1d397365f1a32c42b8b2c75e9d0aa54f40114250e113b583b43"
+        },
+        {
+          "frame": 2,
+          "hash": "7b959139c240bca334d780ed4e4eba8e7ef46e9ce4194f11fcaf0eea8657827f"
+        },
+        {
+          "frame": 9,
+          "hash": "7c1a1bbd941fad5780469646744d51cfd7957146e8a1c4b3ca77ec0307088ec9"
+        },
+        {
+          "frame": 17,
+          "hash": "88c908b9ae05368f0adcaf3aa6e9349624b47614b4b3d570b048b3885a1a52fa"
+        },
+        {
+          "frame": 23,
+          "hash": "e2afeb68d16d347a5ff48fe3bc2e0b9f02b02bd191ecb43a65ec433a3690c3db"
+        },
+        {
+          "frame": 29,
+          "hash": "9e0902c3e3b2e0f8f17964b4ca34583a97255c016b4fb5b5bdce1694a71b0857"
+        },
+        {
+          "frame": 35,
+          "hash": "6de1e068262fab1b95e31a4b9cdacd72c3e3df73886eeab2adc4a77ab0324ac6"
+        },
+        {
+          "frame": 41,
+          "hash": "6f4d8e6220433895237894928376881550963149f34b7ebf320c36db35891753"
+        }
+      ]
+    }
+  ],
+  "method": "Isolated TrainScene bundle, same recorded world and atlas. Measured on 2 and 4× for 100 frames after 25 warmup frames. Pixel comparison fixes the clock for the same animation phases and uses the actual raster path. No simulation ticks. JS heap is a sampled estimate and excludes native canvas storage."
+}

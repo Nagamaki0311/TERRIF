@@ -19,6 +19,7 @@ type ActiveCamera = {
 };
 type Hit = { point: Vec; passengerId?: string };
 type DrawItem = { depth: number; draw: () => void };
+type FloorTile = { mask: Path2D; target: SurfaceBasis; minX: number; maxX: number; minY: number; maxY: number };
 type VisualObject = Vec & { kind: NonNullable<World['items']>[number]['kind']; angle: number; alpha: number; fade: number };
 type VisualPosition = Vec & { targetX: number; targetZ: number; moved: boolean; lastMovedAt: number };
 
@@ -55,6 +56,12 @@ export class TrainScene {
   private atlas: SceneAtlas | null = null;
   private atlasImage: HTMLImageElement | null = null;
   private atlasGeneration = 0;
+  private readonly equipmentClips = new Map<string, AtlasClip | undefined>();
+  private readonly seatClips = new Map<string, AtlasClip | undefined>();
+  private floorTiles?: { mask: Path2D; tiles: FloorTile[] };
+  private staticDepth?: { seats: Seat[]; leading: DrawItem[]; trailing: DrawItem[] };
+  private worldView = { minX: 0, maxX: 0, minY: 0, maxY: 0 };
+  private backdrop?: CanvasPattern;
   private atlasReason = '原本素材未設定のため既存描画を使用';
   private readonly missingClips = new Set<string>();
   private width = 960;
@@ -210,6 +217,7 @@ export class TrainScene {
       if (image.naturalWidth !== atlas.width || image.naturalHeight !== atlas.height) throw new Error('素材画像の寸法が一致しません');
       if (generation !== this.atlasGeneration) return false;
       this.atlas = atlas; this.atlasImage = image; this.missingClips.clear(); this.atlasReason = '';
+      this.equipmentClips.clear(); this.seatClips.clear();
       return true;
     } catch (error) {
       if (generation === this.atlasGeneration) this.atlasReason = error instanceof Error ? error.message : '素材を読み込めません';
@@ -503,30 +511,36 @@ export class TrainScene {
     beginCharacterFrame();
     const ctx = this.ctx;
     ctx.setTransform(1, 0, 0, 1, 0, 0);
-    ctx.fillStyle = '#141f28';
+    // The backdrop repeats at native device pixels and never moves with the camera.
+    if (!this.backdrop) {
+      const patternTile = document.createElement('canvas');
+      patternTile.width = 32; patternTile.height = 64;
+      const base = patternTile.getContext('2d')!;
+      base.fillStyle = '#141f28'; base.fillRect(0, 0, 32, 64);
+      base.fillStyle = '#1b2932'; base.fillRect(0, 0, 1, 1); base.fillRect(16, 32, 1, 1);
+      this.backdrop = ctx.createPattern(patternTile, 'repeat') ?? undefined;
+    }
+    ctx.fillStyle = this.backdrop ?? '#141f28';
     ctx.fillRect(0, 0, this.width, this.height);
-    // A quiet, stationary background gives the car and its moving inhabitants the focus.
-    ctx.fillStyle = '#1b2932';
-    for (let y = 0; y < this.height; y += 32) for (let x = (y / 32 % 2) * 16; x < this.width; x += 32) ctx.fillRect(x, y, 1, 1);
+    if (!this.backdrop) {
+      ctx.fillStyle = '#1b2932';
+      for (let y = 0; y < this.height; y += 32) for (let x = (y / 32 % 2) * 16; x < this.width; x += 32) ctx.fillRect(x, y, 1, 1);
+    }
     const centre = { x: (this.centre.x + this.centre.z) * UNIT_X, y: (this.centre.x - this.centre.z) * UNIT_Y };
     ctx.save();
     const shake = this.reducedMotion || this.pointer || this.preview ? 0 : this.cartoon.impactShake();
-    ctx.translate(this.width / 2 - centre.x * this.scale + shake * this.scale,
-      this.height / 2 + (18 - centre.y + Math.round(shake / 2)) * this.scale);
-    ctx.scale(this.scale, this.scale);
+    const scale = this.scale;
+    const offsetX = this.width / 2 - centre.x * scale + shake * scale;
+    const offsetY = this.height / 2 + (18 - centre.y + Math.round(shake / 2)) * scale;
+    ctx.translate(offsetX, offsetY);
+    ctx.scale(scale, scale);
+    this.worldView = { minX: -offsetX / scale, maxX: (this.width - offsetX) / scale,
+      minY: -offsetY / scale, maxY: (this.height - offsetY) / scale };
     this.drawCarFoundation(world);
     this.drawFarWall(world);
     this.drawEnvironment(world);
-    const items: DrawItem[] = [];
-    for (const run of seatRuns(world.seats)) for (const seat of run) {
-      items.push({ depth: run[0].x - seat.z - 0.05, draw: () => this.drawSeat(seat, 'base', run) });
-      const backZ = Math.sign(seat.z) * (HALF_WIDTH - 0.12);
-      items.push({ depth: seat.x - backZ, draw: () => this.drawSeat(seat, 'back', run) });
-      if (seat.z < 0) for (const side of [-1, 1]) {
-        if (!world.seats.some(other => other.z === seat.z && Math.abs(other.x - seat.x - side * .8) < .01))
-          items.push({ depth: seat.x + side * .4 - seat.z + SEAT_HALF_DEPTH, draw: () => this.drawSeatEnd(seat, side) });
-      }
-    }
+    const depth = this.depthGeometry(world.seats);
+    const items: DrawItem[] = depth.leading.slice();
     for (const object of this.objects.values()) {
       const opacity = object.alpha * object.fade;
       if (opacity === 0) continue;
@@ -537,11 +551,7 @@ export class TrainScene {
       const position = this.positions.get(person.id) ?? person;
       items.push({ depth: position.x - position.z, draw: () => this.drawPerson(person, position, world) });
     }
-    for (const x of [-10.45, -7.55, -4.45, -1.55, 1.55, 4.45, 7.55, 10.45]) {
-      items.push({ depth: x + AISLE_EDGE, draw: () => this.drawPole(x, -AISLE_EDGE) });
-      items.push({ depth: x - AISLE_EDGE, draw: () => this.drawPole(x, AISLE_EDGE) });
-    }
-    for (const x of [-11.5, -6, 0, 6, 11.5]) items.push({ depth: x + HALF_WIDTH + 0.1, draw: () => this.drawCutRail(x) });
+    items.push(...depth.trailing);
     items.sort((a, b) => a.depth - b.depth);
     items.forEach(item => item.draw());
     this.drawDoorEdges(world);
@@ -567,6 +577,28 @@ export class TrainScene {
     }
     this.drawSelection(world);
     ctx.restore();
+  }
+
+  // Only occupancy changes in place; a new or migrated world supplies a new seat array.
+  private depthGeometry(seats: Seat[]): NonNullable<TrainScene['staticDepth']> {
+    if (this.staticDepth?.seats === seats) return this.staticDepth;
+    const leading: DrawItem[] = [];
+    for (const run of seatRuns(seats)) for (const seat of run) {
+      leading.push({ depth: run[0].x - seat.z - 0.05, draw: () => this.drawSeat(seat, 'base', run) });
+      const backZ = Math.sign(seat.z) * (HALF_WIDTH - 0.12);
+      leading.push({ depth: seat.x - backZ, draw: () => this.drawSeat(seat, 'back', run) });
+      if (seat.z < 0) for (const side of [-1, 1]) {
+        if (!seats.some(other => other.z === seat.z && Math.abs(other.x - seat.x - side * .8) < .01))
+          leading.push({ depth: seat.x + side * .4 - seat.z + SEAT_HALF_DEPTH, draw: () => this.drawSeatEnd(seat, side) });
+      }
+    }
+    const trailing: DrawItem[] = [];
+    for (const x of [-10.45, -7.55, -4.45, -1.55, 1.55, 4.45, 7.55, 10.45]) {
+      trailing.push({ depth: x + AISLE_EDGE, draw: () => this.drawPole(x, -AISLE_EDGE) });
+      trailing.push({ depth: x - AISLE_EDGE, draw: () => this.drawPole(x, AISLE_EDGE) });
+    }
+    for (const x of [-11.5, -6, 0, 6, 11.5]) trailing.push({ depth: x + HALF_WIDTH + 0.1, draw: () => this.drawCutRail(x) });
+    return this.staticDepth = { seats, leading, trailing };
   }
 
   private updateObjects(world: World, elapsed: number): void {
@@ -883,8 +915,12 @@ export class TrainScene {
   }
 
   private equipmentClip(kind: string, motion = 'idle'): AtlasClip | undefined {
+    const key = kind + '/' + motion;
+    if (this.equipmentClips.has(key)) return this.equipmentClips.get(key);
     const clips = this.atlas?.animations.filter(clip => clip.kind === kind && clip.layer === 'equipment' && clip.subjects === 0 && clip.includesSeat === false && clip.includesLuggage === false) ?? [];
-    return clips.find(clip => clip.motion === motion) ?? clips.find(clip => clip.motion === 'idle');
+    const match = clips.find(clip => clip.motion === motion) ?? clips.find(clip => clip.motion === 'idle');
+    this.equipmentClips.set(key, match);
+    return match;
   }
 
   private drawAtlasEquipment(kind: string, x: number, z: number, height = 0, motion = 'idle'): boolean {
@@ -940,20 +976,40 @@ export class TrainScene {
 
   private drawAtlasFloor(): void {
     const clip = this.equipmentClip('floor');
-    if (!clip) return;
-    const ctx = this.ctx;
-    ctx.save(); ctx.beginPath();
-    [this.project(-12, -HALF_WIDTH), this.project(12, -HALF_WIDTH), this.project(12, HALF_WIDTH), this.project(-12, HALF_WIDTH)]
-      .forEach((point, index) => index ? ctx.lineTo(point.x, point.y) : ctx.moveTo(point.x, point.y));
-    ctx.closePath(); ctx.clip();
-    if (clip.wallPlane) {
-      // Sample the verified unbroken interior, so adjacent tiles share one edge without doubled bevels.
+    if (!clip || !this.atlas || !this.atlasImage) return;
+    const makeMask = (points: ScreenPoint[]) => {
+      const mask = new Path2D();
+      points.forEach((point, index) => index ? mask.lineTo(point.x, point.y) : mask.moveTo(point.x, point.y));
+      mask.closePath();
+      return mask;
+    };
+    if (!this.floorTiles) {
+      const mask = makeMask([this.project(-12, -HALF_WIDTH), this.project(12, -HALF_WIDTH),
+        this.project(12, HALF_WIDTH), this.project(-12, HALF_WIDTH)]);
+      const tiles: FloorTile[] = [];
       for (let x = -12; x < 12; x += .9) for (let z = -HALF_WIDTH; z < HALF_WIDTH; z += .9) {
         const a = this.project(x, z), b = this.project(x + .9, z), c = this.project(x, z + .9), d = this.project(x + .9, z + .9);
-        ctx.save(); ctx.beginPath();
-        [a, b, d, c].forEach((point, index) => index ? ctx.lineTo(point.x, point.y) : ctx.moveTo(point.x, point.y));
-        ctx.closePath(); ctx.clip();
-        this.drawAtlasSurface(clip, this.surface([a, b, c]));
+        const points = [a, b, d, c];
+        tiles.push({ mask: makeMask(points), target: this.surface([a, b, c]),
+          minX: Math.min(a.x, b.x, c.x, d.x), maxX: Math.max(a.x, b.x, c.x, d.x),
+          minY: Math.min(a.y, b.y, c.y, d.y), maxY: Math.max(a.y, b.y, c.y, d.y) });
+      }
+      this.floorTiles = { mask, tiles };
+    }
+    const ctx = this.ctx;
+    ctx.save(); ctx.clip(this.floorTiles.mask);
+    if (clip.wallPlane) {
+      // Keep the exact subpixel transform and aperture on every visible tile.
+      // The two-device-pixel margin includes antialiasing at the clip boundary.
+      const margin = 2 / this.scale;
+      const view = this.worldView;
+      const frame = atlasFrame(this.atlas, clip, 0);
+      for (const tile of this.floorTiles.tiles) {
+        if (tile.maxX < view.minX - margin || tile.minX > view.maxX + margin ||
+            tile.maxY < view.minY - margin || tile.minY > view.maxY + margin) continue;
+        ctx.save(); ctx.clip(tile.mask);
+        ctx.transform(...surfaceTransform(clip.wallPlane, tile.target));
+        ctx.drawImage(this.atlasImage, frame.x, frame.y, frame.width, frame.height, 0, 0, frame.width, frame.height);
         ctx.restore();
       }
     } else {
@@ -965,10 +1021,14 @@ export class TrainScene {
   private drawAtlasSeat(seat: Seat, part: 'base' | 'back', run: Seat[]): boolean {
     if (!this.atlas) return false;
     const direction = seat.z > 0 ? 'north' : 'south';
-    const candidates = this.atlas.animations.filter(animation => animation.kind === 'seat' && animation.motion === part && animation.direction === direction
-      && animation.variant === (seat.priority ? 'priority' : 'standard')
-      && animation.layer === 'equipment' && animation.subjects === 0 && animation.includesSeat === true && animation.includesLuggage === false);
-    const clip = candidates.find(animation => animation.seatSpan === run.length) ?? candidates.find(animation => (animation.seatSpan ?? 1) === 1);
+    const variant = seat.priority ? 'priority' : 'standard';
+    const key = `${direction}/${variant}/${part}/${run.length}`;
+    if (!this.seatClips.has(key)) {
+      const candidates = this.atlas.animations.filter(animation => animation.kind === 'seat' && animation.motion === part && animation.direction === direction
+        && animation.variant === variant && animation.layer === 'equipment' && animation.subjects === 0 && animation.includesSeat === true && animation.includesLuggage === false);
+      this.seatClips.set(key, candidates.find(animation => animation.seatSpan === run.length) ?? candidates.find(animation => (animation.seatSpan ?? 1) === 1));
+    }
+    const clip = this.seatClips.get(key);
     if (!clip) return this.missing(`seat/${seat.priority ? 'priority' : 'standard'}/${direction}/${part}`);
     const span = (clip.seatSpan ?? 1) === run.length ? run : [seat];
     const x0 = span[0].x - .4, x1 = span.at(-1)!.x + .4;

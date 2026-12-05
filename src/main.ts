@@ -151,6 +151,13 @@ app.innerHTML = `<main class="sim-app">
   <section data-content="record" hidden><div id="outcome"></div><ol id="journey-record" class="journey-record"></ol></section>
 </dialog>`;
 const element = <T extends HTMLElement = HTMLElement>(id: string): T => document.getElementById(id) as T;
+function setText(id: string, value: string): void {
+  const node = element(id);
+  if (node.textContent !== value) node.textContent = value;
+}
+function setAttribute(node: HTMLElement, name: string, value: string): void {
+  if (node.getAttribute(name) !== value) node.setAttribute(name, value);
+}
 const dialog = element<HTMLDialogElement>('menu-dialog');
 const canvas = element<HTMLCanvasElement>('train-scene');
 const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
@@ -180,6 +187,7 @@ function reconcileRecoveredItems(): void {
   }
   if (world.recoveredItems?.length) world.recoveredItems = [];
 }
+let lastSavedSession: string | undefined;
 function save(): void {
   reconcileRecoveredItems();
   const run = profile.run;
@@ -192,7 +200,11 @@ function save(): void {
   }
   if (saveBlocked) return;
   try {
-    localStorage.setItem(SAVE_KEY, JSON.stringify({ version: 1, world: serializeWorld(world), profile: serializeProfile(profile) }));
+    const session = JSON.stringify({ version: 1, world: serializeWorld(world), profile: serializeProfile(profile) });
+    // A cleared or externally changed key must still be written, even when the local state is identical.
+    if (session === lastSavedSession && localStorage.getItem(SAVE_KEY) === session) return;
+    localStorage.setItem(SAVE_KEY, session);
+    lastSavedSession = session;
   } catch {
     notify('保存できませんでした。現在の運行はこの画面で続けられます。');
   }
@@ -483,9 +495,9 @@ function updateEconomy(): void {
     checkedScore = score;
   }
   if (run && world.outcome && !run.settled) save();
-  element('modal-wallet').textContent = `${profile.cp} CP`;
-  element('wallet').textContent = `${profile.cp} CP · カオスランク ${chaosRank(profile)}`;
-  element('open-bag').textContent = `所持品 (${itemIds.reduce((sum,id) => sum + (profile.inventory[id] ?? 0),0)})`;
+  setText('modal-wallet', `${profile.cp} CP`);
+  setText('wallet', `${profile.cp} CP · カオスランク ${chaosRank(profile)}`);
+  setText('open-bag', `所持品 (${itemIds.reduce((sum,id) => sum + (profile.inventory[id] ?? 0),0)})`);
 }
 function equipItem(id: ItemId): void {
   if (itemDefinition(id).category === 'training' || !profile.inventory[id] || !resumeAfterMenu || world.outcome || document.hidden) return;
@@ -648,40 +660,57 @@ function presentDepartureRewards(): void {
 }
 function updateHud(): void {
   updateEconomy();
-  element('clock').textContent = clock(world.time);
+  setText('clock', clock(world.time));
   const next = Math.min(STATIONS.length - 1, world.stationIndex + 1);
-  element('route').textContent = world.phase === 'finished' ? world.stationIndex === STATIONS.length - 1 ? `${STATIONS.at(-1)} 到着` : `${STATIONS[world.stationIndex]}付近 · 運行終了` : `${STATIONS[world.stationIndex]} → ${STATIONS[next]}`;
-  element('phase').textContent = ({ boarding: '乗降中', running: '走行中', arriving: '到着間近', finished: '運行終了' } as const)[world.phase] + (world.delay >= 1 ? ` · 遅れ ${clock(world.delay)}` : '');
-  element('condition').textContent = `カオス ${journeyScore(world).score}点 · ${world.passengers.length}人 · 混雑 ${Math.round(world.metrics.crowding)}% · ざわつき ${Math.round(world.metrics.noise)}%`;
+  setText('route', world.phase === 'finished' ? world.stationIndex === STATIONS.length - 1 ? `${STATIONS.at(-1)} 到着` : `${STATIONS[world.stationIndex]}付近 · 運行終了` : `${STATIONS[world.stationIndex]} → ${STATIONS[next]}`);
+
+  setText('condition', `カオス ${journeyScore(world).score}点 · ${world.passengers.length}人 · 混雑 ${Math.round(world.metrics.crowding)}% · ざわつき ${Math.round(world.metrics.noise)}%`);
   const pauseButton = element<HTMLButtonElement>('pause-toggle');
-  pauseButton.textContent = world.paused ? '再開' : '停止'; pauseButton.setAttribute('aria-label', world.paused ? '運行を再開' : '一時停止'); pauseButton.setAttribute('aria-pressed', String(world.paused)); pauseButton.disabled = !!world.outcome;
+  const pauseLabel = world.paused ? '再開' : '停止';
+  if (pauseButton.textContent !== pauseLabel) pauseButton.textContent = pauseLabel;
+  setAttribute(pauseButton, 'aria-label', world.paused ? '運行を再開' : '一時停止');
+  setAttribute(pauseButton, 'aria-pressed', String(world.paused));
+  if (pauseButton.disabled !== !!world.outcome) pauseButton.disabled = !!world.outcome;
   const passenger = selected();
   if (!passenger) { selectedId = null; followId = null; }
-  element('passenger-card').hidden = !passenger;
+  const passengerCard = element('passenger-card');
+  if (passengerCard.hidden !== !passenger) passengerCard.hidden = !passenger;
   if (passenger) {
-    element('passenger-name').textContent = `${passenger.kind} · ${passenger.age}代 · 乗客 Lv.${passenger.training?.level ?? 1}`;
-    element('passenger-intent').textContent = `${intentNames[passenger.intent]} · ${activityNames[passenger.activity]} · 降車 ${STATIONS[passenger.destination]}`;
+    setText('passenger-name', `${passenger.kind} · ${passenger.age}代 · 乗客 Lv.${passenger.training?.level ?? 1}`);
+    setText('passenger-intent', `${intentNames[passenger.intent]} · ${activityNames[passenger.activity]} · 降車 ${STATIONS[passenger.destination]}`);
     const temperament = passenger.patience > .7 ? '我慢強い' : passenger.patience < .4 ? 'すぐ反応する' : passenger.sociability > .6 ? '会話好き' : '距離を取りたい';
-    element('passenger-reaction').textContent = passenger.reactionUntil > world.time && passenger.reaction ? passenger.reaction : `${temperament} · ${passenger.luggage ? '荷物あり' : '荷物なし'}`;
+    setText('passenger-reaction', passenger.reactionUntil > world.time && passenger.reaction ? passenger.reaction : `${temperament} · ${passenger.luggage ? '荷物あり' : '荷物なし'}`);
     const value = passengerValue(passenger);
-    element('passenger-value').textContent = `${valueText(value)} · ${valueActivityText(value)}`;
-    element('follow-passenger').textContent = followId === passenger.id ? '追従を解除' : '追う';
-    element('follow-passenger').setAttribute('aria-pressed', String(followId === passenger.id));
+    setText('passenger-value', `${valueText(value)} · ${valueActivityText(value)}`);
+    setText('follow-passenger', followId === passenger.id ? '追従を解除' : '追う');
+    setAttribute(element('follow-passenger'), 'aria-pressed', String(followId === passenger.id));
   }
-  element('tool-hint').textContent = world.outcome ? '運行が終了しました。記録を確認できます。'
+  setText('tool-hint', world.outcome ? '運行が終了しました。記録を確認できます。'
     : world.paused ? '一時停止中'
     : item ? `${itemDefinition(item).label}を使う場所を選んでください。`
-    : '乗客を選んで育成するか、所持品からアイテムを使えます。';
-  element('cancel-tool').hidden = !item;
-  element('apply-selected').hidden = !item;
-  element('apply-selected').textContent = item && itemDefinition(item).category !== 'placed' && passenger ? '選択した乗客に使用' : '中央で使用';
-  element<HTMLButtonElement>('apply-selected').disabled = world.paused;
+    : '乗客を選んで育成するか、所持品からアイテムを使えます。');
+  const cancelTool = element('cancel-tool');
+  const apply = element<HTMLButtonElement>('apply-selected');
+  if (cancelTool.hidden !== !item) cancelTool.hidden = !item;
+  if (apply.hidden !== !item) apply.hidden = !item;
+  setText('apply-selected', item && itemDefinition(item).category !== 'placed' && passenger ? '選択した乗客に使用' : '中央で使用');
+  if (apply.disabled !== world.paused) apply.disabled = world.paused;
   const holdActive = world.items?.some(active => active.kind === 'hold' && active.expiresAt > world.time) ?? false;
   if (holdWasActive && !holdActive && !world.paused && !document.hidden && !world.outcome) audio.playOperation('resume-train');
   holdWasActive = holdActive;
-  if (holdActive) element('phase').textContent = '運転見合わせ';
+  setText('phase', holdActive ? '運転見合わせ'
+    : ({ boarding: '乗降中', running: '走行中', arriving: '到着間近', finished: '運行終了' } as const)[world.phase]
+      + (world.delay >= 1 ? ` · 遅れ ${clock(world.delay)}` : ''));
+  const levels = new Map<Incident, number>();
+  const levelOf = (event: Incident): number => {
+    const known = levels.get(event);
+    if (known !== undefined) return known;
+    const level = incidentLevel(event);
+    levels.set(event, level);
+    return level;
+  };
   const recent = world.incidents.filter(event => (event.status === 'active' && event.special) || world.time - event.time < 45);
-  const priority = (event: (typeof recent)[number]) => event.special && event.status === 'active' ? 6 : incidentLevel(event);
+  const priority = (event: (typeof recent)[number]) => event.special && event.status === 'active' ? 6 : levelOf(event);
   recent.sort((a, b) => priority(b) - priority(a) || b.time - a.time);
   const noticedTypes = new Set<string>();
   const visible = recent.filter(event => {
@@ -689,12 +718,12 @@ function updateHud(): void {
     noticedTypes.add(event.type);
     return true;
   }).slice(0, 3);
-  const feed = visible.map(event => `<li data-incident="${escape(event.id)}"><div><time>${clock(event.time)}</time><strong>${escape(event.title)}${event.special ? ` · ${stageNames[event.special.stage]}` : ''}${incidentLevel(event)>=3?` · Lv.${incidentLevel(event)}`:''}</strong></div><button data-event-detail="${escape(event.id)}" aria-label="${escape(event.title)}の詳細">詳細</button></li>`).join('');
+  const feed = visible.map(event => `<li data-incident="${escape(event.id)}"><div><time>${clock(event.time)}</time><strong>${escape(event.title)}${event.special ? ` · ${stageNames[event.special.stage]}` : ''}${levelOf(event)>=3?` · Lv.${levelOf(event)}`:''}</strong></div><button data-event-detail="${escape(event.id)}" aria-label="${escape(event.title)}の詳細">詳細</button></li>`).join('');
   if (element('incident-feed').innerHTML !== feed) element('incident-feed').innerHTML = feed;
-  const weight = (event: World['incidents'][number]) => event.special?.kind === 'brawl' ? 8 : event.special?.kind === 'chaos' ? 7 : event.special?.kind === 'duel' ? 6 : incidentLevel(event);
-  const promotions=world.incidents.filter(event=>event.status==='active' && ((incidentLevel(event)>=4&&incidentLevel(event)>(seenPromotions.get(event.id)??0)) || (event.special && event.special.stage !== 'omen' && event.special.stage !== 'settling' && seenSpecialStages.get(event.id) !== event.special.stage))).sort((a,b)=>weight(b)-weight(a));
+  const weight = (event: World['incidents'][number]) => event.special?.kind === 'brawl' ? 8 : event.special?.kind === 'chaos' ? 7 : event.special?.kind === 'duel' ? 6 : levelOf(event);
+  const promotions=world.incidents.filter(event=>event.status==='active' && ((levelOf(event)>=4&&levelOf(event)>(seenPromotions.get(event.id)??0)) || (event.special && event.special.stage !== 'omen' && event.special.stage !== 'settling' && seenSpecialStages.get(event.id) !== event.special.stage))).sort((a,b)=>weight(b)-weight(a));
   if(promotions.length&&performance.now()-lastCutinAt>3200&&!world.paused&&!document.hidden){
-    const event=promotions[0],level=incidentLevel(event);
+    const event=promotions[0],level=levelOf(event);
     const count = event.affectedIds?.length ?? event.participants.length;
     const links = event.special?.links?.length ?? 0;
     const detail = links ? `${links}件が連鎖 · ${count}人が反応`
@@ -707,15 +736,18 @@ function updateHud(): void {
     if (major && !effectsAreReduced()) scene.setCinematicIntro(1.25);
     if (!usesSceneAudio(event)) audio.playIncident(event.type, level, event.special?.kind);
     lastCutinAt=performance.now();
-    for(const item of promotions){seenPromotions.set(item.id,incidentLevel(item));if(item.special)seenSpecialStages.set(item.id,item.special.stage);}
+    for(const item of promotions){seenPromotions.set(item.id,levelOf(item));if(item.special)seenSpecialStages.set(item.id,item.special.stage);}
   }
   const settled = world.incidents.filter(event => event.special?.result && !heardSettlements.has(event.id));
   for (const event of settled) heardSettlements.add(event.id);
   if (settled.some(event => world.time - event.until <= 1 && !usesSceneAudio(event))
     && !world.paused && !document.hidden) audio.playOperation('settle-event');
-  for (const id of heardSettlements) if (!world.incidents.some(event => event.id === id)) heardSettlements.delete(id);
-  for(const id of seenSpecialStages.keys())if(!world.incidents.some(e=>e.id===id))seenSpecialStages.delete(id);
-  for(const id of seenPromotions.keys())if(!world.incidents.some(e=>e.id===id))seenPromotions.delete(id);
+  if (heardSettlements.size || seenSpecialStages.size || seenPromotions.size) {
+    const retained = new Set(world.incidents.map(event => event.id));
+    for (const id of heardSettlements) if (!retained.has(id)) heardSettlements.delete(id);
+    for (const id of seenSpecialStages.keys()) if (!retained.has(id)) seenSpecialStages.delete(id);
+    for (const id of seenPromotions.keys()) if (!retained.has(id)) seenPromotions.delete(id);
+  }
   const latest = world.incidents.at(-1);
   if (latest && latest.id !== observedIncidentId) {
     const previousIndex = world.incidents.findIndex(event => event.id === observedIncidentId);
@@ -724,7 +756,7 @@ function updateHud(): void {
       ?? fresh.find(event => !event.special && !usesSceneAudio(event)
         && (event.parentId || ['complaint', 'blocked', 'apart'].includes(event.type)));
     if (audible && performance.now() - lastEventSound >= 8000 && !world.paused && !document.hidden) { if (audible.special?.stage === 'omen') audio.playOmen();
-      else audio.playIncident(audible.type, incidentLevel(audible)); lastEventSound = performance.now(); }
+      else audio.playIncident(audible.type, levelOf(audible)); lastEventSound = performance.now(); }
     observedIncidentId = latest.id;
   }
   if (noticeUntil && performance.now() > noticeUntil) { element('notice').hidden = true; noticeUntil = 0; }

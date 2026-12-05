@@ -213,38 +213,111 @@ export function createWorld(seed: string, roster: readonly (Trainee|FormationRid
     if (i % 12 < 2) p.friendGroup = `g${Math.floor(i / 12)}`;
     w.passengers.push(p);
   }
-  updateMetrics(w, new Map());
+  updateMetrics(w);
   return w;
 }
 
-type Grid = Map<string, Passenger[]>;
-function gridKey(x: number, z: number): string { return `${Math.floor(x / 2)}:${Math.floor(z / 2)}`; }
+type Grid = Map<number, Map<number, Passenger[]>>;
 function buildGrid(w: World): Grid {
   const grid: Grid = new Map();
   for (const p of w.passengers) {
-    const key = gridKey(p.x, p.z);
-    if (!grid.has(key)) grid.set(key, []);
-    grid.get(key)!.push(p);
+    const x = Math.floor(p.x / 2), z = Math.floor(p.z / 2);
+    let column = grid.get(x);
+    if (!column) grid.set(x, column = new Map());
+    let cell = column.get(z);
+    if (!cell) column.set(z, cell = []);
+    cell.push(p);
   }
   return grid;
 }
-function near(w: World, grid: Grid, point: Vec, radius: number, exclude?: string): Passenger[] {
-  const result: Passenger[] = [];
+function near(w: World, grid: Grid, point: Vec, radius: number, exclude?: string,
+              result: Passenger[] = [], ranges?: number[]): Passenger[] {
+  result.length = 0;
+  if (ranges) ranges.length = 0;
   const range = Math.ceil(radius / 2), bx = Math.floor(point.x / 2), bz = Math.floor(point.z / 2);
-  for (let x = bx - range; x <= bx + range; x++) for (let z = bz - range; z <= bz + range; z++) {
-    for (const p of grid.get(`${x}:${z}`) ?? []) {
-      w.checks++;
-      if (p.id !== exclude && distance(point, p) < radius) result.push(p);
+  for (let x = bx - range; x <= bx + range; x++) {
+    const column = grid.get(x);
+    if (!column) continue;
+    for (let z = bz - range; z <= bz + range; z++) {
+      const cell = column.get(z);
+      if (!cell) continue;
+      w.checks += cell.length;
+      for (const p of cell) {
+        if (p.id === exclude) continue;
+        const dx = point.x - p.x, dz = point.z - p.z;
+        // Only reject outside the bounding square. Keep Math.hypot and its
+        // original strict comparison for every possible circular match.
+        if (Math.abs(dx) >= radius || Math.abs(dz) >= radius) continue;
+        const distance = Math.hypot(dx, dz);
+        if (!(distance < radius)) continue;
+        result.push(p);
+        if (ranges) ranges.push(distance);
+      }
     }
   }
   return result;
+}
+// Search indexes describe the current incident array in its original order.
+// A tick owns them; loading or editing snapshots between calls cannot stale them.
+const incidentIndexes = new WeakMap<World, IncidentIndex>();
+class IncidentIndex {
+  readonly byId = new Map<string, Incident>();
+  readonly byType = new Map<string, Incident[]>();
+  readonly byParent = new Map<string, Incident[]>();
+
+  constructor(events: Incident[]) {
+    for (const event of events) this.add(event);
+  }
+
+  add(event: Incident): void {
+    this.byId.set(event.id, event);
+    this.append(this.byType, event.type, event);
+    if (event.parentId) this.append(this.byParent, event.parentId, event);
+  }
+
+  remove(event: Incident): void {
+    this.byId.delete(event.id);
+    this.removeOldest(this.byType, event.type);
+    if (event.parentId) this.removeOldest(this.byParent, event.parentId);
+  }
+
+  private append(buckets: Map<string, Incident[]>, key: string, event: Incident): void {
+    const bucket = buckets.get(key);
+    if (bucket) bucket.push(event);
+    else buckets.set(key, [event]);
+  }
+
+  private removeOldest(buckets: Map<string, Incident[]>, key: string): void {
+    const bucket = buckets.get(key)!;
+    bucket.shift();
+    if (!bucket.length) buckets.delete(key);
+  }
+}
+function incidentsOfType(w: World, type: string): readonly Incident[] {
+  const index = incidentIndexes.get(w);
+  return index ? index.byType.get(type) ?? NO_INCIDENTS : w.incidents.filter(event => event.type === type);
+}
+function incidentById(w: World, id: string): Incident | undefined {
+  const index = incidentIndexes.get(w);
+  return index ? index.byId.get(id) : w.incidents.find(event => event.id === id);
+}
+const NO_INCIDENTS: readonly Incident[] = [];
+function appendIncident(w: World, event: Incident): Incident | undefined {
+  const index = incidentIndexes.get(w);
+  w.incidents.push(event);
+  index?.add(event);
+  if (w.incidents.length <= 240) return;
+  const oldest = w.incidents.shift()!;
+  index?.remove(oldest);
+  return oldest;
 }
 function react(w: World, p: Passenger, text: string, duration = 3): void {
   p.reaction = text; p.reactionUntil = w.time + duration;
 }
 function incident(w: World, type: string, title: string, detail: string, p: Passenger, others: Passenger[], refs: string[], duration = 10, parentId: string | null = null, itemCause?:string): Incident | undefined {
   if(!parentId && type==='blocked' && p.intent==='avoid')parentId=w.incidents.find(e=>['avoid','draft'].includes(e.type)&&e.status==='active'&&e.participants.includes(p.id))?.id??null;
-  const group = TROUBLE_TYPES.has(type) ? w.incidents.find(e=>e.type===type&&!e.special&&w.time-e.time<76&&w.time-e.until<18&&distance(e.point,p)<2.2&&e.parentId===parentId&&(!itemCause||e.interventionId===itemCause)) : undefined;
+  const sameType = incidentsOfType(w, type);
+  const group = TROUBLE_TYPES.has(type) ? sameType.find(e=>!e.special&&w.time-e.time<76&&w.time-e.until<18&&distance(e.point,p)<2.2&&e.parentId===parentId&&(!itemCause||e.interventionId===itemCause)) : undefined;
   if(group){
     group.status='active';group.until=Math.max(group.until,Math.min(group.time+90,w.time+8));
     for(const person of [p,...others])if(!(group.affectedIds??group.participants).includes(person.id)){(group.affectedIds??(group.affectedIds=[...group.participants])).push(person.id);(group.exposures??={})[person.id]={x:person.x,z:person.z};group.radius=Math.max(group.radius??0,distance(group.point,person));}
@@ -253,15 +326,15 @@ function incident(w: World, type: string, title: string, detail: string, p: Pass
     if(group.valueCredit) awardPassengerValue(w,group,incidentLevel(group));
     p.lastIncident=w.time;return group;
   }
-  const existing = w.incidents.find(event => event.type === type && event.participants[0] === p.id && (event.status === 'active' || w.time - event.time < 35));
+  const existing = sameType.find(event => event.participants[0] === p.id && (event.status === 'active' || w.time - event.time < 35));
   if (existing) return;
-  w.incidents.push({ id: `e${w.nextIncidentId++}`, type, title, detail, time: w.time, until: w.time + duration,
+  const archived = appendIncident(w, { id: `e${w.nextIncidentId++}`, type, title, detail, time: w.time, until: w.time + duration,
     point: { x: p.x, z: p.z }, participants: [p.id, ...others.map(other => other.id)], sourceRefs: refs,
     status: 'active', parentId, exposures: Object.fromEntries([p,...others].map(o=>[o.id,{x:o.x,z:o.z}])), affectedIds: [p.id, ...others.map(other => other.id)], cause: parentId ? '乗客の反応による波及' : type,
     interventionId: itemCause ?? (type==='blocked' && (p.causalFieldId||others.some(o=>o.causalFieldId)) ? p.causalFieldId??others.find(o=>o.causalFieldId)?.causalFieldId : type==='draft' ? (()=>{const field=w.fields.find(f=>f.tool==='draft'&&distance(f,p)<f.radius);return field?.itemId??field?.id;})() : type==='noise-request' && others.some(o=>w.time-o.lastSparkAt<22&&o.activity==='chat') ? (()=>{const talker=others.find(o=>w.time-o.lastSparkAt<22&&o.activity==='chat')!;return talker.itemResponse&&itemKindOf(talker.itemResponse.id)==='topic'&&talker.itemResponse.until>=w.time?talker.itemResponse.id:`spark-${talker.id}-${talker.lastSparkAt}`;})() : undefined), observedAt: w.time, peakLevel: 1, radius: Math.max(0,...others.map(o=>distance(p,o))) });
-  if (w.incidents.length > 240) {const archived=w.incidents.shift()!;if(TROUBLE_TYPES.has(archived.type)||archived.special&&archived.special.stage!=='omen'){w.highlights=[...(w.highlights??[]),archived].sort((a,b)=>(b.earned??0)-(a.earned??0)).slice(0,6);}}
+  if (archived && (TROUBLE_TYPES.has(archived.type)||archived.special&&archived.special.stage!=='omen')) w.highlights=[...(w.highlights??[]),archived].sort((a,b)=>(b.earned??0)-(a.earned??0)).slice(0,6);
   const created=w.incidents.at(-1)!;
-  if(parentId){const parent=w.incidents.find(e=>e.id===parentId);if(parent){created.lineage=[...parent.lineage??[],{id:parent.id,title:parent.title,time:parent.time,type:parent.type,sourceRefs:[...parent.sourceRefs]}].slice(-8);parent.until=Math.max(parent.until,Math.min(2500,parent.time+120,created.until));created.interventionId??=parent.interventionId;}}
+  if(parentId){const parent=incidentById(w,parentId);if(parent){created.lineage=[...parent.lineage??[],{id:parent.id,title:parent.title,time:parent.time,type:parent.type,sourceRefs:[...parent.sourceRefs]}].slice(-8);parent.until=Math.max(parent.until,Math.min(2500,parent.time+120,created.until));created.interventionId??=parent.interventionId;}}
   if (TROUBLE_TYPES.has(type) || type==='offer') {
     created.valueCredit = {};
     markValueActor(created, p.id, parentId ? 'spread' : 'origin');
@@ -405,7 +478,7 @@ function decide(w: World, p: Passenger, grid: Grid): void {
     return;
   }
   const draft = w.fields.find(field => field.tool === 'draft' && distance(field, p) < field.radius);
-  const disturbance = w.incidents.find(event => event.status === 'active' && event.type === 'complaint' && distance(event.point, p) < 2.4 && !event.participants.includes(p.id));
+  const disturbance = incidentsOfType(w,'complaint').find(event => event.status === 'active' && distance(event.point, p) < 2.4 && !event.participants.includes(p.id));
   if ((draft || disturbance || p.blockedFor > 3) && (!p.goal || p.intent !== 'avoid' || p.blockedFor > 3) && !(p.goal && p.blockedFor <= 3 && trait(p,'stubborn') >= 1)) {
     const away = draft ?? disturbance?.point ?? p;
     p.targetSeatId = null; p.avoidPoint = { x: away?.x ?? p.x, z: away?.z ?? p.z }; p.avoidUntil = w.time + (draft || disturbance ? 24 : 5);
@@ -589,16 +662,29 @@ function walk(w: World, p: Passenger, grid: Grid, dt: number): void {
   p.walked += distance(p, proposed); p.x = proposed.x; p.z = proposed.z; p.blockedFor = Math.max(0, p.blockedFor - dt * .5);
   p.state = p.intent === 'exit' ? 'exiting' : 'walking';
 }
-function stimulus(w: World, p: Passenger, grid: Grid, dt: number): void {
-  const locals = near(w, grid, p, 2.6, p.id);
-  const close = locals.filter(other => distance(p, other) < p.personalSpace);
+function stimulus(w: World, p: Passenger, grid: Grid, dt: number,
+                  locals: Passenger[], ranges: number[], close: Passenger[]): void {
+  near(w, grid, p, 2.6, p.id, locals, ranges);
+  close.length = 0;
+  let noise = 0, contact: Passenger | undefined;
+  for (let i = 0; i < locals.length; i++) {
+    const other = locals[i], range = ranges[i];
+    if (range < p.personalSpace) {
+      close.push(other);
+      if (!contact && p.luggage && range < .68) contact = other;
+    }
+    if (other.activity === 'chat') noise += .19 * Math.max(0, 1 - range / 2.6);
+  }
   const crowd = Math.max(0, close.length - 1) * .12;
-  const noise = locals.filter(other => other.activity === 'chat').reduce((sum, other) => sum + .19 * Math.max(0, 1 - distance(p, other) / 2.6), 0)
-    * (w.phase === 'running' ? .6 : 1.25);
+  noise *= w.phase === 'running' ? .6 : 1.25;
   const ambientAir = w.phase === 'running' && Math.abs(p.x) > 8 ? .035 : 0;
-  const wind = w.fields.filter(field => field.tool === 'draft' && distance(field, p) < field.radius)
-    .reduce((sum, field) => sum + .65 * (1 - distance(field, p) / field.radius), 0);
-  const nearbyArgument = w.incidents.some(event => event.type === 'complaint' && event.status === 'active' && distance(event.point, p) < 2.5) ? .14 : 0;
+  let wind = 0;
+  for (const field of w.fields) {
+    if (field.tool !== 'draft') continue;
+    const range = distance(field, p);
+    if (range < field.radius) wind += .65 * (1 - range / field.radius);
+  }
+  const nearbyArgument = incidentsOfType(w,'complaint').some(event => event.status === 'active' && distance(event.point, p) < 2.5) ? .14 : 0;
   const hold = w.items?.find(item => item.kind === 'hold');
   const irritation = (crowd + noise + wind + ambientAir + nearbyArgument) * (1 - trait(p,'thickSkin') * .08)
     + (p.blockedFor > .5 ? .16 : 0) + (hold ? .2 : 0);
@@ -609,7 +695,6 @@ function stimulus(w: World, p: Passenger, grid: Grid, dt: number): void {
     p.bagMode = 'front'; p.activity = 'idle'; p.activityUntil = w.time + 12;
     incident(w, 'bag-front', '荷物を前へ', '背中の接触を避けて抱え直した。今度は前の余裕が小さくなる。', p, close, ['T111', 'T112', 'T123']);
   }
-  const contact = close.find(other => distance(p, other) < .68 && p.luggage);
   if (contact && w.time - p.lastIncident > 30) {
     incident(w, p.bagMode === 'back' ? 'bag-touch' : 'front-tight', p.bagMode === 'back' ? 'リュックが当たる' : '前抱えの窮屈さ', '荷物の向きと近さが、相手の動ける余地を狭めている。', p, [contact], [p.bagMode === 'back' ? 'T111' : 'T123']);
   }
@@ -751,7 +836,7 @@ function refreshScores(w:World, events: Incident[] = w.incidents):void {
     awardPassengerValue(w, e, level);
     const count=new Set(e.affectedIds??e.participants).size;
     let depth=0,parent=e.parentId;const visited=new Set([e.id]);let attributed=Boolean(e.interventionId);
-    while(parent && depth<8 && !visited.has(parent)){visited.add(parent);const source=w.incidents.find(e=>e.id===parent);if(!source)break;attributed ||= Boolean(source.interventionId);parent=source.parentId;depth++;}
+    while(parent && depth<8 && !visited.has(parent)){visited.add(parent);const source=incidentById(w,parent);if(!source)break;attributed ||= Boolean(source.interventionId);parent=source.parentId;depth++;}
     const value=e.special ? (Math.round((e.special.kind==='chaos'?450:e.special.kind==='brawl'?240:e.special.kind==='duel'?165:120)*(e.special.stage==='peak'?2.2:e.special.stage==='settling'?1.3:1)*(1+Math.min(count,30)*.035)/Math.sqrt(1+(e.repeatIndex??0)))) : Math.round([1,2,5,12,28][level-1]*(1+Math.min(count,40)*.02)/Math.sqrt(1+(e.repeatIndex??0)));
     const delta=Math.max(0,value-(e.earned??0));e.earned=(e.earned??0)+delta;
     w.metrics.chaosScore=(w.metrics.chaosScore??0)+delta;
@@ -779,9 +864,11 @@ function evolveIncidents(w:World,grid:Grid):void {
         incident(w,'complaint','声が重なる','注意への返事に周囲も反応し、会話が広がった。',p,[],['T189','T338'],18,event.id);
       }
     }
-    for(const child of w.incidents)if(child.parentId===event.id)for(const id of child.affectedIds??child.participants)if(!affected.includes(id))affected.push(id);
-    for(const child of w.incidents)if(child.parentId===event.id){event.until=Math.max(event.until,Math.min(2500,event.time+120,child.until));}
-    for(const child of w.incidents)if(child.parentId===event.id)for(const [id,point] of Object.entries(child.exposures??{})){if(!(event.exposures??={})[id])event.exposures[id]={...point};event.radius=Math.max(event.radius??0,distance(point,event.point));}
+    const index = incidentIndexes.get(w);
+    const children = index ? index.byParent.get(event.id) ?? NO_INCIDENTS : w.incidents.filter(child => child.parentId === event.id);
+    for(const child of children)for(const id of child.affectedIds??child.participants)if(!affected.includes(id))affected.push(id);
+    for(const child of children){event.until=Math.max(event.until,Math.min(2500,event.time+120,child.until));}
+    for(const child of children)for(const [id,point] of Object.entries(child.exposures??{})){if(!(event.exposures??={})[id])event.exposures[id]={...point};event.radius=Math.max(event.radius??0,distance(point,event.point));}
     event.peakLevel=Math.max(event.peakLevel??1,incidentLevel(event));
   }
   refreshScores(w);
@@ -829,7 +916,8 @@ function startSpecial(w:World,kind:SpecialKind,people:Passenger[],parent?:Incide
    }
   }
  }
- w.incidents.push(event);if(w.incidents.length>240){const archived=w.incidents.shift()!;if(archived.special||TROUBLE_TYPES.has(archived.type))w.highlights=[...(w.highlights??[]),archived].sort((a,b)=>(b.earned??0)-(a.earned??0)).slice(0,6);}
+ const archived = appendIncident(w, event);
+ if(archived&&(archived.special||TROUBLE_TYPES.has(archived.type)))w.highlights=[...(w.highlights??[]),archived].sort((a,b)=>(b.earned??0)-(a.earned??0)).slice(0,6);
  w.metrics.incidents++;
  return event;
 }
@@ -1149,7 +1237,7 @@ function evolveSpecials(w:World,grid:Grid):void {
 }
 
 // ===== SECTION: Automatic route, fixed-step clock and intervention =====
-function updateMetrics(w: World, _grid: Grid): void {
+function updateMetrics(w: World): void {
   const count = w.passengers.length;
   w.metrics.stress = count ? w.passengers.reduce((sum, p) => sum + p.stress, 0) / count : 0;
   w.metrics.crowding = count / 76 * 100;
@@ -1245,8 +1333,10 @@ function stepWorld(w: World): void {
   for (const seat of w.seats) if (seat.reservedBy && seat.reservedUntil <= w.time) { seat.reservedBy = null; seat.reservedUntil = 0; }
   route(w, grid);
   if (w.phase === 'finished') return;
+  // Neighborhood observations are consumed synchronously by each rider.
+  const locals: Passenger[] = [], ranges: number[] = [], close: Passenger[] = [];
   for (const p of w.passengers) {
-    stimulus(w, p, grid, STEP);
+    stimulus(w, p, grid, STEP, locals, ranges, close);
     if (w.time >= p.nextDecision && p.activity !== 'bagadjust') decide(w, p, grid);
     walk(w, p, grid, STEP);
     if (p.blockedFor > .5) w.metrics.blockedSeconds += STEP;
@@ -1261,15 +1351,21 @@ function stepWorld(w: World): void {
     }
     return true;
   });
-  updateMetrics(w, grid);
+  updateMetrics(w);
 }
 export function tick(world: World, dt: number): void {
   if (world.paused || world.phase === 'finished' || !Number.isFinite(dt) || dt <= 0 || dt > 1) return;
   world.accumulator += dt;
-  while (world.accumulator + 1e-9 >= STEP) {
-    if ((world.phase as World['phase']) === 'finished') break;
-    world.accumulator = Math.round(Math.max(0, world.accumulator - STEP) * 1e9) / 1e9;
-    stepWorld(world);
+  // No game callbacks can run while the index is installed.
+  incidentIndexes.set(world, new IncidentIndex(world.incidents));
+  try {
+    while (world.accumulator + 1e-9 >= STEP) {
+      if ((world.phase as World['phase']) === 'finished') break;
+      world.accumulator = Math.round(Math.max(0, world.accumulator - STEP) * 1e9) / 1e9;
+      stepWorld(world);
+    }
+  } finally {
+    incidentIndexes.delete(world);
   }
 }
 export function intervene(w: World, tool: Tool, point: Vec, targetId?: string): { applied: boolean; message: string } {

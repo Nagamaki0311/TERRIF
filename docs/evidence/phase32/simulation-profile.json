@@ -1,0 +1,60 @@
+{
+  "fixture": "commute-1-A-natural-duel-world.json",
+  "fixtureSHA256": "72a35ae52cbc4ad4dc58786fcf4f607e624ebc929b4c99b7d5ca5dfbd5ceb497",
+  "riders": 103,
+  "method": "Node --cpu-prof, each variant replays 8 independent restores with 100 tick(world, 1) calls each. 0.1s internal step, 8,000 simulation ticks. Heap readings are end-of-profile samples, not peak measurements. Profile samples do not measure GC collection count.",
+  "rows": [
+    {
+      "variant": "baseline",
+      "simSHA256": "19b82b6a7350e4ef52b83fed7cb0e052a851b6521c336bf782c5c8a074b7003d",
+      "elapsedMs": 17172.446831,
+      "cpuProfileSampleCount": 15223,
+      "sampledGCSelfMs": 423.862,
+      "sampledTopFunctionsMs": {
+        "stepWorld": 5143.016,
+        "stimulus": 2731.824,
+        "distance": 2294.365,
+        "near": 1988.683,
+        "": 1004.366,
+        "walk": 917.869,
+        "decide": 651.839,
+        "valid": 428.903,
+        "(garbage collector)": 423.862,
+        "incident": 423.338,
+        "standGoal": 202.388,
+        "evolveIncidents": 201.533
+      },
+      "finalMemoryBytes": {
+        "rss": 176742400,
+        "heapTotal": 96382976,
+        "heapUsed": 56235808
+      }
+    },
+    {
+      "variant": "optimized",
+      "simSHA256": "64973af695cfe9e47486854d09c00b7025c235c2c5cba177b989077e0b290f99",
+      "elapsedMs": 10641.470289,
+      "cpuProfileSampleCount": 9562,
+      "sampledGCSelfMs": 267.372,
+      "sampledTopFunctionsMs": {
+        "near": 2790.831,
+        "stimulus": 2268.689,
+        "stepWorld": 1023.01,
+        "walk": 996.362,
+        "": 677.914,
+        "distance": 484.146,
+        "valid": 421.849,
+        "standGoal": 301.446,
+        "decide": 295.391,
+        "(garbage collector)": 267.372,
+        "incident": 266.805,
+        "tick": 204.594
+      },
+      "finalMemoryBytes": {
+        "rss": 177643520,
+        "heapTotal": 95866880,
+        "heapUsed": 36926928
+      }
+    }
+  ]
+}
