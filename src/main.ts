@@ -8,7 +8,7 @@ import { usesCartoonSound } from './cartoon.ts';
 import { drawCharacter } from './character-rig.ts';
 import {
   ITEMS, TRAITS, RESEARCH, availableItem, inventoryLimit, inventorySlots, rosterLimit, deploymentLimit, formation, itemDefinition, STACK_LIMIT, reserveLegacyPlacements, createProfile, restoreProfile, serializeProfile, buyItem, useItem,
-  refundItem, trainPassenger, syncRunScore, syncDepartureRewards, syncRiderActivity, settleRun, chaosRank, trainingCost, research, startRun,
+  refundItem, trainPassenger, syncRunScore, syncDepartureRewards, syncRiderActivity, settleRun, chaosRank, trainingOffer, research, startRun,
   setFormation, recommendFormation, unregisterPassenger, previewTrainingAid, useTrainingAid,
 } from './economy.ts';
 import type { ItemId, TraitId, ResearchId, ItemDefinition, Profile, Trainee } from './economy.ts';
@@ -147,7 +147,7 @@ app.innerHTML = `<main class="sim-app">
   <section data-content="shop" hidden><div id="shop-list" class="management-list"></div></section>
   <section data-content="bag" hidden><p id="inventory-capacity"></p><div id="inventory-list" class="management-list"></div><h3>使用中</h3><div id="active-items" class="management-list"></div></section>
   <section data-content="research" hidden><div id="research-list" class="management-list"></div></section>
-  <section data-content="settings" hidden><p class="muted">定時35分、混雑による遅れを含め最大40分。運行速度は画面上部の1〜4倍から選べます。</p><div class="settings-grid"><label>音を有効にする<input id="sound-enabled" type="checkbox" ${audio.muted ? '' : 'checked'}></label><label>自動カメラ演出<input id="cinematic-enabled" type="checkbox" ${cinematicEnabled ? 'checked' : ''}></label><label>演出を軽減<input id="reduce-effects" type="checkbox" ${reducedEffects ? 'checked' : ''}></label><label>BGM<input id="music-enabled" type="checkbox" ${audio.musicEnabled ? 'checked' : ''}></label><label>音量<input id="volume" type="range" min="0" max="1" step="0.01" value="${audio.volume}"></label></div><form id="new-run-form"><label class="seed-label" for="seed-input">新しい運行のシード</label><input id="seed-input" maxlength="80" value="${escape(world.seed)}"><button id="new-run" class="primary" type="submit">新しい運行を始める</button></form><p class="muted">同じシードで乗客や初期条件を再現できます。再開中の運行は置き換わります。</p></section>
+  <section data-content="settings" hidden><p class="muted">新規運行は終着到着まで定時19分。運行速度は画面上部の1〜4倍から選べます。</p><div class="settings-grid"><label>音を有効にする<input id="sound-enabled" type="checkbox" ${audio.muted ? '' : 'checked'}></label><label>自動カメラ演出<input id="cinematic-enabled" type="checkbox" ${cinematicEnabled ? 'checked' : ''}></label><label>演出を軽減<input id="reduce-effects" type="checkbox" ${reducedEffects ? 'checked' : ''}></label><label>BGM<input id="music-enabled" type="checkbox" ${audio.musicEnabled ? 'checked' : ''}></label><label>音量<input id="volume" type="range" min="0" max="1" step="0.01" value="${audio.volume}"></label></div><form id="new-run-form"><label class="seed-label" for="seed-input">新しい運行のシード</label><input id="seed-input" maxlength="80" value="${escape(world.seed)}"><button id="new-run" class="primary" type="submit">新しい運行を始める</button></form><p class="muted">同じシードで乗客や初期条件を再現できます。再開中の運行は置き換わります。</p></section>
   <section data-content="record" hidden><div id="outcome"></div><ol id="journey-record" class="journey-record"></ol></section>
 </dialog>`;
 const element = <T extends HTMLElement = HTMLElement>(id: string): T => document.getElementById(id) as T;
@@ -163,7 +163,7 @@ const canvas = element<HTMLCanvasElement>('train-scene');
 const motionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
 const usesSceneAudio = (event: Incident): boolean => !reducedEffects && !motionPreference.matches && usesCartoonSound(event);
 const scene = new TrainScene(canvas, {
-  onSelect(id) { selectedId = id; if (id) operation('select'); else operation('cancel'); updateHud(); },
+  onSelect(id) { selectedId = id; rosterSelection = null; if (id) operation('select'); else operation('cancel'); updateHud(); },
   onPoint(point, id) { applySelectedItem(point, id); },
   onViewChange() { followId = null; updateViewControls(); },
   onCartoonBeat(beat, scale) {
@@ -394,11 +394,7 @@ function updateTraining(passenger?: Passenger): void {
   let content = '<p>車内の乗客や登録一覧から育成対象を選んでください。</p>';
   if (target) {
     const level = target.training?.level ?? 1;
-    const cost = trainingCost(level, record?.discount);
-    const invalid = cost === null ? '最高レベル'
-      : !record && profile.roster.length >= rosterLimit(profile) ? '育成枠が満杯'
-      : level >= 3 && !profile.research.includes('advanced') ? '上級育成の研究が必要'
-      : profile.cp < cost ? 'CP不足' : '';
+    const { price: cost, reason: invalid } = trainingOffer(profile, record);
     const location = passenger ? `降車 ${STATIONS[passenger.destination]} · 不満 ${Math.round(passenger.stress)} · ${activityNames[passenger.activity]}`
       : record ? riderStatus(record) : '';
     const value = passengerValue(passenger ?? target);
@@ -409,7 +405,7 @@ function updateTraining(passenger?: Passenger): void {
       const trait = TRAITS[key];
       const steps = target.training?.traits[key] ?? 0;
       return card(trait.label, trait.description, `強化 ${steps}回${invalid ? ` · ${invalid}` : ''}`,
-        `<button data-train="${key}" data-level="${level}" ${invalid ? 'disabled' : ''} aria-label="${trait.label}を育成">${cost === null ? '上限' : `${cost} CP`}</button>`);
+        `<button data-train="${key}" data-level="${level}" data-rider="${escape(record?.id ?? passenger?.id ?? '')}" ${invalid ? 'disabled' : ''} aria-label="${trait.label}を育成">${cost === null ? 'MAX' : `${cost} CP`}</button>`);
     }).join('');
     if (record) content += (['manual', 'drink', 'badge'] as const).filter(id => profile.inventory[id]).map(id => {
       const definition = ITEMS[id];
@@ -792,7 +788,10 @@ dialog.addEventListener('cancel', event => { event.preventDefault(); operation('
 dialog.addEventListener('click', event => { const bounds = dialog.getBoundingClientRect(); if (event.target === dialog && (event.clientX < bounds.left || event.clientX > bounds.right || event.clientY < bounds.top || event.clientY > bounds.bottom)) { operation('cancel'); closeMenu(); } });
 dialog.querySelectorAll<HTMLButtonElement>('[data-panel]').forEach(button => button.addEventListener('click', () => { operation('navigate'); setPanel(button.dataset.panel!); }));
 for (const [id, panel] of [['open-shop','shop'],['open-bag','bag'],['open-training','people'],['train-selected','people'],['open-research','research']]) {
-  element(id).addEventListener('click', () => { operation('navigate'); openMenu(panel); });
+  element(id).addEventListener('click', () => {
+    if (id === 'train-selected') rosterSelection = null;
+    operation('navigate'); openMenu(panel);
+  });
 }
 dialog.addEventListener('click', event => {
   const button = (event.target as HTMLElement).closest<HTMLButtonElement>('button');
@@ -880,7 +879,9 @@ dialog.addEventListener('click', event => {
     const passenger = record ? world.passengers.find(entry => entry.profileId === record.id)
       : world.passengers.find(entry => entry.id === element<HTMLSelectElement>('passenger-list').value);
     const target = record ?? passenger;
-    if (!target || (!record && world.outcome) || Number(button.dataset.level) !== (target.training?.level ?? 1)) return;
+    const currentRecord = record ?? profile.roster.find(entry => entry.id === passenger?.profileId);
+    if (!target || (!currentRecord && world.outcome) || button.dataset.rider !== (currentRecord?.id ?? passenger?.id)
+      || Number(button.dataset.level) !== (currentRecord?.training.level ?? 1)) return;
     const trained = trainPassenger(profile, { id: record?.id ?? passenger?.profileId, kind: target.kind, age: target.age,
       appearance: target.appearance, ...(passenger ? {temperament:{patience:passenger.patience,sociability:passenger.sociability,
         personalSpace:passenger.personalSpace}} : {}) }, train as TraitId);
@@ -968,10 +969,12 @@ document.addEventListener('keydown', event => { if (event.key === 'Escape' && !d
 document.addEventListener('visibilitychange', () => { if (document.hidden) { resumeAfterMenu = false; pause(true); audio.stop(); save(); } lastFrame = performance.now(); accumulator = 0; });
 window.addEventListener('pagehide', () => { world.paused = true; save(); });
 function frame(now: number): void {
-  const delta = Math.min(0.25, Math.max(0, (now - lastFrame) / 1000));
+  const delta = Math.max(0, (now - lastFrame) / 1000);
   lastFrame = now;
   if (!world.paused && !document.hidden && !world.outcome) {
     accumulator += delta * scene.cinematicSpeed(speed);
+    // Keep the accumulated ticks after a slow frame and leave time for input and paint.
+    const catchUpDeadline = performance.now() + 5;
     while (accumulator >= 0.1) {
       tick(world, 0.1);
       if (world.phase !== observedPhase) {
@@ -981,6 +984,7 @@ function frame(now: number): void {
         if (doorsChanged && !world.paused && !document.hidden && now - lastDoorSound >= 1000) { audio.playPlacement(); lastDoorSound = now; }
       }
       accumulator -= 0.1;
+      if (performance.now() >= catchUpDeadline) break;
     }
   } else accumulator = 0;
   if (followId && !scene.getCinematicActive()) { const passenger = world.passengers.find(entry => entry.id === followId); if (passenger) scene.focus({ x: passenger.x, z: passenger.z }, false); else followId = null; }

@@ -1,0 +1,73 @@
+{
+  "input": "/tmp/terrif-value-final-captures/commute-1-A-natural-duel-world.json",
+  "seed": "commute-1",
+  "simulationSeconds": 1965,
+  "rows": [
+    {
+      "mode": "pc",
+      "width": 1440,
+      "speed": 2,
+      "loadedRiders": 103,
+      "savedRiders": 103,
+      "frameCount": 100,
+      "medianMs": 16.700000000000273,
+      "p95Ms": 33.40000000000009,
+      "p99Ms": 50,
+      "maxMs": 50,
+      "sampledPeakHeapBytes": 23055154,
+      "longTasks": [],
+      "pauseHandlerMs": 11.799999999988358,
+      "errors": []
+    },
+    {
+      "mode": "pc",
+      "width": 1440,
+      "speed": 4,
+      "loadedRiders": 103,
+      "savedRiders": 103,
+      "frameCount": 100,
+      "medianMs": 33.29999999999973,
+      "p95Ms": 33.40000000000009,
+      "p99Ms": 50,
+      "maxMs": 50,
+      "sampledPeakHeapBytes": 23615807,
+      "longTasks": [
+        52
+      ],
+      "pauseHandlerMs": 9.799999999988358,
+      "errors": []
+    },
+    {
+      "mode": "mobile",
+      "width": 390,
+      "speed": 2,
+      "loadedRiders": 103,
+      "savedRiders": 103,
+      "frameCount": 100,
+      "medianMs": 16.700000000000045,
+      "p95Ms": 33.399999999999864,
+      "p99Ms": 33.40000000000009,
+      "maxMs": 33.40000000000009,
+      "sampledPeakHeapBytes": 22887065,
+      "longTasks": [],
+      "pauseHandlerMs": 12.200000000011642,
+      "errors": []
+    },
+    {
+      "mode": "mobile",
+      "width": 390,
+      "speed": 4,
+      "loadedRiders": 103,
+      "savedRiders": 103,
+      "frameCount": 100,
+      "medianMs": 33.29999999999973,
+      "p95Ms": 33.40000000000009,
+      "p99Ms": 50,
+      "maxMs": 50,
+      "sampledPeakHeapBytes": 23021447,
+      "longTasks": [],
+      "pauseHandlerMs": 21.600000000034925,
+      "errors": []
+    }
+  ]
+}

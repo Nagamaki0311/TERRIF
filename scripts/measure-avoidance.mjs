@@ -9,7 +9,7 @@ const baseline = process.env.TERRIF_AVOID_BASELINE ?? '2ec4c80';
 const baselineDir = process.env.TERRIF_AVOID_BASELINE_DIR;
 const temporary = mkdtempSync(join(tmpdir(), 'terrif-avoidance-'));
 const cases = [
-  ...['commute-1', 'commute-2', 'commute-3'].map(seed => ({ name: seed, seed, ticks: 24000, full: true })),
+  ...(process.env.TERRIF_AVOID_SEEDS?.split(',') ?? ['commute-1', 'commute-2', 'commute-3']).map(seed => ({ name: seed, seed, ticks: 24000, full: true })),
   { name: 'localized draft', seed: 'commute-2', ticks: 900, draft: true },
   ...process.argv.slice(2).map(specification => {
     const [path, rider] = specification.split('#');
@@ -33,6 +33,10 @@ function measure(sim, scenario) {
     stationaryGoalEpisodes: 0, stationaryGoalSeconds: 0, longestStationaryGoalEpisode: 0,
     avoidanceReplans: 0, avoidanceStalls: 0, maximumConcurrent: world.passengers.length,
   };
+  const incidentCounts = new Map();
+  let lastIncident = world.nextIncidentId;
+  let vacanciesWithStanders = 0, seatOccupancySeconds = 0, baySeconds = 0, passengerSeconds = 0;
+  let successfulSeats = 0, attemptedSeats = 0, seatTravelSeconds = 0;
   const baselineStep = world.step;
   const initialPassengers = world.passengers.length;
   const initialRewardCount = world.departureRewards?.length ?? 0;
@@ -48,7 +52,17 @@ function measure(sim, scenario) {
     const start = performance.now();
     sim.tick(world, .1);
     tickTime += performance.now() - start;
+    for (let i = world.incidents.length - 1; i >= 0; i--) {
+      const event = world.incidents[i];
+      if (Number(event.id.slice(1)) < lastIncident) break;
+      incidentCounts.set(event.type, (incidentCounts.get(event.type) ?? 0) + 1);
+    }
+    lastIncident = world.nextIncidentId;
     const riders = world.passengers;
+    const occupied = world.seats.reduce((count, seat) => count + Number(!!seat.occupantId), 0);
+    seatOccupancySeconds += occupied * .1;
+    if (occupied < world.seats.length && riders.length > occupied) vacanciesWithStanders += .1;
+    passengerSeconds += riders.length * .1;
     metrics.maximumConcurrent = Math.max(metrics.maximumConcurrent, riders.length);
     for (const p of riders) {
       let previous = records.get(p.id);
@@ -56,6 +70,18 @@ function measure(sim, scenario) {
         previous = observe(p);
         records.set(p.id, previous);
       }
+      if (p.intent !== 'exit' && !p.seatId && Math.abs(p.z) > sim.AISLE_HALF_WIDTH &&
+          sim.DOORS.some(door => Math.abs(p.x - door.x) < .9)) baySeconds += .1;
+      if (p.targetSeatId && !previous.targetSeat) {
+        attemptedSeats++;
+        previous.seatStarted = world.step;
+      }
+      if (p.seatId && !previous.seat && Number.isFinite(previous.seatStarted)) {
+        successfulSeats++;
+        seatTravelSeconds += (world.step - previous.seatStarted) / 10;
+      }
+      if (!p.targetSeatId) previous.seatStarted = undefined;
+      previous.targetSeat = p.targetSeatId;
       const avoiding = p.intent === 'avoid' || p.seatAvoidance?.moving === true;
       if (p.seatId) metrics.seatedSeconds += .1;
       if (previous.seat && !p.seatId) {
@@ -117,7 +143,11 @@ function measure(sim, scenario) {
   for (const reward of (world.departureRewards ?? []).slice(initialRewardCount)) alightedByStation[reward.station]++;
   if (scenario.full) assert.equal(world.phase, 'finished');
   return {
-    ticks: world.step - baselineStep, msPerTick: tickTime / (world.step - baselineStep),
+    ticks: world.step - baselineStep, passengerSeconds, seatOccupancySeconds, vacanciesWithStanders,
+    attemptedSeats, successfulSeats, meanSeatTravelSeconds: successfulSeats ? seatTravelSeconds / successfulSeats : null,
+    baySeconds, incidentCounts: Object.fromEntries(incidentCounts),
+    departureCP: (world.departureRewards ?? []).slice(initialRewardCount).reduce((sum, entry) => sum + entry.reward, 0),
+    msPerTick: tickTime / (world.step - baselineStep),
     ...metrics, selectedId, selectedOrigin, selectedFirstAvoidance,
     selectedFinalSeat: world.passengers.find(p => p.id === selectedId)?.seatId,
     seatedAvoidancesPer100Minutes: seatedSeconds ? 6000 * seatedAvoidances / seatedSeconds : null,

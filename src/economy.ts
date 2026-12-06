@@ -329,6 +329,16 @@ export function useTrainingAid(profile: Profile, id: 'manual' | 'badge', targetI
   return result.ok ? success(structuredClone(target)) : result;
 }
 
+export function trainingOffer(profile: Profile, record?: Trainee): { price: number | null; reason: string } {
+  const level = record?.training.level ?? 1;
+  const price = trainingCost(level, record?.discount);
+  const reason = price === null ? '最高レベルです'
+    : !record && profile.roster.length >= rosterLimit(profile) ? '育成記録の登録枠が満杯です'
+    : level >= 3 && !profile.research.includes('advanced') ? '上級育成の研究が必要です'
+    : profile.cp < price ? `あと ${price - profile.cp} CP 必要です` : '';
+  return { price, reason };
+}
+
 export function trainPassenger(profile: Profile, identity: TrainIdentity, trait: TraitId): EconomyResult<Trainee> {
   if (!Object.hasOwn(TRAITS, trait) || !validIdentity(identity)) return failure('育成対象が無効です');
   const existing = identity.id === undefined ? undefined : profile.roster.find(rider => rider.id === identity.id);
@@ -336,12 +346,8 @@ export function trainPassenger(profile: Profile, identity: TrainIdentity, trait:
     Object.keys(existing.appearance).some(key => existing.appearance[key as keyof Appearance] !== identity.appearance[key as keyof Appearance]))) {
     return failure('育成記録と一致しません');
   }
-  if (!existing && profile.roster.length >= rosterLimit(profile)) return failure('育成記録の登録枠が満杯です');
-  const level = existing?.training.level ?? 1;
-  const price = trainingCost(level, existing?.discount);
-  if (price === null) return failure('最高ランクです');
-  if (level >= 3 && !profile.research.includes('advanced')) return failure('上級育成の研究が必要です');
-  if (profile.cp < price) return failure('CPが足りません');
+  const { price, reason } = trainingOffer(profile, existing);
+  if (price === null || reason) return failure(reason);
   const trainee: Trainee = existing ?? {
     id: `rider-${profile.nextTrainee++}`, kind: identity.kind, age: identity.age,
     appearance: { ...identity.appearance }, training: { level: 1, traits: {} },

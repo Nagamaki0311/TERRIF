@@ -8,6 +8,7 @@ try { ({ chromium } = require('playwright')); }
 catch { ({ chromium } = require('/workspace/terrif-tools/node_modules/playwright')); }
 
 const base = 'https://game.test/TERRIF/';
+const distRoot = path.resolve(process.env.VALUE_DIST ?? 'dist');
 const saveKey = 'manin-densha.session.v3';
 const speedKey = 'manin-densha.speed';
 const output = process.argv[2] ?? 'docs/evidence/gameplay-passenger-value/ui';
@@ -35,8 +36,8 @@ async function createPage(browser, mode, session, speed, setting) {
   page.on('pageerror', error => errors.push(error.message));
   await page.route(base+'**', route => {
     const relative = new URL(route.request().url()).pathname.slice('/TERRIF/'.length) || 'index.html';
-    const asset=path.resolve('dist',relative);
-    return asset.startsWith(path.resolve('dist')+path.sep) && fs.existsSync(asset) ? route.fulfill({path:asset}) : route.fulfill({status:404});
+    const asset=path.resolve(distRoot,relative);
+    return asset.startsWith(distRoot+path.sep) && fs.existsSync(asset) ? route.fulfill({path:asset}) : route.fulfill({status:404});
   });
   await page.addInitScript(({key,raw,speedKey,speed,setting}) => {
     if (sessionStorage.getItem('value-fixture-initialized')) return;
@@ -82,6 +83,55 @@ async function checkTraining(browser) {
     assert.equal(await page.locator('#speed-select').inputValue(),'1');
     await checkViewport(page,errors);
     return {defaultSpeed:2,savedSpeed:1,detail:true,trained:true,formation:true,errors};
+  } finally { await page.close(); }
+}
+async function checkTrainingDiscount(browser, mode, boarded) {
+  const world = model.createWorld('training-discount');
+  const passenger = world.passengers[0];
+  const profile = economy.createProfile();
+  const trained = economy.trainPassenger(profile, {kind:passenger.kind,age:passenger.age,appearance:passenger.appearance}, 'influence');
+  assert.equal(trained.ok, true);
+  const riderId = trained.value.id;
+  if (boarded) {
+    passenger.profileId = riderId;
+    passenger.training = trained.value.training;
+  }
+  profile.inventory.manual = 1;
+  profile.cp = 154;
+  economy.startRun(profile);
+  const session = JSON.stringify({version:1,world:model.serializeWorld(world),profile:economy.serializeProfile(profile)});
+  const {page,errors} = await createPage(browser,mode,session);
+  try {
+    const enter = async () => {
+      if (boarded) {
+        await page.locator('#open-training').click();
+        await page.locator('#passenger-list').selectOption(passenger.id);
+      } else {
+        await page.locator('#menu-open').click();
+        await page.locator('[data-panel="prepare"]').click();
+        await page.locator(`[data-roster-rider="${riderId}"]`).click();
+      }
+    };
+    await enter();
+    const train = page.locator('[data-train="influence"]');
+    assert.equal(await train.innerText(), '220 CP');
+    assert.equal(await train.isDisabled(), true);
+    assert.match(await page.locator('#training-list').innerText(), /あと 66 CP/);
+    await page.locator('[data-training-aid="manual"]').click();
+    assert.equal(await train.innerText(), '154 CP');
+    assert.equal(await train.isEnabled(), true);
+    await page.reload();
+    await enter();
+    assert.equal(await train.isEnabled(), true);
+    await train.click();
+    const {profile:saved} = await readSave(page);
+    assert.equal(saved.cp,0);
+    assert.equal(saved.roster[0].training.level,3);
+    assert.equal(saved.roster[0].discount,false);
+    assert.equal(saved.run.trainingCP,154);
+    assert.equal(await train.isDisabled(),true);
+    await checkViewport(page,errors);
+    return {mode:mode.name,boarded,exactDiscount:true,reloaded:true,errors};
   } finally { await page.close(); }
 }
 async function checkEvent(browser, file, type, mode, speed, setting=false) {
@@ -161,21 +211,32 @@ async function checkPerformance(browser) {
         await page.locator('#resume-run').click();
         const skip = page.locator('#skip-cinematic');
         if (await skip.isVisible()) await skip.click();
-        const frameIntervals = await page.evaluate(async () => {
+        const timing = await page.evaluate(async () => {
           const frames = [];
+          let heapPeak = 0;
+          const longTasks = [];
+          const observer = new PerformanceObserver(list => longTasks.push(...list.getEntries().map(entry => entry.duration)));
+          if (PerformanceObserver.supportedEntryTypes.includes('longtask')) observer.observe({type:'longtask'});
           let last = await new Promise(resolve => requestAnimationFrame(resolve));
           for (let i = 0; i < 100; i++) {
             const current = await new Promise(resolve => requestAnimationFrame(resolve));
             frames.push(current - last);
             last = current;
+            heapPeak = Math.max(heapPeak, performance.memory?.usedJSHeapSize ?? 0);
           }
-          return frames.sort((a,b) => a-b);
+          observer.disconnect();
+          const start = performance.now();
+          document.querySelector('#pause-toggle').click();
+          const pauseHandlerMs = performance.now() - start;
+          return { frames:frames.sort((a,b) => a-b), heapPeak, longTasks, pauseHandlerMs };
         });
+        const frameIntervals = timing.frames;
         await checkViewport(page,errors);
         const saved = await readSave(page);
         rows.push({ mode:mode.name, width:mode.width, speed, loadedRiders:capture.world.passengers.length,
           savedRiders:saved.world.passengers.length, frameCount:frameIntervals.length,
-          medianMs:frameIntervals[50], p95Ms:frameIntervals[94], maxMs:frameIntervals.at(-1), errors });
+          medianMs:frameIntervals[50], p95Ms:frameIntervals[94], p99Ms:frameIntervals[98], maxMs:frameIntervals.at(-1),
+          sampledPeakHeapBytes:timing.heapPeak || null, longTasks:timing.longTasks, pauseHandlerMs:timing.pauseHandlerMs, errors });
       } finally { await page.close(); }
     }
   }
@@ -196,6 +257,7 @@ async function checkPerformance(browser) {
     }
     const results={
       training:await checkTraining(browser),
+      discount:[await checkTrainingDiscount(browser,types[0],true),await checkTrainingDiscount(browser,types[1],false)],
       cutins:[
         await checkEvent(browser,duel,'duel',types[0],2),
         await checkEvent(browser,brawl,'brawl',types[1],4),

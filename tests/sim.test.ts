@@ -39,7 +39,7 @@ test('seeded passengers and physical seats are reproducible with valid age range
     const w = createWorld(seed);
     assert.deepEqual(w, createWorld(seed));
     assert.ok(w.passengers.length >= 42 && w.passengers.length <= 54);
-    assert.equal(w.duration, 2100); assert.equal(STATIONS.length, 7); assert.equal(DOORS.length, 4);
+    assert.equal(w.duration, 1140); assert.equal(STATIONS.length, 7); assert.equal(DOORS.length, 4);
     assert.equal(STATIONS[0], '椿ヶ瀬'); assert.equal(STATIONS[6], '天ノ川都心');
     for (const p of w.passengers) {
       const bounds = p.kind === '若人' ? [10, 20] : p.kind === '働人' ? [10, 60] : p.kind === '老人' ? [60, 90] : [10, 90];
@@ -115,7 +115,8 @@ test('blocked passengers replan with no wind or argument present instead of dere
   const { w, p } = isolated();
   p.blockedFor = 4; p.nextDecision = 0;
   assert.doesNotThrow(() => tick(w, .1));
-  assert.equal(p.intent, 'avoid'); assert.ok(p.goal); assert.ok(p.avoidPoint);
+  assert.equal(p.intent, 'stand'); assert.equal(p.avoidPoint, null);
+  assert.equal(p.avoidUntil, 0); assert.equal(p.blockedFor, 0);
   assert.equal(p.reaction, 'ここは通れない');
   advance(w, 10); legal(w);
 });
@@ -215,7 +216,7 @@ test('abandoned avoidance claims are released both during a stall and when an ex
   legal(w);
 });
 
-test('seat intentions do not reserve distant seats and physical arrival gives only one occupant', () => {
+test('legacy unreserved seat intents resolve to one physical occupant', () => {
   const { w, p } = isolated();
   const seat = w.seats.find(seat => Math.abs(seat.x) < .1 && seat.z > 0)!;
   assert.ok(seat);
@@ -234,6 +235,58 @@ test('seat intentions do not reserve distant seats and physical arrival gives on
   assert.ok(w.incidents.some(event => event.type === 'seat-taken'));
   assert.equal(seat.reservedBy, null);
   legal(w);
+});
+
+test('normal seat choices lease distinct seats immediately and release promptly when rerouted', () => {
+  const { w, p } = isolated();
+  Object.assign(p, { x: -3, z: .35, fatigue: 85, luggage: false, bagMode: 'none', nextDecision: 0 });
+  const other = structuredClone(p);
+  Object.assign(other, { id: `p${w.nextId++}`, x: -3, z: -.35 });
+  w.passengers.push(other);
+  advance(w, .1);
+  const first = w.seats.find(seat => seat.id === p.targetSeatId)!;
+  const second = w.seats.find(seat => seat.id === other.targetSeatId)!;
+  assert.ok(first && second && first !== second);
+  assert.equal(first.reservedBy, p.id);
+  assert.equal(second.reservedBy, other.id);
+  assert.ok(restoreWorld(serializeWorld(w)));
+  p.destination = 1; p.nextDecision = w.time;
+  w.phase = 'boarding'; w.stationIndex = 1; w.stopStartedAt = w.time;
+  advance(w, .1);
+  assert.equal(p.intent, 'exit');
+  assert.equal(first.reservedBy, null);
+});
+
+test('door bays on both sides accept physical movement, clearing the platform side for boarding', () => {
+  for (const side of [-1, 1]) {
+    const { w, p } = isolated();
+    w.phase = 'running';
+    Object.assign(p, { x: 3, z: side * .2, sociability: .95, fatigue: 4, nextDecision: 100 });
+    assert.equal(intervene(w, 'guide', { x: 2.66, z: side * 1.55 }).applied, true);
+    assert.ok(p.goal && Math.abs(p.goal.z) > AISLE_HALF_WIDTH);
+    advance(w, 5);
+    assert.ok(Math.abs(p.z) > AISLE_HALF_WIDTH);
+    assert.ok(Math.abs(p.x - 3) < .9);
+    w.phase = 'boarding'; w.stopStartedAt = w.time; p.nextDecision = w.time;
+    advance(w, 5);
+    if (side < 0) assert.ok(p.z >= -AISLE_HALF_WIDTH);
+    else assert.ok(p.z > AISLE_HALF_WIDTH);
+    legal(w);
+  }
+});
+
+test('oncoming aisle walkers pass in opposite lanes without overlap', () => {
+  const { w, p } = isolated();
+  const other = structuredClone(p);
+  w.passengers.push(other);
+  Object.assign(p, { x: -1.5, z: 0, goal: { x: 2, z: 0 }, nextDecision: 100, luggage: false, bagMode: 'none' });
+  Object.assign(other, { id: `p${w.nextId++}`, x: 1.5, z: 0, goal: { x: -2, z: 0 }, nextDecision: 100, luggage: false, bagMode: 'none' });
+  for (const rider of [p, other]) { rider.path = [rider.goal!]; rider.goalUntil = 24; }
+  for (let i = 0; i < 80; i++) {
+    tick(w, .1);
+    assert.ok(Math.hypot(p.x - other.x, p.z - other.z) >= BODY_RADIUS * 2 - 1e-6);
+  }
+  assert.ok(p.x > 1.8 && other.x < -1.8);
 });
 
 test('short seat claims expire and do not become permanent route-wide reservations', () => {
@@ -367,8 +420,8 @@ test('restores reject rolled-back field and incident counters and premature or i
 test('ordinary terminal passengers use outward routes and yield at shared waypoints until everyone walks off', () => {
   for (const seed of ['runtime-journey-1', 'terminal-2']) {
     const w = createWorld(seed), total = w.passengers.length;
-    Object.assign(w, { time: 2100, step: 21000, stationIndex: 6, phase: 'boarding', stopStartedAt: 2100, boardingRemaining: 0 });
-    for (const p of w.passengers) { p.destination = 6; p.nextDecision = 2100; p.activityUntil = 2150; }
+    Object.assign(w, { time: w.duration, step: w.duration * 10, stationIndex: 6, phase: 'boarding', stopStartedAt: w.duration, boardingRemaining: 0 });
+    for (const p of w.passengers) { p.destination = 6; p.nextDecision = w.duration; p.activityUntil = w.duration + 50; }
     for (let step = 0; step < 800 && w.phase !== 'finished'; step++) {
       const previous = new Map(w.passengers.map(p => [p.id, { x: p.x, z: p.z }]));
       tick(w, .1);
@@ -387,7 +440,7 @@ test('ordinary terminal passengers use outward routes and yield at shared waypoi
 
 test('a stalled terminal queue finds another door and pays only after crossing', () => {
   const w = createWorld('terminal-jam');
-  Object.assign(w, { time: 2100, step: 21000, stationIndex: 6, phase: 'boarding', stopStartedAt: 2100, boardingRemaining: 0 });
+  Object.assign(w, { time: w.duration, step: w.duration * 10, stationIndex: 6, phase: 'boarding', stopStartedAt: w.duration, boardingRemaining: 0 });
   for (const seat of w.seats) seat.occupantId = null;
   // Center-door crowd from an observed full run. Both approach lanes are occupied.
   const positions = [
@@ -397,7 +450,7 @@ test('a stalled terminal queue finds another door and pays only after crossing',
   for (const [index, p] of w.passengers.entries()) {
     const [x,z] = positions[index];
     Object.assign(p, { x, z, seatId:null, targetSeatId:null, destination:6, activity:'idle', state:'waiting', intent:'exit',
-      goal:{x:-3,z:-2.22}, path:[{x:x < -3 ? -3.48 : -2.52,z:-2.22}], blockedFor:3.2, nextDecision:2100, activityUntil:2150 });
+      goal:{x:-3,z:-2.22}, path:[{x:x < -3 ? -3.48 : -2.52,z:-2.22}], blockedFor:3.2, nextDecision:w.duration, activityUntil:w.duration + 50 });
   }
   const started = w.time;
   let rerouted = false;
@@ -451,7 +504,7 @@ test('malformed saves, duplicate people, illegal seats, paths and unbounded data
   for (const raw of ['null', '{}', '[1]', '{', 'x'.repeat(2_000_001)]) assert.equal(restoreWorld(raw), null);
 });
 
-test('a complete unattended route boards and alights automatically and ends in 35–40 minutes with bounded local work', context => {
+test('a complete unattended route boards and alights automatically and finishes the shortened timetable with bounded local work', context => {
   const w = createWorld('runtime-journey-1'), refs = new Set([...readFileSync(new URL('../docs/references/train-aruaru-source.md', import.meta.url), 'utf8').matchAll(/T\d{3}/g)].map(match => match[0]));
   let maximumChecks = 0;
   const initialCount = w.passengers.length;
@@ -467,7 +520,7 @@ test('a complete unattended route boards and alights automatically and ends in 3
     if (i % 500 === 0) { legal(w); assert.ok(restoreWorld(serializeWorld(w)), `valid save at ${w.time}`); }
   }
   assert.equal(w.phase, 'finished'); assert.equal(w.stationIndex, 6);
-  assert.ok(w.time >= 2100 && w.time <= 2400); assert.ok(w.outcome);
+  assert.ok(w.time >= w.duration && w.time <= w.duration + 300); assert.ok(w.outcome);
   assert.ok(w.metrics.boarded > 15); assert.ok(w.metrics.alighted > w.metrics.boarded);
   assert.equal(arrivals.length, 6);
   assert.ok(arrivals[5].riders >= initialCount + 25, 'the express fills toward its terminal');
@@ -551,7 +604,7 @@ test('historical eight-stop saves migrate before, during and after the removed C
   for (const [time, station, phase] of [[209.9, 0, 'arriving'], [210, 1, 'boarding'], [235, 1, 'running'], [510, 2, 'boarding'], [2100, 7, 'boarding']] as const) {
     const historical = createWorld('old-route') as World & { routeRevision?: number };
     Reflect.deleteProperty(historical, 'routeRevision');
-    Object.assign(historical, { time, step: Math.round(time * 10), stationIndex: station, phase,
+    Object.assign(historical, { duration: 2100, time, step: Math.round(time * 10), stationIndex: station, phase,
       stopStartedAt: station === 1 ? 210 : station === 2 ? 510 : station === 7 ? 2100 : 0 });
     for (const p of historical.passengers) {
       p.destination = 7;
@@ -575,7 +628,7 @@ test('a historical rider already stepping out at Chiyoda stays aboard for the ma
   const { w, p } = isolated();
   Reflect.deleteProperty(w, 'routeRevision');
   Reflect.deleteProperty(p, 'helpedPassengerIds'); Reflect.deleteProperty(p, 'seatSeekingAfter');
-  Object.assign(w, { time: 211, step: 2110, stationIndex: 1, phase: 'boarding', stopStartedAt: 210 });
+  Object.assign(w, { duration: 2100, time: 211, step: 2110, stationIndex: 1, phase: 'boarding', stopStartedAt: 210 });
   Object.assign(p, { x: -3, z: -2.046573, destination: 1, intent: 'exit', state: 'exiting',
     goal: { x: -3, z: -2.22 }, path: [{ x: -3, z: -2.22 }], nextDecision: 211.783, goalUntil: 234 });
   const rng = structuredClone(w.rng);
@@ -615,4 +668,29 @@ test('continuous sleep emits one onset, while waking and falling asleep again em
   assert.equal(p.activityUntil, sleeper.activityUntil);
   assert.ok(restoreWorld(serializeWorld(w))); assert.ok(restoreWorld(serializeWorld(continuing)));
   legal(w); legal(continuing);
+});
+
+test('new runs halve pure travel while previous saves retain their timetable', () => {
+  const newTimes = [300, 459, 678, 882, 1016, 1140];
+  const previousTimes = [510, 810, 1230, 1620, 1870, 2100];
+  for (const [revision, arrivals] of [[3, newTimes], [2, previousTimes]] as const) {
+    const w = createWorld('timetable');
+    w.routeRevision = revision;
+    w.duration = arrivals.at(-1)!;
+    w.passengers = [];
+    w.seats.forEach(seat => { seat.occupantId = null; });
+    for (const [index, arrival] of arrivals.entries()) {
+      Object.assign(w, { stationIndex: index, phase: 'running', time: arrival - .1, step: arrival * 10 - 1 });
+      assert.ok(restoreWorld(serializeWorld(w)));
+      tick(w, .1);
+      assert.equal(w.stationIndex, index + 1);
+      assert.equal(w.stopStartedAt, arrival);
+      assert.equal(w.phase, 'boarding');
+    }
+  }
+  newTimes.forEach((time, i) => {
+    const dwell = i === 0 ? 90 : 18;
+    assert.equal(time - (newTimes[i - 1] ?? 0) - dwell,
+      (previousTimes[i] - (previousTimes[i - 1] ?? 0) - dwell) / 2);
+  });
 });

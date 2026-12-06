@@ -23,7 +23,7 @@ test('scoring is monotonic, read-only, and same-event updates are not charged ev
 });
 test('an unrelated field near a bag contact does not claim the event as an intervention result',()=>{
  const w=createWorld('causal-field');w.passengers=w.passengers.slice(0,2);w.seats.forEach(s=>{s.occupantId=null;s.reservedBy=null});
- for(const [i,p]of w.passengers.entries())Object.assign(p,{x:i*.55,z:0,state:'standing',seatId:null,targetSeatId:null,goal:null,path:[],intent:'stand',luggage:true,bagMode:'back',lastIncident:-100,nextDecision:100});
+ for(const [i,p]of w.passengers.entries())Object.assign(p,{x:i*.55,z:0,state:'standing',seatId:null,targetSeatId:null,goal:null,path:[],intent:'stand',luggage:true,bagMode:'back',facing: i === 0 ? -Math.PI / 2 : Math.PI / 2,lastIncident:-100,nextDecision:100});
  w.fields.push({id:`f${w.nextFieldId++}`,tool:'guide',x:0,z:0,radius:3,strength:1,startsAt:0,expiresAt:18});
  tick(w,.1);const contact=w.incidents.find(e=>e.type==='bag-touch');assert.ok(contact);assert.equal(contact.interventionId,undefined);
 });

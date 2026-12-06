@@ -4,7 +4,7 @@ import {
   INITIAL_CP, ITEMS, createProfile, startRun, syncRunScore, settleRun, chaosRank, buyItem,
   useItem, refundItem, trainPassenger, research, serializeProfile, restoreProfile,
   type Profile, type TrainIdentity, formation, setFormation, inventorySlots,
-  reserveLegacyPlacements, useTrainingAid, previewTrainingAid, syncRiderActivity, syncDepartureRewards,
+  reserveLegacyPlacements, useTrainingAid, previewTrainingAid, trainingOffer, syncRiderActivity, syncDepartureRewards,
 } from '../src/economy.ts';
 
 const identity: TrainIdentity = {
@@ -104,6 +104,7 @@ test('training is individual, costed, and gated by research for upper levels', (
   assert.equal(research(profile, 'advanced').ok, false);
   assert.ok(trainPassenger(profile, { ...identity, id }, 'stubborn').ok);
   assert.ok(trainPassenger(profile, { ...identity, id }, 'nuisance').ok);
+  assert.deepEqual(trainingOffer(profile, profile.roster[0]), { price: null, reason: '最高レベルです' });
   assert.equal(trainPassenger(profile, { ...identity, id }, 'temper').ok, false);
   const twin = trainPassenger(profile, identity, 'temper');
   assert.ok(twin.ok);
@@ -167,11 +168,22 @@ test('formation is deterministic and paid support items persist or consume on su
   assert.ok(useTrainingAid(profile,'manual',a.value.id).ok);
   assert.equal(previewTrainingAid(profile,'manual',a.value.id).ok,false);
   profile = restored(profile);
-  const cp = profile.cp;
+  const originalBalance = profile.cp;
+  profile.cp = 153;
+  if (profile.run) profile.run.openingCP += 153 - originalBalance;
+  assert.deepEqual(trainingOffer(profile, profile.roster[0]), { price: 154, reason: 'あと 1 CP 必要です' });
+  assert.equal(trainPassenger(profile,{...identity,id:a.value.id},'influence').ok, false);
+  profile = restored(profile);
+  assert.equal(profile.roster[0].discount, true);
+  const cp = profile.cp = 154;
+  if (profile.run) profile.run.openingCP++;
+  assert.deepEqual(trainingOffer(profile, profile.roster[0]), { price: 154, reason: '' });
   const trained = trainPassenger(profile,{...identity,id:a.value.id},'influence');
   assert.ok(trained.ok);
   assert.equal(cp-profile.cp,154);
   assert.equal(trained.value.discount,false);
+  profile.cp = originalBalance - cp;
+  if (profile.run) profile.run.openingCP += originalBalance - cp;
   assert.ok(buyItem(profile,'badge').ok);
   assert.equal(useTrainingAid(profile,'badge',b.value.id).ok,false);
   assert.equal(profile.inventory.badge,1);

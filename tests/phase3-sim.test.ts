@@ -192,7 +192,7 @@ test('formation rider drink is temporary, and recoverable items return exactly o
  assert.ok(!applyItem(world,'drink',riderInWorld,riderInWorld.id).applied);
  assert.equal(riderInWorld.awakened,true);
  assert.equal(restoreWorld(serializeWorld(world))?.passengers.find(person=>person.profileId===rider.id)?.awakened,true);
- Object.assign(world,{time:2399.9,step:23999,stationIndex:6,phase:'boarding',stopStartedAt:2390,boardingRemaining:0});
+ Object.assign(world,{time:world.duration+299.9,step:(world.duration+300)*10-1,stationIndex:6,phase:'boarding',stopStartedAt:world.duration+290,boardingRemaining:0});
  assert.ok(applyItem(world,'bottle',{x:0,z:0}).applied);
  tick(world,.1);
  assert.equal(world.phase,'finished');
