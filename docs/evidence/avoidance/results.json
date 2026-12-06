@@ -1,0 +1,46 @@
+[
+  {
+    "fixture": "mild",
+    "device": "pc",
+    "rate": 2,
+    "targetId": "p0",
+    "from": "s0",
+    "to": "s0",
+    "moved": 0,
+    "time": 9.1,
+    "memoryRestored": true
+  },
+  {
+    "fixture": "severe",
+    "device": "pc",
+    "rate": 2,
+    "targetId": "p84",
+    "from": "s30",
+    "to": null,
+    "moved": 1.7500930147526645,
+    "time": 1843.5,
+    "memoryRestored": true
+  },
+  {
+    "fixture": "mild",
+    "device": "mobile",
+    "rate": 4,
+    "targetId": "p0",
+    "from": "s0",
+    "to": "s0",
+    "moved": 0,
+    "time": 10.5,
+    "memoryRestored": true
+  },
+  {
+    "fixture": "severe",
+    "device": "mobile",
+    "rate": 4,
+    "targetId": "p84",
+    "from": "s30",
+    "to": null,
+    "moved": 1.7500930147526645,
+    "time": 1843.9,
+    "memoryRestored": true
+  }
+]

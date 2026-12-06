@@ -120,6 +120,101 @@ test('blocked passengers replan with no wind or argument present instead of dere
   advance(w, 10); legal(w);
 });
 
+function seatedAvoidance(): ReturnType<typeof isolated> & { origin: World['seats'][number] } {
+  const { w, p } = isolated();
+  const origin = w.seats.find(seat => Math.abs(seat.x) < .1 && seat.z > 0)!;
+  Object.assign(p, { x: origin.x, z: origin.z, seatId: origin.id, state: 'seated', intent: 'seat',
+    facing: Math.PI, patience: .9, fatigue: 70, personalSpace: .8, nextDecision: 0, activityUntil: 500 });
+  origin.occupantId = p.id;
+  return { w, p, origin };
+}
+function addNearbyCombat(w: World, p: Passenger): void {
+  const contestants = [w.nextId++, w.nextId++, w.nextId++].map(id => `p${id}`);
+  w.metrics.incidents++;
+  w.incidents.push({ id: `e${w.nextIncidentId++}`, type: 'special:brawl', title: '乱闘', detail: '車内の騒ぎ',
+    time: w.time, until: w.time + 18, point: { x: p.x, z: 0 }, participants: [...contestants, p.id], sourceRefs: ['T093'],
+    status: 'active', parentId: null, special: { kind: 'brawl', stage: 'peak', roles: {}, nextAt: w.time + 18,
+      expiresAt: w.time + 18, steps: 3, origin: {}, evidence: 0, contestants } });
+}
+
+test('seated riders tolerate peripheral wind but standers still avoid it', () => {
+  const seated = seatedAvoidance();
+  const standing = isolated();
+  const wind = { x: seated.p.x + 2.25, z: seated.p.z };
+  assert.equal(intervene(seated.w, 'draft', wind).applied, true);
+  assert.equal(intervene(standing.w, 'draft', { x: 2.25, z: 0 }).applied, true);
+  advance(seated.w, 24);
+  advance(standing.w, 2);
+  assert.equal(seated.p.seatId, seated.origin.id);
+  assert.equal(seated.w.incidents.some(event => event.type === 'draft'), false);
+  assert.ok(standing.w.incidents.some(event => event.type === 'draft'));
+  assert.ok(standing.p.goal || standing.p.walked > 0);
+});
+
+test('severe avoidance waits for an open aisle, preserves the saved plan, and settles away from the origin', () => {
+  const { w, p, origin } = seatedAvoidance();
+  const blocker = structuredClone(p);
+  Object.assign(blocker, { id: `p${w.nextId++}`, x: p.x, z: .95, seatId: null, state: 'standing', intent: 'stand', nextDecision: 100 });
+  w.passengers.push(blocker);
+  addNearbyCombat(w, p);
+  advance(w, 3);
+  assert.equal(p.seatId, origin.id);
+  assert.equal(origin.occupantId, p.id);
+  blocker.x = -7; blocker.z = 0;
+  advance(w, 4);
+  assert.equal(origin.occupantId, null);
+  assert.ok(p.seatAvoidance?.origin === origin.id);
+  const resumed = restoreWorld(serializeWorld(w));
+  assert.ok(resumed, 'active avoidance and its seat claim round-trip');
+  advance(w, 8);
+  advance(resumed, 8);
+  assert.equal(serializeWorld(resumed), serializeWorld(w));
+  assert.ok(Math.hypot(p.x - origin.x, p.z) > 2.4);
+  assert.notEqual(p.seatId, origin.id);
+  assert.equal(w.incidents.filter(event => event.type === 'avoid').length, 1);
+  legal(w);
+});
+
+test('a fully blocked aisle prevents giving up a seat for an unreachable destination', () => {
+  const { w, p, origin } = seatedAvoidance();
+  for (const x of [-1.15, 1.15]) {
+    for (const z of [-.85, -.31, .24, .79]) {
+      const barrier = structuredClone(p);
+      Object.assign(barrier, { id: `p${w.nextId++}`, x, z, seatId: null, state: 'standing', intent: 'stand',
+        activity: 'sleep', nextDecision: 100 });
+      w.passengers.push(barrier);
+    }
+  }
+  // Leave the seat's own approach open, but fill the aisle in both directions.
+  addNearbyCombat(w, p);
+  advance(w, 10);
+  assert.ok(p.seatAvoidance?.retryAt && p.seatAvoidance.retryAt > 3, 'the nearby fight prompted route planning');
+  assert.equal(origin.occupantId, p.id);
+  assert.equal(w.seats.filter(seat => seat.reservedBy === p.id).length, 0);
+});
+
+test('abandoned avoidance claims are released both during a stall and when an exit takes over', () => {
+  const { w, p } = seatedAvoidance();
+  addNearbyCombat(w, p);
+  advance(w, .1);
+  const previous = w.seats.find(seat => seat.id === p.targetSeatId)!;
+  assert.equal(previous.reservedBy, p.id);
+  assert.ok(p.goal);
+  // The progress watchdog also catches lateral movement without advancement,
+  // for which the normal blockedFor counter can stay near zero.
+  w.step = 34; w.time = 3.4; p.nextDecision = w.time;
+  advance(w, .1);
+  assert.equal(previous.reservedBy, null);
+  assert.ok(p.seatAvoidance?.failed.some(goal => goal.x === previous.x && goal.z === previous.z));
+  const replacement = w.seats.find(seat => seat.id === p.targetSeatId)!;
+  assert.equal(replacement.reservedBy, p.id);
+  w.stationIndex = 1; w.phase = 'boarding'; w.stopStartedAt = w.time; p.destination = 1; p.nextDecision = w.time;
+  advance(w, .1);
+  assert.equal(p.intent, 'exit');
+  assert.equal(replacement.reservedBy, null);
+  legal(w);
+});
+
 test('seat intentions do not reserve distant seats and physical arrival gives only one occupant', () => {
   const { w, p } = isolated();
   const seat = w.seats.find(seat => Math.abs(seat.x) < .1 && seat.z > 0)!;
@@ -428,6 +523,28 @@ test('a seat offer commits its recipient and does not repeat after the giver fin
   assert.ok(giver.helpedPassengerIds.includes(newcomer.id));
   assert.equal(newcomer.targetSeatId !== null, true);
   legal(w);
+});
+
+test('a seat offer reserves the handoff even when replacing a route to standing safety', () => {
+  const { w, p: giver, origin } = seatedAvoidance();
+  giver.age = 30; giver.kind = '働人'; giver.fatigue = 45;
+  const recipient = structuredClone(giver);
+  const goal = { x: giver.x + 2, z: -.35 };
+  Object.assign(recipient, { id: `p${w.nextId++}`, kind: '老人', age: 80, fatigue: 90, x: giver.x, z: -.35,
+    state: 'walking', seatId: null, intent: 'avoid', nextDecision: 100, goal, path: [goal], goalUntil: 20 });
+  const previous = w.seats.find(seat => seat.id !== origin.id)!;
+  recipient.seatAvoidance = { sourceId: 'f0', point: { x: -3, z: -.35 }, radius: 2.4, severity: 55, since: 0,
+    lastSeen: 0, origin: previous.id, failed: [], retryAt: 0, moving: true, progressedAt: 0 };
+  w.passengers.push(recipient);
+  const unsafe = structuredClone(w);
+  unsafe.passengers[1].seatAvoidance!.point = { x: giver.x, z: giver.z };
+  advance(unsafe, .1);
+  assert.equal(unsafe.seats.find(seat => seat.id === origin.id)!.occupantId, giver.id);
+  assert.equal(unsafe.passengers[1].seatAvoidance?.moving, true);
+  advance(w, .1);
+  assert.equal(origin.reservedBy, recipient.id);
+  assert.equal(recipient.targetSeatId, origin.id);
+  assert.equal(recipient.seatAvoidance.moving, false);
 });
 
 test('historical eight-stop saves migrate before, during and after the removed Chiyoda stop', () => {

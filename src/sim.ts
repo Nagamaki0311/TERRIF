@@ -9,10 +9,17 @@ export type Activity = 'idle' | 'phone' | 'read' | 'chat' | 'sleep' | 'bagadjust
 export type Intent = 'seat' | 'stand' | 'exit' | 'friend' | 'avoid';
 export type PassengerState = 'boarding' | 'walking' | 'standing' | 'seated' | 'waiting' | 'exiting';
 export type Appearance = { skin: string; hair: string; top: string; bottom: string; style: number };
+type SeatAvoidance = {
+  sourceId: string; point: Vec; radius: number; severity: number; since: number; lastSeen: number;
+  origin?: string; leftSeverity?: number; failed: Vec[]; retryAt: number; moving: boolean;
+  waypoint?: Vec; remaining?: number; progressedAt?: number;
+};
 export interface Passenger extends Vec {
   id: string; kind: PassengerKind; age: number; appearance: Appearance;
   profileId?: string; training?: Training; awakened?: boolean; itemResponse?: { id: string; until: number };
   valueActivity?: ValueActivity;
+  seatAvoidance?: SeatAvoidance;
+  seatedAt?: number;
   priorityAttention?: { seatId: string; observedAt: number; sourceId: string; cohort?: string; remarked: boolean; left?: boolean };
   stress: number; fatigue: number; state: PassengerState; activity: Activity; intent: Intent;
   seatId: string | null; targetSeatId: string | null; luggage: boolean;
@@ -359,7 +366,8 @@ function releaseSeat(w: World, p: Passenger): void {
   p.seatId = null;
 }
 function plan(w: World, p: Passenger, goal: Vec, intent: Intent): void {
-  if (p.seatId) releaseSeat(w, p);
+  if (p.seatId || p.seatAvoidance?.moving) releaseSeat(w, p);
+  if (p.seatAvoidance) p.seatAvoidance.moving = false;
   if (intent !== 'seat') p.targetSeatId = null;
   p.causalFieldId=undefined;p.guideOrigin=undefined;
   p.goal = { x: goal.x, z: goal.z }; p.intent = intent; p.goalUntil = w.time + 24; p.blockedFor = 0;
@@ -389,10 +397,15 @@ function plan(w: World, p: Passenger, goal: Vec, intent: Intent): void {
     p.path.push({ x: goal.x, z: goal.z });
     return;
   }
-  if (Math.abs(p.z) > .93) p.path.push({ x: p.x, z: lane });
-  if (Math.abs(goal.x - p.x) > .8) p.path.push({ x: goal.x, z: lane });
-  if (intent === 'seat') p.path.push({ x: goal.x, z: Math.sign(goal.z) * .9 });
-  p.path.push({ x: goal.x, z: goal.z });
+  p.path = aislePath(p, goal, lane, intent === 'seat', false);
+}
+function aislePath(p: Vec, goal: Vec, lane: number, seat: boolean, changeLane = true): Vec[] {
+  const path: Vec[] = [];
+  if (Math.abs(p.z) > .93 || changeLane && Math.abs(p.z - lane) > .35 && Math.abs(goal.x - p.x) > .8) path.push({ x: p.x, z: lane });
+  if (Math.abs(goal.x - p.x) > .8) path.push({ x: goal.x, z: lane });
+  if (seat) path.push({ x: goal.x, z: Math.sign(goal.z) * .9 });
+  path.push({ x: goal.x, z: goal.z });
+  return path;
 }
 function standGoal(w: World, p: Passenger, grid: Grid, away?: Vec, choice?: {field: Field; changed?: boolean}): Vec {
   const candidates: Vec[] = [{ x: p.x, z: clamp(p.z, -AISLE_HALF_WIDTH, AISLE_HALF_WIDTH) }];
@@ -421,10 +434,220 @@ function standGoal(w: World, p: Passenger, grid: Grid, away?: Vec, choice?: {fie
   return best;
 }
 
+// ===== SECTION: Seated avoidance and progress recovery =====
+const CONFRONTATION_TYPES = ['special:brawl', 'special:duel'] as const;
+type SeatThreat = { id: string; point: Vec; radius: number; severity: number; draft?: Field; event?: Incident };
+
+function activeSeatThreat(w: World, sourceId: string): boolean {
+  return w.fields.some(field => field.id === sourceId)
+    || incidentById(w, sourceId)?.status === 'active'
+    || (incidentIndexes.get(w)?.byParent.get(sourceId) ?? NO_INCIDENTS)
+      .some(event => event.type === 'complaint' && event.status === 'active');
+}
+
+function seatThreat(w: World, p: Passenger, draft?: Field, disturbance?: Incident): SeatThreat | undefined {
+  for (const kind of CONFRONTATION_TYPES) {
+    const event = incidentsOfType(w, kind).find(event => event.status === 'active' && event.special?.stage !== 'omen'
+      && distance(event.point, p) < 2.4);
+    if (event) return { id: event.id, point: event.point, radius: 2.4, severity: 100, event };
+  }
+  const wind = draft ? 20 + 34 * (1 - distance(draft, p) / draft.radius) * draft.strength : 0;
+  const noise = disturbance ? 22 + 30 * (1 - distance(disturbance.point, p) / 2.4) : 0;
+  if (draft && wind >= noise) return { id: draft.id, point: draft, radius: draft.radius, severity: wind, draft };
+  if (disturbance) return { id: disturbance.parentId ?? disturbance.id, point: disturbance.point, radius: 2.4, severity: noise, event: disturbance };
+}
+
+function pointToSegment(point: Vec, from: Vec, to: Vec): number {
+  const dx = to.x - from.x, dz = to.z - from.z;
+  const amount = clamp(((point.x - from.x) * dx + (point.z - from.z) * dz) / (dx * dx + dz * dz || 1), 0, 1);
+  return Math.hypot(point.x - from.x - amount * dx, point.z - from.z - amount * dz);
+}
+
+function stationaryAisleLimits(w: World, p: Passenger, grid: Grid): { left: number; right: number } {
+  // A single stationary rider is a local steering problem. Only a transverse
+  // wall of bodies can rule out the rest of the aisle before we stand up.
+  const stationary = near(w, grid, p, 7.7, p.id).filter(other => !other.goal && !other.seatId
+    && Math.abs(other.z) <= AISLE_HALF_WIDTH + BODY_RADIUS * 2);
+  const diameter = BODY_RADIUS * 2;
+  const blocked = (x: number) => {
+    const doorBay = DOORS.some(door => Math.abs(door.x - x) < .9);
+    let edge = doorBay ? -INTERIOR_Z : -AISLE_HALF_WIDTH;
+    const intervals: { start: number; end: number }[] = [];
+    for (const rider of stationary) {
+      const offset = Math.abs(rider.x - x);
+      if (offset >= diameter) continue;
+      const half = Math.sqrt(diameter * diameter - offset * offset);
+      intervals.push({ start: rider.z - half, end: rider.z + half });
+    }
+    intervals.sort((a, b) => a.start - b.start);
+    for (const interval of intervals) {
+      if (interval.start >= edge) return false;
+      edge = Math.max(edge, interval.end);
+      if (edge > AISLE_HALF_WIDTH) return true;
+    }
+    return false;
+  };
+  const limits = { left: -Infinity, right: Infinity };
+  if (stationary.length < 2) return limits;
+  for (const direction of [-1, 1]) {
+    for (let offset = .5; offset <= 7; offset += .25) {
+      const x = p.x + direction * offset;
+      if (Math.abs(x) > 11.7) break;
+      if (blocked(x)) {
+        if (direction < 0) limits.left = x;
+        else limits.right = x;
+        break;
+      }
+    }
+  }
+  return limits;
+}
+
+function startSeatAvoidance(w: World, p: Passenger, grid: Grid, memory: SeatAvoidance): boolean {
+  const away = memory.point;
+  const required = Math.max(memory.radius + .15, distance(away, p) + (p.seatId ? .55 : -.25));
+  const props = w.items?.filter(item => item.kind === 'luggage' || item.kind === 'puddle') ?? [];
+  const confrontations = CONFRONTATION_TYPES.flatMap(kind => incidentsOfType(w, kind).filter(event =>
+    event.status === 'active' && event.special?.stage !== 'omen'));
+  const locals = near(w, grid, p, 1.7, p.id);
+  const limits = stationaryAisleLimits(w, p, grid);
+  type Destination = { goal: Vec; seat?: Seat; path: Vec[]; score: number };
+  let best: Destination | undefined;
+  const consider = (goal: Vec, seat?: Seat) => {
+    const separation = distance(goal, away), travel = distance(goal, p);
+    if (separation < required || travel < .55 || travel > 7 || goal.x <= limits.left || goal.x >= limits.right
+      || memory.failed.some(point => distance(point, goal) < .65)) return;
+    if (w.fields.some(field => field.tool === 'draft' && distance(field, goal) < field.radius)
+      || confrontations.some(event => distance(event.point, goal) < 2.55)) return;
+    const neighbors = near(w, grid, goal, 1, p.id);
+    if (neighbors.some(other => distance(goal, other) < clearance(p, other) + clearance(other, goal))) return;
+    for (const lane of p.z < 0 ? [-.43, .43] : [.43, -.43]) {
+      const path = aislePath(p, goal, lane, !!seat);
+      const first = path[0];
+      const length = distance(p, first);
+      const ratio = Math.min(1, .48 / (length || 1));
+      const entry = { x: p.x + (first.x - p.x) * ratio, z: p.z + (first.z - p.z) * ratio };
+      if (locals.some(other => pointToSegment(other, p, entry) < clearance(p, other) + clearance(other, entry)
+        && distance(entry, other) < distance(p, other))) continue;
+      let from: Vec = p, blocked = false;
+      for (const next of path) {
+        if (props.some(item => pointToSegment(item, from, next) < (item.kind === 'luggage' ? .46 : .36)
+          && (from !== p || distance(item, from) > pointToSegment(item, from, next) + .0001))) { blocked = true; break; }
+        from = next;
+      }
+      if (blocked) continue;
+      const aisle = path.find(point => Math.abs(point.x - p.x) > .8);
+      const load = aisle ? near(w, grid, { x: (aisle.x + p.x) / 2, z: lane }, .85, p.id).length : 0;
+      const score = Math.min(6, separation) * 1.25 - travel * .65 - neighbors.length * .8 - load * .5
+        + (seat ? 1.8 + p.fatigue * .022 + (seat.priority && needsPrioritySeat(p) ? .45 : 0) : 0);
+      if (!best || score > best.score) best = { goal, seat, path, score };
+    }
+  };
+  if (p.destination - w.stationIndex > 1) {
+    for (const seat of w.seats) {
+      if (seat.id !== memory.origin && !seat.occupantId && (!seat.reservedBy || seat.reservedBy === p.id)) consider(seat, seat);
+    }
+  }
+  for (const offset of [1.25, -1.25, 2.6, -2.6, 4, -4, 5.5, -5.5]) {
+    const x = clamp(p.x + offset, -11.4, 11.4);
+    for (const z of [-.52, .52]) consider({ x, z });
+  }
+  const destination = best as { goal: Vec; seat?: Seat; path: Vec[] } | undefined;
+  if (!destination) return false;
+  releaseSeat(w, p);
+  p.targetSeatId = destination.seat?.id ?? null;
+  plan(w, p, destination.goal, destination.seat ? 'seat' : 'avoid');
+  p.path = destination.path;
+  if (destination.seat) {
+    destination.seat.reservedBy = p.id;
+    destination.seat.reservedUntil = p.goalUntil;
+  }
+  memory.moving = true;
+  delete memory.waypoint;
+  memory.progressedAt = w.time;
+  return true;
+}
+
+function avoidWhileSeated(w: World, p: Passenger, grid: Grid, threat: SeatThreat | undefined): boolean {
+  if (!threat) return false;
+  let memory = p.seatAvoidance;
+  const worsening = memory?.sourceId === threat.id && threat.severity >= (memory.leftSeverity ?? memory.severity) + 18;
+  if (memory?.sourceId !== threat.id || w.time - memory.lastSeen > 4) {
+    const repeating = memory?.sourceId === threat.id && !!memory.origin && w.time - memory.lastSeen < 30;
+    memory = p.seatAvoidance = { sourceId: threat.id, point: { x: threat.point.x, z: threat.point.z },
+      radius: threat.radius, severity: threat.severity, since: w.time, lastSeen: w.time,
+      failed: repeating ? memory!.failed : [], retryAt: 0, moving: false,
+      ...(repeating ? { origin: memory!.origin, leftSeverity: memory!.leftSeverity } : {}) };
+  }
+  memory.lastSeen = w.time;
+  memory.severity = threat.severity;
+  const recentlySeated = p.seatedAt !== undefined && w.time - p.seatedAt < 10;
+  const patience = p.patience * 12 + trait(p, 'stubborn') * 2.5;
+  const threshold = 37 + patience + p.fatigue * .055 + (1 - p.personalSpace) * 10 + (recentlySeated ? 12 : 0);
+  const pressure = threat.severity + Math.min(16, (w.time - memory.since) * 1.8) + p.stress * .1;
+  const emergency = threat.severity >= 85 || worsening && pressure >= threshold + 10;
+  if ((memory.origin && !worsening) || (!emergency && (w.time - memory.since < 3 || pressure < threshold)) ||
+      memory.retryAt > w.time) return false;
+  memory.retryAt = w.time + 3;
+  const origin = p.seatId!;
+  const previousOrigin = memory.origin;
+  memory.origin = origin;
+  if (!startSeatAvoidance(w, p, grid, memory)) {
+    if (previousOrigin) memory.origin = previousOrigin;
+    else delete memory.origin;
+    return false;
+  }
+  memory.leftSeverity = threat.severity;
+  p.avoidPoint = memory.point;
+  p.avoidUntil = w.time + 5;
+  react(w, p, threat.draft ? '風を避けよう' : '少し離れよう');
+  if (threat.draft) incident(w, 'draft', '風を避ける', '不快な風を避けた先で、別の人の動線に近づいた。', p, [], ['T230', 'T100']);
+  if (threat.event) incident(w, 'avoid', '周囲も距離を取る', '騒ぎが続く場所から、離れたところへ移動した。', p, [], ['T407', 'T418'], 14, threat.event.id);
+  return true;
+}
+
+function recoverSeatAvoidance(w: World, p: Passenger, grid: Grid, memory: SeatAvoidance): boolean {
+  const target = p.targetSeatId && w.seats.find(seat => seat.id === p.targetSeatId);
+  const lostSeat = target && (target.occupantId && target.occupantId !== p.id || target.reservedBy !== p.id);
+  const stalled = w.time - (memory.progressedAt ?? w.time) > 3;
+  if (memory.moving && p.goal && !lostSeat && !stalled && p.blockedFor < 2.5 && p.goalUntil > w.time) return true;
+  if (memory.moving && p.goal) {
+    memory.failed.push(p.goal);
+    if (memory.failed.length > 4) memory.failed.shift();
+    releaseSeat(w, p);
+    p.goal = null; p.path = []; p.targetSeatId = null; p.blockedFor = 0; p.state = 'waiting';
+    memory.moving = false;
+  }
+  if (p.intent !== 'avoid' && p.intent !== 'seat') return false;
+  if (distance(p, memory.point) > memory.radius + .15 && Math.abs(p.z) <= AISLE_HALF_WIDTH + .08) {
+    p.state = 'standing'; p.intent = 'stand';
+    return false;
+  }
+  if (memory.retryAt <= w.time) {
+    memory.retryAt = w.time + 2.5;
+    if (startSeatAvoidance(w, p, grid, memory)) return true;
+    // Back off between unavailable routes, including when facing a jam at the seat exit.
+    if (memory.failed.length) memory.failed.shift();
+  }
+  return true;
+}
+
+function rememberedSeatAvoidance(w: World, p: Passenger): SeatAvoidance | undefined {
+  const memory = p.seatAvoidance;
+  if (memory?.origin && (w.time - memory.lastSeen <= 15 || activeSeatThreat(w, memory.sourceId))) return memory;
+}
+
+function safeAfterAvoidance(seat: Seat, memory?: SeatAvoidance): boolean {
+  return !memory || seat.id !== memory.origin && distance(seat, memory.point) >= memory.radius + .15
+    && !memory.failed.some(point => distance(seat, point) < .65);
+}
+
 // ===== SECTION: Decisions, movement and stimuli =====
 function seekSeat(w: World, p: Passenger, grid: Grid): boolean {
   if (p.seatSeekingAfter > w.time || p.fatigue <= 28 || p.destination - w.stationIndex <= 1 || p.avoidUntil > w.time) return false;
-  const visible = w.seats.filter(seat => !seat.occupantId && (!seat.reservedBy || seat.reservedBy === p.id) && distance(seat, p) < 6.5);
+  const memory = rememberedSeatAvoidance(w, p);
+  const visible = w.seats.filter(seat => !seat.occupantId && (!seat.reservedBy || seat.reservedBy === p.id)
+    && distance(seat, p) < 6.5 && safeAfterAvoidance(seat, memory));
   const ranked = visible.map(seat => ({ seat, value: (seat.end ? .7 : 0) + (seat.priority && p.age >= 65 ? .6 : 0)
     - distance(seat, p) * .9 - near(w, grid, seat, 1, p.id).length * .45 }));
   ranked.sort((a, b) => b.value - a.value || a.seat.id.localeCompare(b.seat.id));
@@ -466,6 +689,12 @@ function decide(w: World, p: Passenger, grid: Grid): void {
     return;
   }
   if (p.intent === 'exit') { p.goal = null; p.path = []; p.state = 'standing'; p.intent = 'stand'; }
+  const avoidance = p.seatAvoidance;
+  if (!p.seatId && avoidance?.origin && (avoidance.moving || !p.goal && (p.intent === 'avoid' || p.intent === 'seat'))) {
+    const sourceActive = activeSeatThreat(w, avoidance.sourceId);
+    if (sourceActive) avoidance.lastSeen = w.time;
+    if ((avoidance.moving || sourceActive) && recoverSeatAvoidance(w, p, grid, avoidance)) return;
+  }
   const focus=p.cue;
   if(focus?.promptedAt!==undefined&&focus.until>w.time&&(p.activity==='read'||p.activity==='phone')&&!p.goal&&p.patience<.76){
     // The old incident is unchanged. A newly interrupted reader gives others
@@ -479,7 +708,8 @@ function decide(w: World, p: Passenger, grid: Grid): void {
   }
   const draft = w.fields.find(field => field.tool === 'draft' && distance(field, p) < field.radius);
   const disturbance = incidentsOfType(w,'complaint').find(event => event.status === 'active' && distance(event.point, p) < 2.4 && !event.participants.includes(p.id));
-  if ((draft || disturbance || p.blockedFor > 3) && (!p.goal || p.intent !== 'avoid' || p.blockedFor > 3) && !(p.goal && p.blockedFor <= 3 && trait(p,'stubborn') >= 1)) {
+  if (p.seatId && avoidWhileSeated(w, p, grid, seatThreat(w, p, draft, disturbance))) return;
+  if (!p.seatId && (draft || disturbance || p.blockedFor > 3) && (!p.goal || p.intent !== 'avoid' || p.blockedFor > 3) && !(p.goal && p.blockedFor <= 3 && trait(p,'stubborn') >= 1)) {
     const away = draft ?? disturbance?.point ?? p;
     p.targetSeatId = null; p.avoidPoint = { x: away?.x ?? p.x, z: away?.z ?? p.z }; p.avoidUntil = w.time + (draft || disturbance ? 24 : 5);
     plan(w, p, standGoal(w, p, grid, p.avoidPoint), 'avoid');
@@ -499,18 +729,19 @@ function decide(w: World, p: Passenger, grid: Grid): void {
   if (p.goal && p.goalUntil > w.time && p.blockedFor < 3) return;
   if (p.goal && p.goalUntil <= w.time) { p.causalFieldId=undefined;p.goal = null; p.path = []; p.targetSeatId = null; p.state = 'standing'; react(w, p, 'いったん待とう'); }
   if (p.state === 'seated') {
-    const priority = w.seats.find(seat => seat.id === p.seatId)?.priority;
+    const offeredSeat = w.seats.find(seat => seat.id === p.seatId)!;
+    const priority = offeredSeat.priority;
     const needy = locals.find(other => (other.age >= 70 || priority && needsPrioritySeat(other)) && other.state !== 'seated' && other.intent !== 'exit'
       && !(other.targetSeatId && w.seats.find(seat => seat.id === other.targetSeatId)?.reservedBy === other.id)
-      && other.destination > w.stationIndex + 1 && !p.helpedPassengerIds.includes(other.id) && other.fatigue > p.fatigue + (priority ? 9 : 15));
+      && other.destination > w.stationIndex + 1 && !p.helpedPassengerIds.includes(other.id)
+      && other.fatigue > p.fatigue + (priority ? 9 : 15) && safeAfterAvoidance(offeredSeat, rememberedSeatAvoidance(w, other)));
     if (needy && p.age < 65 && p.patience > .5 && (!priority || !needsPrioritySeat(p))) {
-      const offeredSeat = w.seats.find(seat => seat.id === p.seatId)!;
       releaseSeat(w, p); p.targetSeatId = null; p.activity = 'yield';
       p.helpedPassengerIds.push(needy.id); p.seatSeekingAfter = w.time + 30;
       // The offer is a handoff: the recipient commits, while the giver makes room.
       releaseSeat(w, needy);
-      offeredSeat.reservedBy = needy.id; offeredSeat.reservedUntil = w.time + 24;
       needy.targetSeatId = offeredSeat.id; plan(w, needy, offeredSeat, 'seat');
+      offeredSeat.reservedBy = needy.id; offeredSeat.reservedUntil = w.time + 24;
       needy.nextDecision = w.time + 1; react(w, needy, 'ありがとう');
       plan(w, p, standGoal(w, p, grid, offeredSeat), 'stand'); react(w, p, 'どうぞ');
       incident(w, 'offer', '席を譲る', '立っている乗客の様子を見て、席を空けた。', p, [needy], ['T140']);
@@ -574,8 +805,17 @@ function clearance(a: Passenger, b: Vec): number {
 }
 function walk(w: World, p: Passenger, grid: Grid, dt: number): void {
   if (!p.goal || !p.path.length) return;
+  const avoidance = p.intent !== 'exit' && p.seatAvoidance?.moving ? p.seatAvoidance : undefined;
+  if (avoidance && (p.blockedFor >= 2.5 || w.time - (avoidance.progressedAt ?? w.time) > 3)) {
+    p.nextDecision = w.time;
+    return;
+  }
   if (p.targetSeatId) {
     const seat = w.seats.find(seat => seat.id === p.targetSeatId)!;
+    if (avoidance && (seat.occupantId && seat.occupantId !== p.id || seat.reservedBy !== p.id)) {
+      p.nextDecision = w.time;
+      return;
+    }
     if (seat.occupantId && seat.occupantId !== p.id) {
       incident(w, 'seat-taken', '先に座られた', '目指した空席は、近くの乗客が先に確保していた。', p, w.passengers.filter(other=>other.id===seat.occupantId||other.id!==p.id&&other.targetSeatId===seat.id).slice(0,4), ['T030']);
       p.goal = null; p.path = []; p.targetSeatId = null; p.state = 'waiting'; p.nextDecision = w.time + .15; react(w, p, '別の場所にしよう'); return;
@@ -583,6 +823,12 @@ function walk(w: World, p: Passenger, grid: Grid, dt: number): void {
     if (distance(p, seat) < .7 && !seat.reservedBy) { seat.reservedBy = p.id; seat.reservedUntil = w.time + 2.5; }
   }
   const target = p.path[0], length = distance(p, target);
+  if (avoidance && (avoidance.waypoint?.x !== target.x || avoidance.waypoint.z !== target.z
+      || length + .16 < (avoidance.remaining ?? Infinity))) {
+    avoidance.waypoint = target;
+    avoidance.remaining = length;
+    avoidance.progressedAt = w.time;
+  }
   const amount = Math.min(length, p.speed * dt * (p.activity === 'phone' ? .72 : 1));
   // Corridor waypoints describe a passage, not a single-file standing spot.
   // Requiring two approaching riders to occupy the exact same point deadlocks
@@ -595,10 +841,14 @@ function walk(w: World, p: Passenger, grid: Grid, dt: number): void {
         if (!seat.occupantId && (!seat.reservedBy || seat.reservedBy === p.id)) {
           p.x = seat.x; p.z = seat.z; p.seatId = seat.id; seat.occupantId = p.id;
           seat.reservedBy = null; seat.reservedUntil = 0; p.state = 'seated'; p.facing = seat.z < 0 ? 0 : Math.PI; p.bagMode = p.luggage ? 'feet' : 'none';
-          p.activityUntil = w.time + 6; react(w, p, 'ひと息');
+          p.seatedAt = w.time; p.activityUntil = w.time + 6; react(w, p, 'ひと息');
           if (seat.end) incident(w, 'end-seat', '端の席へ', '隣との距離を取りやすい、端の席が選ばれた。', p, [], ['T025']);
         } else { p.state = 'waiting'; react(w, p, '先にどうぞ'); }
       } else if (p.intent !== 'exit') p.state = 'standing';
+      if (avoidance) {
+        avoidance.moving = false;
+        if (!p.seatId && p.intent === 'avoid') p.intent = 'stand';
+      }
       if(p.guideOrigin&&p.causalFieldId&&distance(p,p.guideOrigin)>.55){
         const nearby=near(w,grid,p,.9,p.id);
         if(nearby.length){
@@ -1619,6 +1869,20 @@ function decodeWorld(raw: string, legacy = false, oldRoute = false): World | nul
         || !nullablePoint(p.avoidPoint) || !finite(p.avoidUntil, 0, 2500) || !finite(p.lastStimulus, -100, 2500)
         || !oldRoute && (!Array.isArray(p.helpedPassengerIds) || p.helpedPassengerIds.length > 180 || !p.helpedPassengerIds.every(id => /^p\d+$/.test(id) && Number(id.slice(1)) < w.nextId) || new Set(p.helpedPassengerIds).size !== p.helpedPassengerIds.length || !finite(p.seatSeekingAfter, 0, 2500))
         || !finite(p.lastIncident, -100, 2500) || !finite(p.lastSparkAt, -100, 2500) || !integer(p.sparkExposure, 0, 10000)) return null;
+      if (p.seatedAt !== undefined && !finite(p.seatedAt, 0, w.time)) return null;
+      const avoidance = p.seatAvoidance;
+      if (avoidance !== undefined && (!avoidance || !text(avoidance.sourceId, 40) || !point(avoidance.point)
+        || !finite(avoidance.radius, 1, 4) || !finite(avoidance.severity, 0, 100)
+        || !finite(avoidance.since, 0, w.time) || !finite(avoidance.lastSeen, avoidance.since, w.time)
+        || avoidance.origin !== undefined && !seatIds.has(avoidance.origin)
+        || avoidance.leftSeverity !== undefined && !finite(avoidance.leftSeverity, 0, 100)
+        || !Array.isArray(avoidance.failed) || avoidance.failed.length > 4 || !avoidance.failed.every(point)
+        || !finite(avoidance.retryAt, 0, 2500) || typeof avoidance.moving !== 'boolean'
+        || avoidance.waypoint !== undefined && !point(avoidance.waypoint)
+        || avoidance.remaining !== undefined && !finite(avoidance.remaining, 0, 30)
+        || avoidance.progressedAt !== undefined && !finite(avoidance.progressedAt, 0, w.time)
+        || avoidance.moving && (!avoidance.origin || p.seatId || !p.goal || !p.path.length
+          || p.intent !== 'avoid' && p.intent !== 'seat' || avoidance.progressedAt === undefined))) return null;
       ids.add(p.id);
       if (p.seatId && (p.state !== 'seated' || w.seats.find(seat => seat.id === p.seatId)!.occupantId !== p.id
         || distance(p, w.seats.find(seat => seat.id === p.seatId)!) > .01)) return null;
@@ -1776,6 +2040,7 @@ export function restoreWorld(raw: string): World | null {
       const scale = (point: Vec | null) => { if (point) point.z *= .6; };
       for (const p of world.passengers) {
         scale(p); scale(p.goal); scale(p.avoidPoint); p.path.forEach(scale);
+        if (p.seatAvoidance) { scale(p.seatAvoidance.point); scale(p.seatAvoidance.waypoint ?? null); p.seatAvoidance.failed.forEach(scale); }
         if (p.seatId) p.facing = p.z < 0 ? 0 : Math.PI;
       }
       world.seats.forEach(scale); world.fields.forEach(scale);
